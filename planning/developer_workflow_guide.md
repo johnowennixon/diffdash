@@ -45,6 +45,10 @@ Try running these Bash commands:
 * Many errors, especially formatting errors, can be auto-fixed with `bun run fix:biome`.
 * The diagnostic is there for a reason - don't mark errors as ignored unless you have found no way to fix them.
 
+## Miscellaneous
+
+* Scripts that are designed to be executable need a shebang and executable mode permissions (even in `src`).
+
 ## Available Linux Commands
 
 All common Linux utilities are available including:
