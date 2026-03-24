@@ -8,13 +8,16 @@
 * Protect against simple mistakes: if function parameters are supplied in the wrong order the build should fail.
 * Architect for testability: consider both unit tests and integration tests.
 
-## Installing Software
+## Docbot documentation
 
-* AI agents must never attempt to install system packages - if you want this done, it should be done by a human.
-
-## Git Usage
-
-* AI agents should not try and use Git to commit software - let the humans do this.
+We automatically maintain a paragraph of Markdown documentation about each TypeScript file under `src` in the `doc/src` directory.
+These paragraphs of documentation will be assembled into planning/source_files.md automatically - do not edit source_files.md yourelf.
+Do not edit files under `doc` yourself - always either delete them and/or change them using Docbot.
+After adding/deleting any TypeScript program or library file, run `docbot` to see what needs changing.
+You can then run `docbot` with other options to generate missing documentation or to prune unneeded documentation.
+If you significantly alter a TypeScript program or library file, delete the markdown file and re-generate with Docbot.
+Do not just delete and re-generate the markdown after every edit - only if you assess the current documentation as stale.
+If you alter any documentation, please mention this in your summary.
 
 ## Task Completion
 
@@ -22,9 +25,18 @@ Before considering any change as complete, you must:
 
 * run a lint, and fix any errors
 * run a build, and fix any errors
-* run any tests if they exist
-* update the planning documents
+* run any tests, if they exist
+* update the Docbot documentation, if necessary
+* update the planning documents, if necessary
 * update the README and other documentation
+
+## System Packages
+
+* AI agents must never attempt to install system packages - if you want this done, ask for this to be done by a human.
+
+## Git Usage
+
+* AI agents should not use Git to commit or push software - let the humans do this.
 
 ## Useful Bash snippets
 
