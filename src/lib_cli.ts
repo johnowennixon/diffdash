@@ -223,17 +223,16 @@ function cli_add_keys({cli_schema, parser_group}: {cli_schema: CliSchema; parser
       case "list":
         parser_group.add_argument(key_amended, {...options, nargs: PLUS})
         break
-      case "meg":
-        {
-          const mutually_exclusive_group = parser_group.add_mutually_exclusive_group({
-            required: cli.options.required === true,
-          })
-          cli_add_keys({
-            cli_schema: cli.value as CliSchema,
-            parser_group: mutually_exclusive_group,
-          })
-        }
+      case "meg": {
+        const mutually_exclusive_group = parser_group.add_mutually_exclusive_group({
+          required: cli.options.required === true,
+        })
+        cli_add_keys({
+          cli_schema: cli.value as CliSchema,
+          parser_group: mutually_exclusive_group,
+        })
         break
+      }
       default:
         throw new Error("Unknown argument kind")
     }

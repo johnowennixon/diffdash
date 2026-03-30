@@ -17,9 +17,7 @@ const regexp_identifier_exactly = createRegExp(
     // Digits at the end
     oneOrMore(letter).and(oneOrMore(digit)),
     // Digits in the middle (letters before and after)
-    oneOrMore(letter)
-      .and(oneOrMore(digit))
-      .and(oneOrMore(letter)),
+    oneOrMore(letter).and(oneOrMore(digit)).and(oneOrMore(letter)),
     // Only digits (no letters)
     oneOrMore(digit),
   )

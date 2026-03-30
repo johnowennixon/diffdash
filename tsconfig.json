@@ -34,10 +34,14 @@
     "outDir": "dist",
     "removeComments": false,
     "resolveJsonModule": true,
+    "rootDir": ".",
     "skipLibCheck": true,
     "sourceMap": false,
     "strict": true,
     "target": "ES2024",
+    "types": [
+      "node"
+    ],
     "typeRoots": [
       "./node_modules/@types"
     ],
