@@ -44,6 +44,7 @@ Try running these Bash commands:
 
 * to lint the code, run `bun run lint`
 * to build the code, run `bun run build`
+* if the Git repo is `jet`, run `bun run lint:eslint` as well, because `bun run lint` does not include ESLint there
 * to fix formatting issues in source code, run `bun run fix:biome`
 * to fix formatting issues in markdown documents, run `bun run fix:markdownlint`
 
