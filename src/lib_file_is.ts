@@ -24,6 +24,14 @@ export function file_is_socket(file_path: string): boolean {
   }
 }
 
+export function file_is_symlink(file_path: string): boolean {
+  try {
+    return fs.lstatSync(file_path).isSymbolicLink()
+  } catch {
+    return false
+  }
+}
+
 export function file_is_executable(file_path: string): boolean {
   try {
     fs.accessSync(file_path, fs.constants.X_OK)
