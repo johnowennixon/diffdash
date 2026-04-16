@@ -1,4 +1,7 @@
 {
+  "globs": [
+    "**/*.md"
+  ],
   "config": {
     "first-line-heading": false,
     "line-length": false
