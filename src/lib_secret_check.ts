@@ -2,6 +2,7 @@ import {anyOf, createRegExp, digit, exactly, global, letter, oneOrMore, wordChar
 
 import {ansi_yellow} from "./lib_ansi.js"
 import {DASH} from "./lib_char_punctuation.js"
+import {tell_warning} from "./lib_tell.js"
 import {text_split_lines} from "./lib_text.js"
 import {tui_confirm} from "./lib_tui_confirm.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
@@ -69,11 +70,7 @@ function is_secret_word(word: string): boolean {
   return false
 }
 
-async function is_secret_segment(
-  segment: string,
-  not_secret_segments: Set<string>,
-  interactive: boolean,
-): Promise<boolean> {
+function is_suspicious_segment(segment: string, not_secret_segments: Set<string>): boolean {
   if (not_secret_segments.has(segment)) {
     return false
   }
@@ -86,28 +83,16 @@ async function is_secret_segment(
     return false
   }
 
-  if (interactive) {
-    const confirmed_is_secret = await tui_confirm({
-      question: `Is ${qss(segment)} a secret?`,
-      default: false,
-      style_message: ansi_yellow,
-    })
-
-    if (!confirmed_is_secret) {
-      not_secret_segments.add(segment)
-      return false
-    }
-  }
-
   return true
 }
 
 export async function secret_check({text, interactive}: {text: string; interactive: boolean}): Promise<void> {
   const not_secret_segments: Set<string> = new Set()
+  const suspicious_segments: Set<string> = new Set()
 
   const lines = text_split_lines(text)
 
-  for (const line of lines.toReversed()) {
+  for (const line of lines) {
     if (is_secret_line(line)) {
       throw new Error(`Secret detected: ${qss(line.trim())}`)
     }
@@ -133,9 +118,33 @@ export async function secret_check({text, interactive}: {text: string; interacti
     }
 
     for (const segment of segments) {
-      if (await is_secret_segment(segment, not_secret_segments, interactive)) {
-        throw new Error(`Secret detected: ${qss(segment)}`)
+      if (is_suspicious_segment(segment, not_secret_segments)) {
+        suspicious_segments.add(segment)
       }
     }
+  }
+
+  const remaining_suspicious = [...suspicious_segments].filter((segment) => !not_secret_segments.has(segment))
+
+  if (remaining_suspicious.length === 0) {
+    return
+  }
+
+  for (const segment of remaining_suspicious) {
+    tell_warning(`Possible secret: ${qss(segment)}`)
+  }
+
+  if (!interactive) {
+    throw new Error("Possible secret(s) detected")
+  }
+
+  const confirmed_any_secret = await tui_confirm({
+    question: "Are any of these secrets?",
+    default: false,
+    style_message: ansi_yellow,
+  })
+
+  if (confirmed_any_secret) {
+    throw new Error("Secret(s) detected")
   }
 }
