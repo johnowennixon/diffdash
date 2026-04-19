@@ -6,7 +6,7 @@ import {tui_none_blank} from "./lib_tui_none.js"
 import {tui_number_plain} from "./lib_tui_number.js"
 
 export function llm_results_summary(all_results: Array<LlmChatGenerateTextResult>): void {
-  tell_action("Showing summary of responses ...")
+  tell_action("Showing summary of responses …")
 
   all_results = all_results.toSorted((a, b) => a.seconds - b.seconds)
 
