@@ -1,6 +1,6 @@
 import {anyOf, createRegExp, digit, exactly, global, letter, oneOrMore, wordChar} from "magic-regexp"
 
-import {ansi_yellow} from "./lib_ansi.js"
+import {ansi_blue} from "./lib_ansi.js"
 import {DASH} from "./lib_char_punctuation.js"
 import {tell_warning} from "./lib_tell.js"
 import {text_split_lines} from "./lib_text.js"
@@ -141,7 +141,7 @@ export async function secret_check({text, interactive}: {text: string; interacti
   const confirmed_any_secret = await tui_confirm({
     question: "Are any of these secrets?",
     default: false,
-    style_message: ansi_yellow,
+    style_message: ansi_blue,
   })
 
   if (confirmed_any_secret) {
