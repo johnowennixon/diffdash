@@ -1,8 +1,11 @@
 import {LF} from "./lib_char_control.js"
 import {EMPTY} from "./lib_char_empty.js"
 import {tell_warning} from "./lib_tell.js"
+import {text_clip_to_lines} from "./lib_text.js"
 
 const LF_LF = LF + LF
+
+const DIFFSTAT_SHARE = 0.5
 
 export type GitMessagePromptInputs = {
   diffstat: string
@@ -111,21 +114,31 @@ export function git_message_prompt_get_user({
 }): string {
   const {diffstat, diff} = inputs
 
-  const truncate = diffstat.length + diff.length > max_length
+  const diffstat_budget = Math.floor(max_length * DIFFSTAT_SHARE)
+  const {text: diffstat_used, truncated: diffstat_truncated} = text_clip_to_lines(diffstat, diffstat_budget)
 
-  if (truncate) {
+  const diff_budget = max_length - diffstat_used.length
+  const {text: diff_used, truncated: diff_truncated} = text_clip_to_lines(diff, diff_budget)
+
+  if (diffstat_truncated) {
+    tell_warning("The Diffstat is too long to fit in the user prompt - it is being truncated")
+  }
+
+  if (diff_truncated) {
     tell_warning("The Diff is too long to fit in the user prompt - it is being truncated")
   }
 
-  const diff_truncated = truncate ? diff.slice(0, max_length - diffstat.length) + LF : diff
-
   let user_prompt = EMPTY
 
-  user_prompt += "<diffstat>" + LF + diffstat + "</diffstat>" + LF_LF
+  user_prompt += "<diffstat>" + LF + diffstat_used + "</diffstat>" + LF_LF
 
-  user_prompt += "<diff>" + LF + diff_truncated + "</diff>" + LF_LF
+  if (diffstat_truncated) {
+    user_prompt += "Please note: the Diffstat above has been truncated" + LF_LF
+  }
 
-  if (truncate) {
+  user_prompt += "<diff>" + LF + diff_used + "</diff>" + LF_LF
+
+  if (diff_truncated) {
     user_prompt += "Please note: the Diff above has been truncated" + LF_LF
   }
 

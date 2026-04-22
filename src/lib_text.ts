@@ -51,3 +51,18 @@ export function text_get_head(text: string, lines: number): string {
 export function text_get_tail(text: string, lines: number): string {
   return text_join_lines(text_split_lines(text).slice(-lines))
 }
+
+export function text_clip_to_lines(text: string, budget: number): {text: string; truncated: boolean} {
+  if (text.length <= budget) {
+    return {text, truncated: false}
+  }
+
+  if (budget <= 0) {
+    return {text: EMPTY, truncated: true}
+  }
+
+  const last_newline = text.lastIndexOf(LF, budget)
+  const cut = last_newline > 0 ? last_newline + 1 : budget
+
+  return {text: text.slice(0, cut), truncated: true}
+}
