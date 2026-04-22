@@ -129,6 +129,7 @@ All command-line arguments are optional.
 | `--disable-preview` | disable previewing the generated message |
 | `--disable-commit` | disable committing changes - exit after generating the message |
 | `--disable-push` | disable pushing changes - exit after making the commit |
+| `--expect-clean` | exit silently when there is nothing to commit |
 | `--add-prefix PREFIX` | add a prefix to the commit message summary line |
 | `--add-suffix SUFFIX` | add a suffix to the commit message summary line |
 | `--language CODE` | choose the language for commit messages (defaults to 'en' for English) |

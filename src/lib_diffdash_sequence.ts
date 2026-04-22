@@ -1,4 +1,4 @@
-import {abort_with_error, abort_with_warning} from "./lib_abort.js"
+import {abort_exit, abort_with_error, abort_with_warning} from "./lib_abort.js"
 import {ansi_blue} from "./lib_ansi.js"
 import {debug_channels, debug_inspect} from "./lib_debug.js"
 import {diffdash_add_footer, diffdash_add_prefix_or_suffix} from "./lib_diffdash_add.js"
@@ -36,7 +36,7 @@ async function phase_open(): Promise<SimpleGit> {
 }
 
 async function phase_add({config, git}: {config: DiffDashConfig; git: SimpleGit}): Promise<void> {
-  const {auto_add, disable_add, silent} = config
+  const {auto_add, disable_add, expect_clean, silent} = config
 
   if (debug_channels.git) {
     const status = await git.status()
@@ -53,6 +53,9 @@ async function phase_add({config, git}: {config: DiffDashConfig; git: SimpleGit}
   const has_unstaged_changes = await git_simple_staging_has_unstaged_changes(git)
 
   if (!has_unstaged_changes) {
+    if (expect_clean) {
+      abort_exit(0)
+    }
     abort_with_warning("No changes found in the repository - there is nothing to commit")
   }
 

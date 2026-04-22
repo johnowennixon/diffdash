@@ -1,6 +1,6 @@
 import {z} from "zod"
 
-import {abort_with_error} from "./lib_abort.js"
+import {abort_exit, abort_with_error} from "./lib_abort.js"
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
 import {diffdash_cli_parsed_args} from "./lib_diffdash_cli.js"
 import {diffdash_llm_model_details} from "./lib_diffdash_llm.js"
@@ -32,6 +32,7 @@ export type DiffDashConfig = {
   disable_preview: boolean
   disable_status: boolean
   disable_push: boolean
+  expect_clean: boolean
   add_prefix: string | undefined
   add_suffix: string | undefined
   language_name: string
@@ -79,6 +80,7 @@ export function diffdash_config_get(): DiffDashConfig {
     disable_preview,
     disable_status,
     disable_push,
+    expect_clean,
     add_prefix,
     add_suffix,
     language,
@@ -98,12 +100,12 @@ export function diffdash_config_get(): DiffDashConfig {
 
   if (version) {
     tell_plain(`${PACKAGE_NAME} v${PACKAGE_VERSION}`)
-    process.exit(0)
+    abort_exit(0)
   }
 
   if (llm_list) {
     llm_list_models({llm_model_details: diffdash_llm_model_details})
-    process.exit(0)
+    abort_exit(0)
   }
 
   const language_name = language_get_name_from_code(language)
@@ -124,6 +126,7 @@ export function diffdash_config_get(): DiffDashConfig {
     disable_preview,
     disable_status,
     disable_push,
+    expect_clean,
     add_prefix,
     add_suffix,
     language_name,

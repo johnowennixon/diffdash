@@ -16,6 +16,8 @@ const diffdash_cli_schema = {
   disable_commit: cli_boolean_always({help: "disable committing changes - exit after generating the message"}),
   disable_push: cli_boolean_always({help: "disable pushing changes - exit after making the commit"}),
 
+  expect_clean: cli_boolean_always({help: "exit silently when there is nothing to commit"}),
+
   add_prefix: cli_string_optional({help: "add a prefix to the commit message summary line", metavar: "PREFIX"}),
   add_suffix: cli_string_optional({help: "add a suffix to the commit message summary line", metavar: "SUFFIX"}),
 
