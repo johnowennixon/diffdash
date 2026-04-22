@@ -1,6 +1,6 @@
 import {z} from "zod"
 
-import {abort_exit, abort_with_error} from "./lib_abort.js"
+import {ABORT_EXIT_SUCCESS, abort_exit, abort_with_error} from "./lib_abort.js"
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
 import {diffdash_cli_parsed_args} from "./lib_diffdash_cli.js"
 import {diffdash_llm_model_details} from "./lib_diffdash_llm.js"
@@ -100,12 +100,12 @@ export function diffdash_config_get(): DiffDashConfig {
 
   if (version) {
     tell_plain(`${PACKAGE_NAME} v${PACKAGE_VERSION}`)
-    abort_exit(0)
+    abort_exit(ABORT_EXIT_SUCCESS)
   }
 
   if (llm_list) {
     llm_list_models({llm_model_details: diffdash_llm_model_details})
-    abort_exit(0)
+    abort_exit(ABORT_EXIT_SUCCESS)
   }
 
   const language_name = language_get_name_from_code(language)
