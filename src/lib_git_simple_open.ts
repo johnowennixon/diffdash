@@ -8,7 +8,7 @@ export type {SimpleGit} from "simple-git"
 export async function git_simple_open_git_repo(repo_path: string = process.cwd()): Promise<SimpleGit> {
   const resolved_path = file_path_absolute(repo_path)
 
-  const git = simpleGit(resolved_path)
+  const git = simpleGit(resolved_path, {unsafe: {allowUnsafeEditor: true}})
 
   const is_repo = await git.checkIsRepo()
   if (!is_repo) {
