@@ -4,6 +4,7 @@ import type {LlmApiCode} from "./lib_llm_api.js"
 import {llm_api_get_api_key, llm_api_get_api_key_env} from "./lib_llm_api.js"
 import type {LlmModelDetail} from "./lib_llm_model.js"
 import {llm_model_find_detail} from "./lib_llm_model.js"
+import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 
 export type LlmAccess = {
   llm_model_code: string
@@ -64,7 +65,7 @@ export function llm_access_get({
 
   if (!llm_api_key) {
     const env_name = llm_api_get_api_key_env(llm_api_code)
-    abort_with_error(`Please set environment variable ${env_name}`)
+    abort_with_error(`Please set environment variable ${qss(env_name)}`)
   }
 
   return {llm_model_code, llm_api_code, llm_api_key}

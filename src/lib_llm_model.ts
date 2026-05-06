@@ -6,6 +6,7 @@ import type {OpenRouterChatSettings} from "@openrouter/ai-sdk-provider/internal"
 import {abort_with_error} from "./lib_abort.js"
 import {enabled_from_env} from "./lib_enabled.js"
 import type {LlmApiCode} from "./lib_llm_api.js"
+import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 
 function context_window_openai({tier1, unrestricted}: {tier1: number; unrestricted: number}): number {
   return enabled_from_env("LLM_MODEL_OPENAI_UNRESTRICTED") ? unrestricted : tier1
@@ -865,5 +866,5 @@ export function llm_model_find_detail({
     }
   }
 
-  abort_with_error(`Unknown model: ${llm_model_name}`)
+  abort_with_error(`Unknown model: ${qss(llm_model_name)}`)
 }

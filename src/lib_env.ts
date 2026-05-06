@@ -1,5 +1,6 @@
 import {abort_with_error} from "./lib_abort.js"
 import {EMPTY} from "./lib_char_empty.js"
+import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 
 export const DOT_ENV = ".env"
 
@@ -18,7 +19,7 @@ export function env_get_empty(key: string): string {
 }
 
 export function env_get_abort(key: string): string {
-  return env_get(key) ?? abort_with_error(`Unable to find environment key: ${key}`)
+  return env_get(key) ?? abort_with_error(`Unable to find environment key: ${qss(key)}`)
 }
 
 export function env_set(key: string, value: string): void {

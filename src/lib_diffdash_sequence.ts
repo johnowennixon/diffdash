@@ -26,6 +26,7 @@ import {stdio_write_stdout, stdio_write_stdout_linefeed} from "./lib_stdio_write
 import {tell_action, tell_info, tell_plain, tell_success, tell_warning} from "./lib_tell.js"
 import {tui_confirm} from "./lib_tui_confirm.js"
 import {tui_justify_left} from "./lib_tui_justify.js"
+import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 
 async function phase_open(): Promise<SimpleGit> {
   const git = await git_simple_open_git_repo()
@@ -164,11 +165,13 @@ async function phase_compare({config, git}: {config: DiffDashConfig; git: Simple
     const {llm_model_name} = llm_config
 
     if (error_text !== null) {
-      tell_warning(`Failed to generate a commit message in ${seconds} seconds using ${llm_model_name}: ${error_text}`)
+      tell_warning(
+        `Failed to generate a commit message in ${seconds} seconds using ${qss(llm_model_name)}: ${error_text}`,
+      )
       continue
     }
 
-    tell_info(`Git commit message in ${seconds} seconds using ${llm_model_name}:`)
+    tell_info(`Git commit message in ${seconds} seconds using ${qss(llm_model_name)}:`)
 
     const {outputs} = result
 
@@ -216,7 +219,7 @@ async function phase_generate({config, git}: {config: DiffDashConfig; git: Simpl
   const inputs: GitMessagePromptInputs = {diffstat, diff, extra_prompts, language_name}
 
   if (!silent && !just_output) {
-    tell_action(`Generating the Git commit message using ${llm_model_name}`)
+    tell_action(`Generating the Git commit message using ${qss(llm_model_name)}`)
   }
 
   const result: GitMessageGenerateResult = await git_message_generate_result({llm_config, inputs})
@@ -224,7 +227,7 @@ async function phase_generate({config, git}: {config: DiffDashConfig; git: Simpl
   const {error_text} = result
 
   if (error_text !== null) {
-    abort_with_error(`Failed to generate a commit message using ${llm_model_name}: ${error_text}`)
+    abort_with_error(`Failed to generate a commit message using ${qss(llm_model_name)}: ${error_text}`)
   }
 
   const {outputs} = result

@@ -1,6 +1,7 @@
 import {debug_channels} from "./lib_debug.js"
 import type {LlmConfig} from "./lib_llm_config.js"
 import {tell_debug} from "./lib_tell.js"
+import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 
 export function llm_tokens_estimate_tokens_from_length({length}: {llm_config: LlmConfig; length: number}): number {
   return Math.round(length / 1.4)
@@ -26,6 +27,6 @@ export function llm_tokens_debug_usage({
     const tokens = llm_tokens_estimate_tokens_from_length({llm_config, length})
     const ratio = Math.round((length / tokens) * 100) / 100
 
-    tell_debug(`${name}: length=${length}, tokens=${tokens}, ratio=${ratio}, model=${llm_model_name}`)
+    tell_debug(`${qss(name)}: length=${length}, tokens=${tokens}, ratio=${ratio}, model=${qss(llm_model_name)}`)
   }
 }
