@@ -6,7 +6,7 @@ import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 const diffdash_cli_schema = {
   version: cli_boolean_always({help: "show program version information and exit"}),
 
-  auto_add: cli_boolean_always({help: "automatically stage all changes without confirmation"}),
+  auto_add: cli_boolean_always({help: "if nothing is staged, stage all changes without confirmation"}),
   auto_commit: cli_boolean_always({help: "automatically commit changes without confirmation"}),
   auto_push: cli_boolean_always({help: "automatically push changes after commit without confirmation"}),
 

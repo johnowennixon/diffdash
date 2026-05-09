@@ -121,7 +121,7 @@ All command-line arguments are optional.
 | -------- | ----------- |
 | `--help` | show a help message and exit |
 | `--version` | show program version information and exit |
-| `--auto-add` | automatically stage all changes without confirmation |
+| `--auto-add` | if nothing is staged, stage all changes without confirmation |
 | `--auto-commit` | automatically commit changes without confirmation |
 | `--auto-push` | automatically push changes after commit without confirmation |
 | `--disable-add` | disable adding unstaged changes - exit if no changes staged |
