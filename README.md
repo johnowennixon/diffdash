@@ -137,7 +137,8 @@ All command-line arguments are optional.
 | `--llm-compare` | compare the generated messages from all models - but do not commit |
 | `--llm-model MODEL` | choose the LLM model by name (the default is normally best) |
 | `--llm-excludes MODELS` | models to exclude from comparison (comma separated) |
-| `--no-secret-check` | bypass checking for secrets in diffs |
+| `--secret-approvals` | request interactive approval for any suspected secrets in diffs (otherwise they are silently redacted) |
+| `--no-secret-redact` | bypass redacting secret-looking and binary-looking strings in diffs sent to the LLM |
 | `--no-verify` | bypass git hooks when committing or pushing to Git |
 | `--force` | apply force when pushing to Git |
 | `--just-output` | just output the commit message for use in scripts |
@@ -156,7 +157,9 @@ Files containing secrets should not be in Git. But if they are, you can add an e
 .env  -diff
 ```
 
-There is a rudimentary check for secrets in diffs before submitting to the LLM. If any are found, there is an interactive option to ignore. If you want to bypass this check, you can use the `--no-secret-check` flag.
+DiffDash also scans each diff for secret-looking and binary-looking substrings: long alphanumeric runs that don’t look like identifiers, plus known token shapes such as `ghp_…`, `sk_…`, `glpat-…`, `whsec_…` and `xox[a-z]-…`. By default these substrings are silently replaced with `REDACTED` in the text sent to the LLM, and a warning line is printed for each redaction (truncated to 50 characters) so you can see what was stripped. This keeps minified bundles, sourcemaps and other binary-flavoured blobs from wasting LLM context.
+
+If you would rather review each suspected secret interactively before generating a commit message, pass `--secret-approvals`. That makes the tool abort on definite-looking tokens and prompt you about anything else suspicious. Pass `--no-secret-redact` to skip redaction entirely (not recommended unless you are confident the diff is clean). Lines ending with `# secret` or `// secret` (each preceded by whitespace) will always abort the run when `--secret-approvals` is set; lines ending with `not secret` (also preceded by whitespace), or any line containing an `http://` or `https://` URL, are exempted from redaction and approval.
 
 ## Development
 

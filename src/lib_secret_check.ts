@@ -1,68 +1,67 @@
-import {anyOf, createRegExp, digit, exactly, global, letter, oneOrMore, wordChar} from "magic-regexp"
+import {anyOf, createRegExp, digit, global, letter, oneOrMore} from "magic-regexp"
 
 import {ansi_blue} from "./lib_ansi.js"
-import {DASH} from "./lib_char_punctuation.js"
 import {tell_warning} from "./lib_tell.js"
-import {text_split_lines} from "./lib_text.js"
+import {text_join_lines, text_split_lines} from "./lib_text.js"
 import {tui_confirm} from "./lib_tui_confirm.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 
-const regexp_word_global = createRegExp(oneOrMore(anyOf(wordChar, exactly(DASH))), [global])
+export type SecretCheckIdentifyResult = {
+  lines: Array<string>
+  explicit_secret_lines: Array<string>
+  secret_tokens: Set<string>
+  suspicious_segments: Set<string>
+  redactions_per_line: Map<number, Array<[number, number]>>
+}
+
+export type SecretCheckRedactResult = {
+  text: string
+  redactions: Array<string>
+}
+
+const SUSPICIOUS_SEGMENT_MIN_LENGTH = 20
+
+const ALL_LETTER_IDENTIFIER_MAX_LENGTH = 48
+
+const NOT_SECRET_LINE_INCLUDES: Array<string> = ["http://", "https://"]
 
 const regexp_segment_global = createRegExp(oneOrMore(anyOf(letter, digit)), [global])
 
 const regexp_identifier_exactly = createRegExp(
   anyOf(
-    // Only letters (no digits)
     oneOrMore(letter),
-    // Digits at the end
     oneOrMore(letter).and(oneOrMore(digit)),
-    // Digits in the middle (letters before and after)
     oneOrMore(letter).and(oneOrMore(digit)).and(oneOrMore(letter)),
-    // Only digits (no letters)
+    oneOrMore(letter).and(oneOrMore(digit)).and(oneOrMore(letter)).and(oneOrMore(digit)),
     oneOrMore(digit),
   )
     .at.lineStart()
     .at.lineEnd(),
 )
 
-function is_secret_line(line: string): boolean {
-  if (line.endsWith(" # secret") || line.endsWith(" // secret")) {
-    return true
-  }
+const regexp_all_letters_exactly = /^[A-Za-z]+$/
 
-  return false
+const SECRET_TOKEN_REGEXPS: Array<RegExp> = [
+  /ghp_[A-Za-z0-9]{30,}/g, // GitHub Personal Access Token
+  /glpat-[A-Za-z0-9]{20,}/g, // GitLab Personal Access Token
+  /sk-[A-Za-z0-9-]{30,}/g, // Secret Key
+  /sk_[A-Za-z0-9]{30,}/g, // Secret Key
+  /sk_test_[A-Za-z0-9]{30,}/g, // Secret Key (test)
+  /whsec_[A-Za-z0-9]{30,}/g, // WebHook Secret key
+  /xox[a-z]-[A-Za-z0-9-]{27,}/g, // Slack Access Token
+]
+
+function is_explicit_secret_line(line: string): boolean {
+  return line.endsWith(" # secret") || line.endsWith(" // secret")
 }
 
-const NOT_SECRET_LINE_INCLUDES: Array<string> = ["http://", "https://"]
-
-function is_not_secret_line(line: string): boolean {
+function is_explicit_not_secret_line(line: string): boolean {
   if (line.endsWith(" not secret")) {
     return true
   }
 
-  for (const not_secret_line_include of NOT_SECRET_LINE_INCLUDES) {
-    if (line.includes(not_secret_line_include)) {
-      return true
-    }
-  }
-
-  return false
-}
-
-const SECRET_WORD_REGEXPS: Array<RegExp> = [
-  /^ghp_[A-Za-z0-9]{30}/, // GitHub Personal Access Token
-  /^glpat-[A-Za-z0-9]{20}/, // GitLab Personal Access Token
-  /^sk-[A-Za-z0-9-]{30}/, // Secret Key
-  /^sk_[A-Za-z0-9]{30}/, // Secret Key
-  /^sk_test_[A-Za-z0-9]{30}/, // Secret Key (test)
-  /^whsec_[A-Za-z0-9]{30}/, // WebHook Secret key
-  /^xox[a-z]-[A-Za-z0-9-]{27}/, // Slack Access Token
-]
-
-function is_secret_word(word: string): boolean {
-  for (const secret_word_regexp of SECRET_WORD_REGEXPS) {
-    if (secret_word_regexp.test(word)) {
+  for (const include of NOT_SECRET_LINE_INCLUDES) {
+    if (line.includes(include)) {
       return true
     }
   }
@@ -75,62 +74,136 @@ function is_suspicious_segment(segment: string, not_secret_segments: Set<string>
     return false
   }
 
+  // Real identifiers cap at around 48 chars; longer all-letter runs are likely encoded data.
+  if (segment.length > ALL_LETTER_IDENTIFIER_MAX_LENGTH && regexp_all_letters_exactly.test(segment)) {
+    return true
+  }
+
   if (regexp_identifier_exactly.test(segment)) {
     return false
   }
 
-  if (segment.length < 20) {
+  if (segment.length < SUSPICIOUS_SEGMENT_MIN_LENGTH) {
     return false
   }
 
   return true
 }
 
-export async function secret_check({text, interactive}: {text: string; interactive: boolean}): Promise<void> {
-  const not_secret_segments: Set<string> = new Set()
-  const suspicious_segments: Set<string> = new Set()
+function merge_ranges(ranges: Array<[number, number]>): Array<[number, number]> {
+  if (ranges.length <= 1) {
+    return ranges
+  }
 
+  ranges.sort((a, b) => a[0] - b[0])
+
+  const merged: Array<[number, number]> = []
+
+  for (const range of ranges) {
+    const [start, length] = range
+    const last = merged.at(-1)
+    if (last && start < last[0] + last[1]) {
+      last[1] = Math.max(last[1], start + length - last[0])
+      continue
+    }
+    merged.push([start, length])
+  }
+
+  return merged
+}
+
+export function secret_check_identify(text: string): SecretCheckIdentifyResult {
   const lines = text_split_lines(text)
 
-  for (const line of lines) {
-    if (is_secret_line(line)) {
-      throw new Error(`Secret detected: ${qss(line.trim())}`)
+  const explicit_secret_lines: Array<string> = []
+  const secret_tokens: Set<string> = new Set()
+  const suspicious_segments: Set<string> = new Set()
+  const not_secret_segments: Set<string> = new Set()
+  const not_secret_line_indices: Set<number> = new Set()
+  const redactions_per_line: Map<number, Array<[number, number]>> = new Map()
+
+  for (const [i, line] of lines.entries()) {
+    if (!is_explicit_not_secret_line(line)) {
+      continue
     }
 
-    const words = line.match(regexp_word_global)
+    not_secret_line_indices.add(i)
+
     const segments = line.match(regexp_segment_global)
-
-    if (!words || !segments) {
+    if (!segments) {
       continue
-    }
-
-    if (is_not_secret_line(line)) {
-      for (const segment of segments) {
-        not_secret_segments.add(segment)
-      }
-      continue
-    }
-
-    for (const word of words) {
-      if (is_secret_word(word)) {
-        throw new Error(`Secret detected: ${qss(word)}`)
-      }
     }
 
     for (const segment of segments) {
-      if (is_suspicious_segment(segment, not_secret_segments)) {
-        suspicious_segments.add(segment)
-      }
+      not_secret_segments.add(segment)
     }
   }
 
-  const remaining_suspicious = [...suspicious_segments].filter((segment) => !not_secret_segments.has(segment))
+  for (const [i, line] of lines.entries()) {
+    if (is_explicit_secret_line(line)) {
+      explicit_secret_lines.push(line)
+      continue
+    }
 
-  if (remaining_suspicious.length === 0) {
+    if (not_secret_line_indices.has(i)) {
+      continue
+    }
+
+    const ranges: Array<[number, number]> = []
+
+    for (const re of SECRET_TOKEN_REGEXPS) {
+      for (const m of line.matchAll(re)) {
+        const matched = m[0]
+        if (matched === undefined || m.index === undefined) {
+          continue
+        }
+        secret_tokens.add(matched)
+        ranges.push([m.index, matched.length])
+      }
+    }
+
+    for (const m of line.matchAll(regexp_segment_global)) {
+      const segment = m[0]
+      if (segment === undefined || m.index === undefined) {
+        continue
+      }
+      if (is_suspicious_segment(segment, not_secret_segments)) {
+        suspicious_segments.add(segment)
+        ranges.push([m.index, segment.length])
+      }
+    }
+
+    const merged = merge_ranges(ranges)
+    if (merged.length > 0) {
+      redactions_per_line.set(i, merged)
+    }
+  }
+
+  return {lines, explicit_secret_lines, secret_tokens, suspicious_segments, redactions_per_line}
+}
+
+export async function secret_check_approve({
+  identified,
+  interactive,
+}: {
+  identified: SecretCheckIdentifyResult
+  interactive: boolean
+}): Promise<void> {
+  const {explicit_secret_lines, secret_tokens, suspicious_segments} = identified
+
+  for (const line of explicit_secret_lines) {
+    throw new Error(`Secret detected: ${qss(line.trim())}`)
+  }
+
+  for (const token of secret_tokens) {
+    throw new Error(`Secret detected: ${qss(token)}`)
+  }
+
+  if (suspicious_segments.size === 0) {
     return
   }
 
-  for (const segment of remaining_suspicious) {
+  for (const segment of suspicious_segments) {
     tell_warning(`Possible secret: ${qss(segment)}`)
   }
 
@@ -147,4 +220,31 @@ export async function secret_check({text, interactive}: {text: string; interacti
   if (confirmed_any_secret) {
     throw new Error("Secret(s) detected")
   }
+}
+
+export function secret_check_redact({identified}: {identified: SecretCheckIdentifyResult}): SecretCheckRedactResult {
+  const {lines, redactions_per_line} = identified
+
+  const redactions: Array<string> = []
+
+  const redacted_lines = lines.map((line, i) => {
+    const ranges = redactions_per_line.get(i)
+    if (!ranges) {
+      return line
+    }
+
+    for (const [start, length] of ranges) {
+      redactions.push(line.slice(start, start + length))
+    }
+
+    let result = line
+
+    for (const [start, length] of ranges.toReversed()) {
+      result = result.slice(0, start) + "REDACTED" + result.slice(start + length)
+    }
+
+    return result
+  })
+
+  return {text: text_join_lines(redacted_lines), redactions}
 }

@@ -39,7 +39,8 @@ export type DiffDashConfig = {
   llm_compare: boolean
   llm_config: LlmConfig
   all_llm_configs: Array<LlmConfig>
-  no_secret_check: boolean
+  secret_approvals: boolean
+  no_secret_redact: boolean
   no_verify: boolean
   force: boolean
   just_output: boolean
@@ -88,7 +89,8 @@ export function diffdash_config_get(): DiffDashConfig {
     llm_compare,
     llm_model,
     llm_excludes,
-    no_secret_check,
+    secret_approvals,
+    no_secret_redact,
     no_verify,
     force,
     just_output,
@@ -130,7 +132,8 @@ export function diffdash_config_get(): DiffDashConfig {
     add_prefix,
     add_suffix,
     language_name,
-    no_secret_check,
+    secret_approvals,
+    no_secret_redact,
     no_verify,
     force,
     llm_compare,

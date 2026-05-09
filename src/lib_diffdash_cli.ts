@@ -36,7 +36,12 @@ const diffdash_cli_schema = {
   }),
   llm_excludes: cli_string_optional({help: "models to exclude from comparison (comma separated)", metavar: "MODELS"}),
 
-  no_secret_check: cli_boolean_always({help: "bypass checking for secrets in diffs"}),
+  secret_approvals: cli_boolean_always({
+    help: "request interactive approval for any suspected secrets in diffs (otherwise they are silently redacted)",
+  }),
+  no_secret_redact: cli_boolean_always({
+    help: "bypass redacting secret-looking and binary-looking strings in diffs sent to the LLM",
+  }),
   no_verify: cli_boolean_always({help: "bypass git hooks when committing or pushing to Git"}),
   force: cli_boolean_always({help: "apply force when pushing to Git"}),
 
