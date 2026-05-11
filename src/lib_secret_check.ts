@@ -153,6 +153,7 @@ export function secret_check_identify(text: string): SecretCheckIdentifyResult {
 
     for (const re of SECRET_TOKEN_REGEXPS) {
       for (const m of line.matchAll(re)) {
+        // m is a RegExpExecArray: m[0] is the full match (string), m.index is its offset (number).
         const matched = m[0]
         secret_tokens.add(matched)
         ranges.push([m.index, matched.length])
