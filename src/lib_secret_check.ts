@@ -154,9 +154,6 @@ export function secret_check_identify(text: string): SecretCheckIdentifyResult {
     for (const re of SECRET_TOKEN_REGEXPS) {
       for (const m of line.matchAll(re)) {
         const matched = m[0]
-        if (matched === undefined || m.index === undefined) {
-          continue
-        }
         secret_tokens.add(matched)
         ranges.push([m.index, matched.length])
       }
@@ -192,11 +189,15 @@ export async function secret_check_approve({
   const {explicit_secret_lines, secret_tokens, suspicious_segments} = identified
 
   for (const line of explicit_secret_lines) {
-    throw new Error(`Secret detected: ${qss(line.trim())}`)
+    tell_warning(`Secret detected: ${qss(line.trim())}`)
   }
 
   for (const token of secret_tokens) {
-    throw new Error(`Secret detected: ${qss(token)}`)
+    tell_warning(`Secret detected: ${qss(token)}`)
+  }
+
+  if (explicit_secret_lines.length > 0 || secret_tokens.size > 0) {
+    throw new Error("Secret(s) detected")
   }
 
   if (suspicious_segments.size === 0) {
