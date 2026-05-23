@@ -5,16 +5,11 @@ import {llm_model_get_choices, llm_model_get_details} from "./lib_llm_model.js"
 const model_name_default: LlmModelName = "gpt-4.1-mini"
 const model_name_options: Array<LlmModelName> = [
   "claude-haiku-4.5", // fallback
-  "deepseek-chat",
+  "deepseek-v4-flash",
+  "deepseek-v4-pro",
   "gemini-2.5-flash",
-  "gemini-3-flash-preview-low",
   "gpt-4.1-mini", // the best
-  "gpt-4.1-nano",
-  "gpt-5-mini",
   "gpt-5-mini-minimal", // fallback
-  "gpt-5-nano",
-  "gpt-5-nano-minimal",
-  "grok-code-fast-1",
 ]
 
 export const diffdash_llm_model_details = llm_model_get_details({llm_model_names: model_name_options})
