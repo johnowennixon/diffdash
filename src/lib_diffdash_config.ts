@@ -45,6 +45,7 @@ export type DiffDashConfig = {
   force: boolean
   just_output: boolean
   silent: boolean
+  non_interactive: boolean
   extra_prompts?: Array<string> | undefined
 }
 
@@ -95,6 +96,7 @@ export function diffdash_config_get(): DiffDashConfig {
     force,
     just_output,
     silent,
+    non_interactive,
     debug_llm_prompts,
     debug_llm_inputs,
     debug_llm_outputs,
@@ -141,6 +143,7 @@ export function diffdash_config_get(): DiffDashConfig {
     all_llm_configs,
     just_output,
     silent,
+    non_interactive,
     extra_prompts: undefined,
   }
 

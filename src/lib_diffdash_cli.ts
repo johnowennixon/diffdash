@@ -49,6 +49,8 @@ const diffdash_cli_schema = {
 
   silent: cli_boolean_always({help: "suppress all normal output - errors and aborts still display"}),
 
+  non_interactive: cli_boolean_always({help: "behave as if stdin is not interactive - abort instead of prompting"}),
+
   debug_llm_prompts: cli_boolean_always({help: "debug prompts sent to the LLM"}),
   debug_llm_inputs: cli_boolean_always({help: "debug inputs object sent to the LLM"}),
   debug_llm_outputs: cli_boolean_always({help: "debug outputs object received from the LLM"}),

@@ -143,6 +143,7 @@ All command-line arguments are optional.
 | `--force` | apply force when pushing to Git |
 | `--just-output` | just output the commit message for use in scripts |
 | `--silent` | suppress all normal output - errors and aborts still display |
+| `--non-interactive` | behave as if stdin is not interactive - abort instead of prompting |
 | `--debug-llm-prompts` | show prompts sent to the LLM |
 | `--debug-llm-inputs` | show inputs object sent to the LLM |
 | `--debug-llm-outputs` | show outputs object received from the LLM |

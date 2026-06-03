@@ -38,7 +38,7 @@ async function phase_open(): Promise<SimpleGit> {
 }
 
 async function phase_add({config, git}: {config: DiffDashConfig; git: SimpleGit}): Promise<void> {
-  const {auto_add, disable_add, expect_clean, silent} = config
+  const {auto_add, disable_add, expect_clean, silent, non_interactive} = config
 
   if (debug_channels.git) {
     const status = await git.status()
@@ -71,7 +71,7 @@ async function phase_add({config, git}: {config: DiffDashConfig; git: SimpleGit}
       tell_action("Auto-adding changes")
     }
   } else {
-    if (!process.stdin.isTTY) {
+    if (non_interactive || !process.stdin.isTTY) {
       abort_with_warning("No staged changes found and stdin is not interactive - stage changes first or use --auto-add")
     }
 
@@ -141,8 +141,16 @@ async function phase_status({config, git}: {config: DiffDashConfig; git: SimpleG
 async function phase_compare({config, git}: {config: DiffDashConfig; git: SimpleGit}): Promise<void> {
   const {silent} = config
 
-  const {all_llm_configs, add_prefix, add_suffix, secret_approvals, no_secret_redact, extra_prompts, language_name} =
-    config
+  const {
+    all_llm_configs,
+    add_prefix,
+    add_suffix,
+    secret_approvals,
+    no_secret_redact,
+    extra_prompts,
+    language_name,
+    non_interactive,
+  } = config
 
   const diffstat = await git_simple_staging_get_staged_diffstat(git)
   let diff = await git_simple_staging_get_staged_diff(git)
@@ -151,7 +159,7 @@ async function phase_compare({config, git}: {config: DiffDashConfig; git: Simple
 
   if (secret_approvals) {
     try {
-      await secret_check_approve({identified, interactive: true})
+      await secret_check_approve({identified, interactive: !non_interactive})
     } catch (error) {
       abort_with_error(`Aborting: ${error_get_message(error)}`)
     }
@@ -223,6 +231,7 @@ async function phase_generate({config, git}: {config: DiffDashConfig; git: Simpl
     silent,
     extra_prompts,
     language_name,
+    non_interactive,
   } = config
 
   const {llm_model_name} = llm_config
@@ -234,7 +243,7 @@ async function phase_generate({config, git}: {config: DiffDashConfig; git: Simpl
 
   if (secret_approvals) {
     try {
-      await secret_check_approve({identified, interactive: true})
+      await secret_check_approve({identified, interactive: !non_interactive})
     } catch (error) {
       abort_with_error(`Aborting: ${error_get_message(error)}`)
     }
@@ -294,7 +303,7 @@ async function phase_commit({
   git: SimpleGit
   git_message: string
 }): Promise<void> {
-  const {auto_commit, disable_commit, no_verify, silent} = config
+  const {auto_commit, disable_commit, no_verify, silent, non_interactive} = config
 
   if (disable_commit) {
     return
@@ -305,7 +314,7 @@ async function phase_commit({
       tell_action("Auto-committing changes")
     }
   } else {
-    if (!process.stdin.isTTY) {
+    if (non_interactive || !process.stdin.isTTY) {
       abort_with_warning("Cannot confirm the commit because stdin is not interactive - use --auto-commit")
     }
 
@@ -328,7 +337,7 @@ async function phase_commit({
 }
 
 async function phase_push({config, git}: {config: DiffDashConfig; git: SimpleGit}): Promise<void> {
-  const {auto_push, disable_commit, disable_push, no_verify, force, silent} = config
+  const {auto_push, disable_commit, disable_push, no_verify, force, silent, non_interactive} = config
 
   if (disable_push || disable_commit) {
     return
@@ -339,7 +348,7 @@ async function phase_push({config, git}: {config: DiffDashConfig; git: SimpleGit
       tell_action("Auto-pushing changes")
     }
   } else {
-    if (!process.stdin.isTTY) {
+    if (non_interactive || !process.stdin.isTTY) {
       abort_with_warning("Changes were committed but not pushed because stdin is not interactive - use --auto-push")
     }
 
