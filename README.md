@@ -64,7 +64,7 @@ export OPENROUTER_API_KEY=your-api-key
 # Basic usage (uses defaults)
 diffdash
 
-# Automatically stage all changes, but still prompt for commit and push
+# Automatically stage all changes (if nothing staged), but still prompt for commit and push
 diffdash --auto-add
 
 # Automatically stage and commit changes, but still prompt for push
@@ -72,6 +72,9 @@ diffdash --auto-add --auto-commit
 
 # Fully automated workflow (stage, commit, and push without prompts)
 diffdash --auto-add --auto-commit --auto-push
+
+# Workflow suitable for agents (non-interative, commit and push)
+diffdash --non-interactive --auto-commit --auto-push
 
 # Generate message for already staged changes only (won't stage any new changes)
 diffdash --disable-add
@@ -137,13 +140,13 @@ All command-line arguments are optional.
 | `--llm-compare` | compare the generated messages from all models - but do not commit |
 | `--llm-model MODEL` | choose the LLM model by name (the default is normally best) |
 | `--llm-excludes MODELS` | models to exclude from comparison (comma separated) |
-| `--secret-approvals` | request interactive approval for any suspected secrets in diffs (otherwise they are silently redacted) |
-| `--no-secret-redact` | bypass redacting secret-looking and binary-looking strings in diffs sent to the LLM |
+| `--secret-approvals` | request approval before committing suspected secrets |
+| `--no-secret-redact` | bypass redacting suspectedsecrets in diffs sent to the LLM |
 | `--no-verify` | bypass git hooks when committing or pushing to Git |
 | `--force` | apply force when pushing to Git |
 | `--just-output` | just output the commit message for use in scripts |
 | `--silent` | suppress all normal output - errors and aborts still display |
-| `--non-interactive` | behave as if stdin is not interactive - abort instead of prompting |
+| `--non-interactive` | abort instead of prompting |
 | `--debug-llm-prompts` | show prompts sent to the LLM |
 | `--debug-llm-inputs` | show inputs object sent to the LLM |
 | `--debug-llm-outputs` | show outputs object received from the LLM |

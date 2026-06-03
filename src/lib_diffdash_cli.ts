@@ -36,20 +36,18 @@ const diffdash_cli_schema = {
   }),
   llm_excludes: cli_string_optional({help: "models to exclude from comparison (comma separated)", metavar: "MODELS"}),
 
-  secret_approvals: cli_boolean_always({
-    help: "request interactive approval for any suspected secrets in diffs (otherwise they are silently redacted)",
-  }),
-  no_secret_redact: cli_boolean_always({
-    help: "bypass redacting secret-looking and binary-looking strings in diffs sent to the LLM",
-  }),
+  secret_approvals: cli_boolean_always({help: "request approval before committing suspected secrets"}),
+  no_secret_redact: cli_boolean_always({help: "bypass redacting suspectedsecrets in diffs sent to the LLM"}),
+
   no_verify: cli_boolean_always({help: "bypass git hooks when committing or pushing to Git"}),
+
   force: cli_boolean_always({help: "apply force when pushing to Git"}),
 
   just_output: cli_boolean_always({help: "just output the commit message for use in scripts"}),
 
   silent: cli_boolean_always({help: "suppress all normal output - errors and aborts still display"}),
 
-  non_interactive: cli_boolean_always({help: "behave as if stdin is not interactive - abort instead of prompting"}),
+  non_interactive: cli_boolean_always({help: "abort instead of prompting"}),
 
   debug_llm_prompts: cli_boolean_always({help: "debug prompts sent to the LLM"}),
   debug_llm_inputs: cli_boolean_always({help: "debug inputs object sent to the LLM"}),
