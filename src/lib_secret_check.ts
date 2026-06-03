@@ -209,7 +209,7 @@ export async function secret_check_approve({
     tell_warning(`Possible secret: ${qss(segment)}`)
   }
 
-  if (!interactive) {
+  if (!interactive || !process.stdin.isTTY) {
     throw new Error("Possible secret(s) detected")
   }
 

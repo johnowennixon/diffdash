@@ -71,6 +71,10 @@ async function phase_add({config, git}: {config: DiffDashConfig; git: SimpleGit}
       tell_action("Auto-adding changes")
     }
   } else {
+    if (!process.stdin.isTTY) {
+      abort_with_warning("No staged changes found and stdin is not interactive - stage changes first or use --auto-add")
+    }
+
     const add_confirmed = await tui_confirm({
       question: "No staged changes found - would you like to add all changes?",
       default: true,
@@ -301,6 +305,10 @@ async function phase_commit({
       tell_action("Auto-committing changes")
     }
   } else {
+    if (!process.stdin.isTTY) {
+      abort_with_warning("Cannot confirm the commit because stdin is not interactive - use --auto-commit")
+    }
+
     const commit_confirmed = await tui_confirm({
       question: "Do you want to commit these changes?",
       default: true,
@@ -331,6 +339,10 @@ async function phase_push({config, git}: {config: DiffDashConfig; git: SimpleGit
       tell_action("Auto-pushing changes")
     }
   } else {
+    if (!process.stdin.isTTY) {
+      abort_with_warning("Changes were committed but not pushed because stdin is not interactive - use --auto-push")
+    }
+
     const push_confirmed = await tui_confirm({
       question: "Do you want to push these changes?",
       default: true,

@@ -1,5 +1,7 @@
 import {input as inquirer_input} from "@inquirer/prompts"
 
+import {abort_with_error} from "./lib_abort.js"
+
 export async function tui_confirm({
   question,
   default: default_value,
@@ -9,6 +11,10 @@ export async function tui_confirm({
   default?: boolean
   style_message?: (text: string) => string
 }): Promise<boolean> {
+  if (!process.stdin.isTTY) {
+    abort_with_error("Stream stdin is not interactive - please run from a terminal")
+  }
+
   const result = await inquirer_input({
     message: question,
     default: default_value === undefined ? undefined : default_value ? "Yes" : "No",
