@@ -160,6 +160,32 @@ All command-line arguments are optional.
 | `--debug-llm-inputs` | show inputs object sent to the LLM |
 | `--debug-llm-outputs` | show outputs object received from the LLM |
 
+## Configuration file
+
+DiffDash reads an optional `.diffdash.json5` file from the current directory. It supports these keys:
+
+| Key | Description |
+| --- | ----------- |
+| `env` | environment variables to set when not already present (such as an LLM API key) |
+| `extra_prompts` | extra instruction lines added to the LLM prompts |
+
+For example:
+
+```json5
+{
+  env: {
+    OPENAI_API_KEY: "sk-...",
+  },
+  extra_prompts: [
+    "Mention the Jira ticket number if one appears in the diff.",
+  ],
+}
+```
+
+Values already present in the real environment always take precedence over `env` entries from the file.
+
+**Warning:** if you put an API key in `.diffdash.json5`, add the file to your `.gitignore` so it can never be committed.
+
 ## Files containing secrets
 
 Files containing secrets should not be in Git. But if they are, you can add an entry to a `.gitattributes` file with value `-diff` to prevent them being viewable by a Git diff. This will prevent DiffDash from sending any contents to the LLM. For example:

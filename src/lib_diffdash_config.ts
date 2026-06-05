@@ -4,6 +4,7 @@ import {ABORT_EXIT_SUCCESS, abort_exit, abort_with_error} from "./lib_abort.js"
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
 import {diffdash_cli_parsed_args} from "./lib_diffdash_cli.js"
 import {diffdash_llm_model_details} from "./lib_diffdash_llm.js"
+import {env_get, env_set} from "./lib_env.js"
 import {file_io_read_text} from "./lib_file_io.js"
 import {file_is_file} from "./lib_file_is.js"
 import {json5_parse} from "./lib_json5.js"
@@ -17,6 +18,7 @@ import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 
 const diffdash_config_file_schema = z
   .object({
+    env: z.record(z.string(), z.string()).optional(),
     extra_prompts: z.string().array().optional(),
   })
   .strict()
@@ -52,11 +54,11 @@ export type DiffDashConfig = {
   extra_prompts?: Array<string> | undefined
 }
 
-function diffdash_config_file_read(config: DiffDashConfig): void {
+function diffdash_config_file_read(): DiffDashConfigFile {
   const config_file_name = ".diffdash.json5"
 
   if (!file_is_file(config_file_name)) {
-    return
+    return {}
   }
 
   const config_content = file_io_read_text(config_file_name)
@@ -67,11 +69,7 @@ function diffdash_config_file_read(config: DiffDashConfig): void {
     abort_with_error(`Unable to parse DiffDash config file: ${qss(config_file_name)}`)
   }
 
-  const data: DiffDashConfigFile = validation_result.data
-
-  if (data.extra_prompts) {
-    config.extra_prompts = data.extra_prompts
-  }
+  return validation_result.data
 }
 
 export function diffdash_config_get(): DiffDashConfig {
@@ -118,6 +116,17 @@ export function diffdash_config_get(): DiffDashConfig {
     abort_exit(ABORT_EXIT_SUCCESS)
   }
 
+  const config_file = diffdash_config_file_read()
+
+  // Apply env entries before the LLM config checks key availability - the real environment wins
+  if (config_file.env) {
+    for (const [key, value] of Object.entries(config_file.env)) {
+      if (env_get(key) === null) {
+        env_set(key, value)
+      }
+    }
+  }
+
   const language_name = language_get_name_from_code(language)
 
   const llm_config = llm_config_get({llm_model_details: diffdash_llm_model_details, llm_model_name: llm_model})
@@ -153,10 +162,8 @@ export function diffdash_config_get(): DiffDashConfig {
     just_output,
     silent,
     non_interactive,
-    extra_prompts: undefined,
+    extra_prompts: config_file.extra_prompts,
   }
-
-  diffdash_config_file_read(config)
 
   debug_inspect_when(debug_channels.config, config, "config")
 
