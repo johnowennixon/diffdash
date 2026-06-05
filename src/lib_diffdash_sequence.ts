@@ -56,7 +56,9 @@ async function phase_add({config, git}: {config: DiffDashConfig; git: SimpleGit}
 
   if (!has_unstaged_changes) {
     if (expect_clean) {
-      tell_info("No changes found in the repository (as expected) - there is nothing to commit")
+      if (!silent) {
+        tell_info("No changes found in the repository (as expected) - there is nothing to commit")
+      }
       abort_exit(ABORT_EXIT_SUCCESS)
     }
     abort_with_warning("No changes found in the repository - there is nothing to commit")
