@@ -199,6 +199,14 @@ bun run fix
 bun run build
 ```
 
+To compile a standalone executable (which embeds the Bun runtime and needs no Node.js on the target machine):
+
+```bash
+bun run compile
+```
+
+This writes the executable to `out/diffdash-linux-x64`.
+
 ## License
 
 0BSD

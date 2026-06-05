@@ -25,6 +25,7 @@
     "build:shebang": "echo 'Fixing the shebangs' && add-shebangs --node --exclude 'dist/**/lib_*.js' 'dist/**/*.js'",
     "build:tsc": "echo 'Transpiling TypeScript to dist (using tsc)' && tsc || (rimraf dist && false)",
     "build:tsgo": "echo 'Transpiling TypeScript to dist (using tsgo)' && tsgo || (rimraf dist && false)",
+    "compile": "echo 'Compiling standalone executable (using bun)' && bun build --compile --target=bun-linux-x64 --outfile out/diffdash-linux-x64 src/diffdash.ts",
     "fix": "run-s -ls fix:biome fix:markdownlint",
     "fix:biome": "echo 'Fixing with Biome' && biome check --write",
     "fix:docbot": "echo 'Fixing with DocBot' && docbot --prune --generate",
