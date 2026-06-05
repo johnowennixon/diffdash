@@ -199,13 +199,19 @@ bun run fix
 bun run build
 ```
 
-To compile a standalone executable (which embeds the Bun runtime and needs no Node.js on the target machine):
+To compile a standalone executable (which embeds the Bun runtime and needs no Node.js on the target machine), pick the script matching the target platform:
 
 ```bash
-bun run compile
+bun run build:bun:darwin-arm64
+bun run build:bun:linux-arm64
+bun run build:bun:linux-x64
 ```
 
-This writes the executable to `out/diffdash-linux-x64`.
+Each writes its executable to `out/diffdash-<target>`. Cross-compilation works from any host platform. To compile all targets in one go:
+
+```bash
+bun run build:bun
+```
 
 ## License
 
