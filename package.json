@@ -19,7 +19,7 @@
     "diffdash": "dist/src/diffdash.js"
   },
   "scripts": {
-    "build": "run-s -ls build:clean build:tsc build:shebang build:chmod",
+    "build": "run-s -ls build:clean build:tsc build:shebang build:chmod build:bun",
     "build:bun": "echo 'Compiling standalone executables for all targets (using bun)' && run-s -ls build:bun:darwin-arm64 build:bun:linux-arm64 build:bun:linux-x64",
     "build:bun:darwin-arm64": "echo 'Compiling standalone executable for Mac on ARM (using bun)' && bun build --compile --target=bun-darwin-arm64 --outfile out/diffdash-darwin-arm64 src/diffdash.ts",
     "build:bun:linux-arm64": "echo 'Compiling standalone executable for Linux on ARM (using bun)' && bun build --compile --target=bun-linux-arm64 --outfile out/diffdash-linux-arm64 src/diffdash.ts",
