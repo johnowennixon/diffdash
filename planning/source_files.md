@@ -62,7 +62,7 @@ Provides options for controlling how Git commit messages are generated and handl
 
 ### src/lib_diffdash_config.ts
 
-Provides configuration settings for managing version control and language model interactions. Handles options like auto-commit, auto-push, and disabling specific actions. Also manages language model configurations and debug settings for inputs and outputs.
+Reads a local JSON5 config file and merges its settings with command-line and environment values. It chooses a language name, picks one or all LLM configurations, sets debug flags, and returns a single combined configuration object. It also handles special CLI actions like showing version or listing models and will exit early for those.
 
 ### src/lib_diffdash_llm.ts
 
