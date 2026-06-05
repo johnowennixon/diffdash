@@ -21,6 +21,8 @@ const diffdash_cli_schema = {
   add_prefix: cli_string_optional({help: "add a prefix to the commit message summary line", metavar: "PREFIX"}),
   add_suffix: cli_string_optional({help: "add a suffix to the commit message summary line", metavar: "SUFFIX"}),
 
+  fallback: cli_string_optional({help: "commit message to use if the LLM fails to generate one", metavar: "MESSAGE"}),
+
   language: cli_choice_default<string>({
     help: `choose the language for commit messages (defaults to ${qss(LANGUAGE_CODE_ENGLISH)})`,
     choices: language_get_code_choices(),

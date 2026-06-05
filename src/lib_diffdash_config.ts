@@ -35,6 +35,7 @@ export type DiffDashConfig = {
   expect_clean: boolean
   add_prefix: string | undefined
   add_suffix: string | undefined
+  fallback: string | undefined
   language_name: string
   llm_compare: boolean
   llm_config: LlmConfig
@@ -87,6 +88,7 @@ export function diffdash_config_get(): DiffDashConfig {
     expect_clean,
     add_prefix,
     add_suffix,
+    fallback,
     language,
     llm_list,
     llm_compare,
@@ -137,6 +139,7 @@ export function diffdash_config_get(): DiffDashConfig {
     expect_clean,
     add_prefix,
     add_suffix,
+    fallback,
     language_name,
     secret_approvals,
     no_secret_redact,

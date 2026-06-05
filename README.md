@@ -103,6 +103,9 @@ diffdash --add-prefix "[FIX]"
 # Add a suffix to the commit message summary line
 diffdash --add-suffix "(closes #DEV-1234)"
 
+# Use a fallback commit message if the LLM fails to generate one
+diffdash --fallback "Routine update of work in progress"
+
 # Generate commit message in a different language
 diffdash --language af  # Afrikaans
 
@@ -138,6 +141,7 @@ All command-line arguments are optional.
 | `--expect-clean` | exit silently when there is nothing to commit |
 | `--add-prefix PREFIX` | add a prefix to the commit message summary line |
 | `--add-suffix SUFFIX` | add a suffix to the commit message summary line |
+| `--fallback MESSAGE` | commit message to use if the LLM fails to generate one |
 | `--language CODE` | choose the language for commit messages (defaults to 'en' for English) |
 | `--llm-list` | display a list of available Large Language Models and exit |
 | `--llm-compare` | compare the generated messages from all models - but do not commit |

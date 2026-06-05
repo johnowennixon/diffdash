@@ -224,6 +224,7 @@ async function phase_generate({config, git}: {config: DiffDashConfig; git: Simpl
     disable_preview,
     add_prefix,
     add_suffix,
+    fallback,
     llm_config,
     secret_approvals,
     no_secret_redact,
@@ -272,18 +273,48 @@ async function phase_generate({config, git}: {config: DiffDashConfig; git: Simpl
 
   const {error_text} = result
 
-  if (error_text !== null) {
+  let git_message: string
+  let used_fallback = false
+
+  if (error_text === null) {
+    git_message = result.outputs.generated_text
+  } else if (fallback === undefined) {
     abort_with_error(`Failed to generate a commit message using ${qss(llm_model_name)}: ${error_text}`)
+  } else {
+    if (!silent) {
+      tell_warning(`Failed to generate a commit message using ${qss(llm_model_name)}: ${error_text}`)
+      tell_warning("Using the fallback commit message instead")
+    }
+
+    git_message = fallback
+    used_fallback = true
   }
 
-  const {outputs} = result
+  // The fallback message is supplied by the user, so it is exempt from validation
+  if (!used_fallback) {
+    if (fallback === undefined) {
+      git_message_validate_check(git_message)
+    } else {
+      const validation_result = git_message_validate_get_result(git_message)
 
-  let {generated_text: git_message} = outputs
+      if (!validation_result.valid) {
+        if (!silent) {
+          tell_warning(`Generated commit message failed validation: ${validation_result.reason}`)
+          tell_warning("Using the fallback commit message instead")
+        }
 
-  git_message_validate_check(git_message)
+        git_message = fallback
+        used_fallback = true
+      }
+    }
+  }
 
   git_message = diffdash_add_prefix_or_suffix({git_message, add_prefix, add_suffix})
-  git_message = diffdash_add_footer({git_message, llm_config})
+
+  // The footer credits the LLM, so a fallback message does not get one
+  if (!used_fallback) {
+    git_message = diffdash_add_footer({git_message, llm_config})
+  }
 
   if (just_output) {
     stdio_write_stdout(git_message)
