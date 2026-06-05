@@ -41,19 +41,34 @@ export async function git_simple_staging_get_staged_diff(git: SimpleGit): Promis
 export async function git_simple_staging_create_commit({
   git,
   git_message,
+  user_name,
+  user_email,
   no_verify = false,
 }: {
   git: SimpleGit
   git_message: string
+  user_name?: string | undefined
+  user_email?: string | undefined
   no_verify?: boolean
 }): Promise<void> {
-  const options: Options = {}
+  // The -c config overrides must precede the commit subcommand, so build the full argument list
+  const args: Array<string> = []
 
-  if (no_verify) {
-    options["--no-verify"] = null
+  if (user_name !== undefined) {
+    args.push("-c", `user.name=${user_name}`)
   }
 
-  await git.commit(git_message, options)
+  if (user_email !== undefined) {
+    args.push("-c", `user.email=${user_email}`)
+  }
+
+  args.push("commit", "-m", git_message)
+
+  if (no_verify) {
+    args.push("--no-verify")
+  }
+
+  await git.raw(args)
 }
 
 export async function git_simple_staging_push_to_remote({

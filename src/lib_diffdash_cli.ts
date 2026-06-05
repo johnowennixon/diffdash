@@ -37,7 +37,10 @@ const diffdash_cli_schema = {
   llm_excludes: cli_string_optional({help: "models to exclude from comparison (comma separated)", metavar: "MODELS"}),
 
   secret_approvals: cli_boolean_always({help: "request approval before committing suspected secrets"}),
-  no_secret_redact: cli_boolean_always({help: "bypass redacting suspectedsecrets in diffs sent to the LLM"}),
+  no_secret_redact: cli_boolean_always({help: "bypass redacting suspected secrets in diffs sent to the LLM"}),
+
+  user_name: cli_string_optional({help: "override the Git user name when committing", metavar: "NAME"}),
+  user_email: cli_string_optional({help: "override the Git user email when committing", metavar: "EMAIL"}),
 
   no_verify: cli_boolean_always({help: "bypass git hooks when committing or pushing to Git"}),
 

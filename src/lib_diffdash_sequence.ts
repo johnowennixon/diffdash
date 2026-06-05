@@ -303,7 +303,7 @@ async function phase_commit({
   git: SimpleGit
   git_message: string
 }): Promise<void> {
-  const {auto_commit, disable_commit, no_verify, silent, non_interactive} = config
+  const {auto_commit, disable_commit, user_name, user_email, no_verify, silent, non_interactive} = config
 
   if (disable_commit) {
     return
@@ -329,7 +329,7 @@ async function phase_commit({
     }
   }
 
-  await git_simple_staging_create_commit({git, git_message, no_verify})
+  await git_simple_staging_create_commit({git, git_message, user_name, user_email, no_verify})
 
   if (!silent) {
     tell_success("Changes committed successfully")

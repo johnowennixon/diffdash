@@ -91,6 +91,9 @@ diffdash --disable-commit
 # Generate message and commit, but don't push or prompt to push
 diffdash --disable-push
 
+# Commit as a different author
+diffdash --user-name "Jane Doe" --user-email "jane@example.com"
+
 # Skip git hooks when pushing
 diffdash --no-verify
 
@@ -141,7 +144,9 @@ All command-line arguments are optional.
 | `--llm-model MODEL` | choose the LLM model by name (the default is normally best) |
 | `--llm-excludes MODELS` | models to exclude from comparison (comma separated) |
 | `--secret-approvals` | request approval before committing suspected secrets |
-| `--no-secret-redact` | bypass redacting suspectedsecrets in diffs sent to the LLM |
+| `--no-secret-redact` | bypass redacting suspected secrets in diffs sent to the LLM |
+| `--user-name NAME` | override the Git user name when committing |
+| `--user-email EMAIL` | override the Git user email when committing |
 | `--no-verify` | bypass git hooks when committing or pushing to Git |
 | `--force` | apply force when pushing to Git |
 | `--just-output` | just output the commit message for use in scripts |
