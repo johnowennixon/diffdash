@@ -1,3 +1,4 @@
+import os from "node:os"
 import path from "node:path"
 
 export function file_path_delimiter(): string {
@@ -22,6 +23,10 @@ export function file_path_extname(file_path: string): string {
 
 export function file_path_absolute(relative_path: string): string {
   return path.resolve(relative_path)
+}
+
+export function file_path_home(): string {
+  return os.homedir()
 }
 
 export function file_path_relative({base_dir, file_path}: {base_dir: string; file_path: string}): string {

@@ -160,9 +160,9 @@ All command-line arguments are optional.
 | `--debug-llm-inputs` | show inputs object sent to the LLM |
 | `--debug-llm-outputs` | show outputs object received from the LLM |
 
-## Configuration file
+## Configuration files
 
-DiffDash reads an optional `.diffdash.json5` file from the current directory. It supports these keys:
+DiffDash reads two optional `.diffdash.json5` files: a user-level file in your home directory and a project-level file in the current directory. Both support the same keys:
 
 | Key | Description |
 | --- | ----------- |
@@ -182,9 +182,14 @@ For example:
 }
 ```
 
-`env` entries from the file always take precedence over values already present in the real environment.
+When both files exist they are merged:
 
-**Warning:** if you put an API key in `.diffdash.json5`, add the file to your `.gitignore` so it can never be committed.
+* `env` entries merge per variable name, with the project file overriding the user file. Variables only set in the user file still apply.
+* `extra_prompts` lines are concatenated, user-level lines first, then project-level lines.
+
+`env` entries from either file always take precedence over values already present in the real environment.
+
+An API key is best kept in the user-level `~/.diffdash.json5`, where it can never be committed. If you put an API key in a project-level `.diffdash.json5`, add the file to your `.gitignore`.
 
 ## Files containing secrets
 

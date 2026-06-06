@@ -7,6 +7,7 @@ import {diffdash_llm_model_details} from "./lib_diffdash_llm.js"
 import {env_set} from "./lib_env.js"
 import {file_io_read_text} from "./lib_file_io.js"
 import {file_is_file} from "./lib_file_is.js"
+import {file_path_absolute, file_path_home, file_path_join} from "./lib_file_path.js"
 import {json5_parse} from "./lib_json5.js"
 import {language_get_name_from_code} from "./lib_language.js"
 import type {LlmConfig} from "./lib_llm_config.js"
@@ -54,22 +55,41 @@ export type DiffDashConfig = {
   extra_prompts?: Array<string> | undefined
 }
 
-function diffdash_config_file_read(): DiffDashConfigFile {
-  const config_file_name = ".diffdash.json5"
+const DIFFDASH_CONFIG_FILE_NAME = ".diffdash.json5"
 
-  if (!file_is_file(config_file_name)) {
+function diffdash_config_file_read(config_file_path: string): DiffDashConfigFile {
+  if (!file_is_file(config_file_path)) {
     return {}
   }
 
-  const config_content = file_io_read_text(config_file_name)
+  const config_content = file_io_read_text(config_file_path)
   const parsed_json = json5_parse(config_content)
 
   const validation_result = diffdash_config_file_schema.safeParse(parsed_json)
   if (!validation_result.success) {
-    abort_with_error(`Unable to parse DiffDash config file: ${qss(config_file_name)}`)
+    abort_with_error(`Unable to parse DiffDash config file: ${qss(config_file_path)}`)
   }
 
   return validation_result.data
+}
+
+function diffdash_config_files_read_merged(): DiffDashConfigFile {
+  const user_config_path = file_path_join(file_path_home(), DIFFDASH_CONFIG_FILE_NAME)
+  const project_config_path = DIFFDASH_CONFIG_FILE_NAME
+
+  const user_config = diffdash_config_file_read(user_config_path)
+
+  // When run from the home directory both paths are the same file - don't merge it with itself
+  if (file_path_absolute(project_config_path) === user_config_path) {
+    return user_config
+  }
+
+  const project_config = diffdash_config_file_read(project_config_path)
+
+  return {
+    env: {...user_config.env, ...project_config.env},
+    extra_prompts: [...(user_config.extra_prompts ?? []), ...(project_config.extra_prompts ?? [])],
+  }
 }
 
 export function diffdash_config_get(): DiffDashConfig {
@@ -116,9 +136,9 @@ export function diffdash_config_get(): DiffDashConfig {
     abort_exit(ABORT_EXIT_SUCCESS)
   }
 
-  const config_file = diffdash_config_file_read()
+  const config_file = diffdash_config_files_read_merged()
 
-  // Apply env entries before the LLM config checks key availability - the config file wins
+  // Apply env entries before the LLM config checks key availability - the config files win
   if (config_file.env) {
     for (const [key, value] of Object.entries(config_file.env)) {
       env_set(key, value)

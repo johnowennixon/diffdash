@@ -1,1 +1,1 @@
-Provides utilities for working with file paths in a Node.js environment. Helps join, split, and analyze paths to files or directories. Offers methods to get the base name, directory, extension, or absolute path of a file.
+Thin helpers for working with file paths and the user home directory. They return simple results like path separators, joined or resolved paths, base names, directory names, extensions, and the path from one location to another. They call the underlying system path and OS utilities and do not do any extra validation or I/O.
