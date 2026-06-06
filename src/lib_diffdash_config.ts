@@ -4,7 +4,7 @@ import {ABORT_EXIT_SUCCESS, abort_exit, abort_with_error} from "./lib_abort.js"
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
 import {diffdash_cli_parsed_args} from "./lib_diffdash_cli.js"
 import {diffdash_llm_model_details} from "./lib_diffdash_llm.js"
-import {env_get, env_set} from "./lib_env.js"
+import {env_set} from "./lib_env.js"
 import {file_io_read_text} from "./lib_file_io.js"
 import {file_is_file} from "./lib_file_is.js"
 import {json5_parse} from "./lib_json5.js"
@@ -118,12 +118,10 @@ export function diffdash_config_get(): DiffDashConfig {
 
   const config_file = diffdash_config_file_read()
 
-  // Apply env entries before the LLM config checks key availability - the real environment wins
+  // Apply env entries before the LLM config checks key availability - the config file wins
   if (config_file.env) {
     for (const [key, value] of Object.entries(config_file.env)) {
-      if (env_get(key) === null) {
-        env_set(key, value)
-      }
+      env_set(key, value)
     }
   }
 

@@ -166,7 +166,7 @@ DiffDash reads an optional `.diffdash.json5` file from the current directory. It
 
 | Key | Description |
 | --- | ----------- |
-| `env` | environment variables to set when not already present (such as an LLM API key) |
+| `env` | environment variables to set (such as an LLM API key) |
 | `extra_prompts` | extra instruction lines added to the LLM prompts |
 
 For example:
@@ -182,7 +182,7 @@ For example:
 }
 ```
 
-Values already present in the real environment always take precedence over `env` entries from the file.
+`env` entries from the file always take precedence over values already present in the real environment.
 
 **Warning:** if you put an API key in `.diffdash.json5`, add the file to your `.gitignore` so it can never be committed.
 
