@@ -62,7 +62,7 @@ Provides options for controlling how Git commit messages are generated and handl
 
 ### src/lib_diffdash_config.ts
 
-Reads a local JSON5 config file and merges its settings with command-line and environment values. It chooses a language name, picks one or all LLM configurations, sets debug flags, and returns a single combined configuration object. It also handles special CLI actions like showing version or listing models and will exit early for those.
+Reads and merges optional user and project configuration values for DiffDash into a single runtime configuration object. It loads a JSON5 config file from the home directory and the current project, applies any environment entries, resolves language and LLM settings from CLI inputs and available model details, and prepares flags and options used by the program. It also handles version and model-list CLI commands, enables debug channels, and returns the assembled configuration.
 
 ### src/lib_diffdash_llm.ts
 
@@ -98,7 +98,7 @@ Checks if a given path is a directory, file, socket, or executable. Handles erro
 
 ### src/lib_file_path.ts
 
-Provides utilities for working with file paths in a Node.js environment. Helps join, split, and analyze paths to files or directories. Offers methods to get the base name, directory, extension, or absolute path of a file.
+Thin helpers for working with file paths and the user home directory. They return simple results like path separators, joined or resolved paths, base names, directory names, extensions, and the path from one location to another. They call the underlying system path and OS utilities and do not do any extra validation or I/O.
 
 ### src/lib_git_message_display.ts
 
