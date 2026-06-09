@@ -283,10 +283,9 @@ async function phase_generate({config, git}: {config: DiffDashConfig; git: Simpl
   } else if (fallback === undefined) {
     abort_with_error(`Failed to generate a commit message using ${qss(llm_model_name)}: ${error_text}`)
   } else {
-    if (!silent) {
-      tell_warning(`Failed to generate a commit message using ${qss(llm_model_name)}: ${error_text}`)
-      tell_warning("Using the fallback commit message instead")
-    }
+    // Always announce a fallback, even when silent, so the reason is not lost (e.g. logged by callers)
+    tell_warning(`Failed to generate a commit message using ${qss(llm_model_name)}: ${error_text}`)
+    tell_warning("Using the fallback commit message instead")
 
     git_message = fallback
     used_fallback = true
@@ -300,10 +299,8 @@ async function phase_generate({config, git}: {config: DiffDashConfig; git: Simpl
       const validation_result = git_message_validate_get_result(git_message)
 
       if (!validation_result.valid) {
-        if (!silent) {
-          tell_warning(`Generated commit message failed validation: ${validation_result.reason}`)
-          tell_warning("Using the fallback commit message instead")
-        }
+        tell_warning(`Generated commit message failed validation: ${validation_result.reason}`)
+        tell_warning("Using the fallback commit message instead")
 
         git_message = fallback
         used_fallback = true
