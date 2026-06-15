@@ -1,7 +1,6 @@
 import type {ArgumentGroup, ArgumentOptions, ArgumentParserOptions, Namespace} from "argparse"
 import {ArgumentParser} from "argparse"
 
-import {EMPTY} from "./lib_char_empty.js"
 import {DASH, PLUS, QUESTION, UNDERSCORE} from "./lib_char_punctuation.js"
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
 import type {TypeInferExpand} from "./lib_type_infer.js"
@@ -204,8 +203,7 @@ function cli_add_keys({cli_schema, parser_group}: {cli_schema: CliSchema; parser
       continue
     }
 
-    const key_replaced = key.replaceAll(UNDERSCORE, DASH)
-    const key_amended = `${cli.options.positional === true ? EMPTY : "--"}${key_replaced}`
+    const key_amended = cli.options.positional === true ? key : `--${key.replaceAll(UNDERSCORE, DASH)}`
 
     const options = cli_omit(cli.options, "positional")
 
