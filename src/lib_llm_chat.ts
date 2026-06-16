@@ -33,14 +33,16 @@ function llm_chat_debug_prompts({
   system_prompt: string | undefined
   user_prompt: string
 }): void {
-  if (debug_channels.llm_prompts) {
-    const teller = tell_debug
-
-    if (system_prompt) {
-      tui_block_string({teller, title: `LLM system prompt (for ${llm_model_name}):`, content: system_prompt})
-    }
-    tui_block_string({teller, title: `LLM user prompt (for ${llm_model_name}):`, content: user_prompt})
+  if (!debug_channels.llm_prompts) {
+    return
   }
+
+  const teller = tell_debug
+
+  if (system_prompt) {
+    tui_block_string({teller, title: `LLM system prompt (for ${llm_model_name}):`, content: system_prompt})
+  }
+  tui_block_string({teller, title: `LLM user prompt (for ${llm_model_name}):`, content: user_prompt})
 }
 
 export type LlmChatGenerateTextOutputs = {

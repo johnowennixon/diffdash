@@ -40,10 +40,12 @@ export const debug_channels = {
 type DebugChannel = keyof typeof debug_channels
 
 export function debug_enable_if(channel: DebugChannel, enabled: boolean): void {
-  if (enabled && !debug_channels[channel]) {
-    debug_channels[channel] = true
-    tell_debug(`Debugging enabled for ${qss(channel)}`)
+  if (!enabled || debug_channels[channel]) {
+    return
   }
+
+  debug_channels[channel] = true
+  tell_debug(`Debugging enabled for ${qss(channel)}`)
 }
 
 function debug_init(): void {

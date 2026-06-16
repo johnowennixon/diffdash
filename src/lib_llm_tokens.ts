@@ -20,13 +20,15 @@ export function llm_tokens_debug_usage({
   llm_config: LlmConfig
   text: string
 }): void {
-  if (debug_channels.llm_tokens) {
-    const {llm_model_name} = llm_config
-
-    const length = text.length
-    const tokens = llm_tokens_estimate_tokens_from_length({llm_config, length})
-    const ratio = Math.round((length / tokens) * 100) / 100
-
-    tell_debug(`${qss(name)}: length=${length}, tokens=${tokens}, ratio=${ratio}, model=${qss(llm_model_name)}`)
+  if (!debug_channels.llm_tokens) {
+    return
   }
+
+  const {llm_model_name} = llm_config
+
+  const length = text.length
+  const tokens = llm_tokens_estimate_tokens_from_length({llm_config, length})
+  const ratio = Math.round((length / tokens) * 100) / 100
+
+  tell_debug(`${qss(name)}: length=${length}, tokens=${tokens}, ratio=${ratio}, model=${qss(llm_model_name)}`)
 }

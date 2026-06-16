@@ -20,7 +20,7 @@ export async function tui_confirm({
     default: default_value === undefined ? undefined : default_value ? "Yes" : "No",
     validate: (text: string) => {
       const cleaned = text.trim().toLowerCase()
-      if (cleaned === "y" || cleaned === "yes" || cleaned === "n" || cleaned === "no") {
+      if (["y", "yes", "n", "no"].includes(cleaned)) {
         return true
       }
       return "Please enter Yes or No"
