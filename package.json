@@ -46,13 +46,13 @@
     "test": "run-s -ls lint build"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "3.0.81",
-    "@ai-sdk/deepseek": "2.0.35",
-    "@ai-sdk/google": "3.0.80",
-    "@ai-sdk/openai": "3.0.67",
+    "@ai-sdk/anthropic": "3.0.84",
+    "@ai-sdk/deepseek": "2.0.38",
+    "@ai-sdk/google": "3.0.82",
+    "@ai-sdk/openai": "3.0.71",
     "@inquirer/prompts": "8.5.2",
-    "@openrouter/ai-sdk-provider": "2.9.0",
-    "ai": "6.0.196",
+    "@openrouter/ai-sdk-provider": "2.9.1",
+    "ai": "6.0.205",
     "ansis": "4.3.1",
     "argparse": "2.0.1",
     "cli-table3": "0.6.5",
@@ -62,17 +62,17 @@
     "zod": "4.4.3"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.4.16",
+    "@biomejs/biome": "2.5.0",
     "@candide/tsgolint": "1.5.0",
     "@johnowennixon/add-shebangs": "1.1.0",
     "@johnowennixon/chmodx": "2.1.0",
     "@types/argparse": "2.0.17",
-    "@types/node": "25.9.1",
-    "@typescript/native-preview": "7.0.0-dev.20260604.1",
-    "knip": "6.15.0",
+    "@types/node": "25.9.3",
+    "@typescript/native-preview": "7.0.0-dev.20260615.1",
+    "knip": "6.16.1",
     "markdownlint-cli2": "0.22.1",
-    "npm-run-all2": "9.0.1",
-    "oxlint": "1.68.0",
+    "npm-run-all2": "9.0.2",
+    "oxlint": "1.69.0",
     "rimraf": "6.1.3",
     "typescript": "6.0.3"
   }
