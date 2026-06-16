@@ -39,11 +39,11 @@
     "sourceMap": false,
     "strict": true,
     "target": "ES2024",
-    "types": [
-      "node"
-    ],
     "typeRoots": [
       "./node_modules/@types"
+    ],
+    "types": [
+      "node"
     ],
     "useUnknownInCatchVariables": true,
     "verbatimModuleSyntax": true
