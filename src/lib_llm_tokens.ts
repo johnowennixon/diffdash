@@ -12,7 +12,7 @@ export function llm_tokens_estimate_length_from_tokens({tokens}: {llm_config: Ll
 }
 
 // The model detail prices are in cents per million tokens, so divide the token-weighted total by a million
-export function llm_tokens_estimate_cents({
+export function llm_tokens_calculate_cents({
   llm_config,
   input_tokens,
   output_tokens,
