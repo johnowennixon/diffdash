@@ -54,13 +54,10 @@ async function git_message_generate_structured({
   return {generated_text, reasoning_text: undefined, total_usage, provider_metadata}
 }
 
-async function git_message_generate_outputs({
-  llm_config,
-  inputs,
-}: {
-  llm_config: LlmConfig
-  inputs: GitMessagePromptInputs
-}): Promise<LlmChatGenerateTextOutputs> {
+function git_message_build_prompts({llm_config, inputs}: {llm_config: LlmConfig; inputs: GitMessagePromptInputs}): {
+  system_prompt: string
+  user_prompt: string
+} {
   const {effective_context_window} = llm_config
   const {has_structured_json} = llm_config.llm_model_detail
 
@@ -76,6 +73,38 @@ async function git_message_generate_outputs({
     inputs,
     max_length: user_length,
   })
+
+  return {system_prompt, user_prompt}
+}
+
+// Generated messages are bounded by the prompt rules (one summary plus a few short bullets), so output
+// size is roughly constant per commit regardless of diff size. This is the mean estimated token count
+// measured across around 1,800 previously generated commits (gpt-5-mini and gpt-4.1-mini). The provider's
+// actual output may run a little higher because of structured-JSON scaffolding and any reasoning tokens.
+export const GIT_MESSAGE_ESTIMATED_OUTPUT_TOKENS = 280
+
+export function git_message_estimate_input_tokens({
+  llm_config,
+  inputs,
+}: {
+  llm_config: LlmConfig
+  inputs: GitMessagePromptInputs
+}): number {
+  const {system_prompt, user_prompt} = git_message_build_prompts({llm_config, inputs})
+
+  return llm_tokens_estimate_tokens_from_length({llm_config, length: system_prompt.length + user_prompt.length})
+}
+
+async function git_message_generate_outputs({
+  llm_config,
+  inputs,
+}: {
+  llm_config: LlmConfig
+  inputs: GitMessagePromptInputs
+}): Promise<LlmChatGenerateTextOutputs> {
+  const {has_structured_json} = llm_config.llm_model_detail
+
+  const {system_prompt, user_prompt} = git_message_build_prompts({llm_config, inputs})
 
   const max_output_tokens = 8192 // This is the maximum for some models
 

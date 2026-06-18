@@ -11,6 +11,21 @@ export function llm_tokens_estimate_length_from_tokens({tokens}: {llm_config: Ll
   return Math.round(tokens * 1.4)
 }
 
+// The model detail prices are in cents per million tokens, so divide the token-weighted total by a million
+export function llm_tokens_estimate_cents({
+  llm_config,
+  input_tokens,
+  output_tokens,
+}: {
+  llm_config: LlmConfig
+  input_tokens: number
+  output_tokens: number
+}): number {
+  const {cents_input, cents_output} = llm_config.llm_model_detail
+
+  return (input_tokens * cents_input + output_tokens * cents_output) / 1_000_000
+}
+
 export function llm_tokens_debug_usage({
   name,
   llm_config,
