@@ -8,8 +8,8 @@ import {llm_chat_generate_object, llm_chat_generate_text} from "./lib_llm_chat.j
 import type {LlmConfig} from "./lib_llm_config.js"
 import {
   llm_tokens_debug_usage,
-  llm_tokens_estimate_length_from_tokens,
-  llm_tokens_estimate_tokens_from_length,
+  llm_tokens_estimate_characters_from_tokens,
+  llm_tokens_estimate_tokens_from_characters,
 } from "./lib_llm_tokens.js"
 
 async function git_message_generate_unstructured({
@@ -54,6 +54,10 @@ async function git_message_generate_structured({
   return {generated_text, reasoning_text: undefined, total_usage, provider_metadata}
 }
 
+// Assume the prompt could tokenise up to this many times denser than the measured average. Budgeting the
+// context window against that worst case keeps the input within the window even for unusually dense content.
+const PROMPT_TRUNCATION_FUDGE = 2
+
 function git_message_build_prompts({llm_config, inputs}: {llm_config: LlmConfig; inputs: GitMessagePromptInputs}): {
   system_prompt: string
   user_prompt: string
@@ -63,10 +67,16 @@ function git_message_build_prompts({llm_config, inputs}: {llm_config: LlmConfig;
 
   const system_prompt = git_message_prompt_get_system({has_structured_json, inputs})
 
-  const user_tokens =
-    effective_context_window - llm_tokens_estimate_tokens_from_length({llm_config, length: system_prompt.length}) - 1000
+  // Reserve room for the system prompt (over-counted) and the response, then truncate the user prompt to a
+  // char budget that is under-counted, so even worst-case tokenisation stays within the context window.
+  const system_tokens =
+    llm_tokens_estimate_tokens_from_characters({llm_config, characters: system_prompt.length}) * PROMPT_TRUNCATION_FUDGE
 
-  const user_length = llm_tokens_estimate_length_from_tokens({llm_config, tokens: user_tokens})
+  const available_tokens = effective_context_window - system_tokens - 1000
+
+  const user_length = Math.floor(
+    llm_tokens_estimate_characters_from_tokens({llm_config, tokens: available_tokens}) / PROMPT_TRUNCATION_FUDGE,
+  )
 
   const user_prompt = git_message_prompt_get_user({
     has_structured_json,
@@ -78,12 +88,13 @@ function git_message_build_prompts({llm_config, inputs}: {llm_config: LlmConfig;
 }
 
 // Generated messages are bounded by the prompt rules (one summary plus a few short bullets), so output
-// size is roughly constant per commit regardless of diff size. This is the mean estimated token count
-// measured across around 1,800 previously generated commits (gpt-5-mini and gpt-4.1-mini). The provider's
-// actual output may run a little higher because of structured-JSON scaffolding and any reasoning tokens.
-export const GIT_MESSAGE_ESTIMATED_OUTPUT_TOKENS = 280
+// size is roughly constant per commit regardless of diff size. This is the typical body length (excluding
+// the footer) seen on real runs; it is converted to tokens using the model ratio for display.
+export const GIT_MESSAGE_ESTIMATED_OUTPUT_CHARACTERS = 446
 
-export function git_message_estimate_input_tokens({
+// The character length of the prompt that would be (or was) sent for these inputs. This is exact, not an
+// estimate: it drives both the projected input and the actual input characters reported in the summary.
+export function git_message_input_characters({
   llm_config,
   inputs,
 }: {
@@ -92,7 +103,7 @@ export function git_message_estimate_input_tokens({
 }): number {
   const {system_prompt, user_prompt} = git_message_build_prompts({llm_config, inputs})
 
-  return llm_tokens_estimate_tokens_from_length({llm_config, length: system_prompt.length + user_prompt.length})
+  return system_prompt.length + user_prompt.length
 }
 
 async function git_message_generate_outputs({

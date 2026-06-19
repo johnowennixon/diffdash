@@ -106,6 +106,7 @@ export type LlmModelDetail = {
   max_output_tokens: number
   cents_input: number
   cents_output: number
+  chars_per_token?: number
   default_reasoning: boolean
   has_structured_json: boolean
   recommended_temperature: number | undefined

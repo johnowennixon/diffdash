@@ -1,6 +1,7 @@
 import {anyOf, createRegExp, digit, global, letter, oneOrMore} from "magic-regexp"
 
 import {ansi_blue} from "./lib_ansi.js"
+import {EMPTY} from "./lib_char_empty.js"
 import {tell_warning} from "./lib_tell.js"
 import {text_join_lines, text_split_lines} from "./lib_text.js"
 import {tui_confirm} from "./lib_tui_confirm.js"
@@ -235,17 +236,20 @@ export function secret_check_redact({identified}: {identified: SecretCheckIdenti
       return line
     }
 
+    // Ranges arrive sorted and non-overlapping from merge_ranges, so we can rebuild the line in a single
+    // forward pass. Rebuilding with repeated slice/concat would be quadratic on lines with many ranges.
+    const pieces: Array<string> = []
+    let cursor = 0
+
     for (const [start, length] of ranges) {
       redactions.push(line.slice(start, start + length))
+      pieces.push(line.slice(cursor, start), "REDACTED")
+      cursor = start + length
     }
 
-    let result = line
+    pieces.push(line.slice(cursor))
 
-    for (const [start, length] of ranges.toReversed()) {
-      result = result.slice(0, start) + "REDACTED" + result.slice(start + length)
-    }
-
-    return result
+    return pieces.join(EMPTY)
   })
 
   return {text: text_join_lines(redacted_lines), redactions}
