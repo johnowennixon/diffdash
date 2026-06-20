@@ -1,0 +1,65 @@
+import {describe, expect, test} from "bun:test"
+
+import {git_message_prompt_get_system, git_message_prompt_get_user} from "../src/lib_git_message_prompt.js"
+
+const base_inputs = {
+  diffstat: "file.ts | 2 +-",
+  diff: "@@ -1 +1 @@\n-old\n+new",
+  extra_prompts: undefined,
+  language_name: "English",
+}
+
+describe("git_message_prompt_get_system", () => {
+  test("mentions the requested language", () => {
+    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
+    expect(system).toContain("conversational English")
+  })
+
+  test("uses the structured format wording when structured json is available", () => {
+    const system = git_message_prompt_get_system({has_structured_json: true, inputs: base_inputs})
+    expect(system).toContain("summary_line:")
+    expect(system).not.toContain("Second line: completely blank")
+  })
+
+  test("uses the unstructured format wording otherwise", () => {
+    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
+    expect(system).toContain("Second line: completely blank")
+    expect(system).not.toContain("summary_line:")
+  })
+
+  test("includes any extra prompts", () => {
+    const system = git_message_prompt_get_system({
+      has_structured_json: false,
+      inputs: {...base_inputs, extra_prompts: ["Keep it terse"]},
+    })
+    expect(system).toContain("Keep it terse")
+  })
+
+  test("is trimmed of leading and trailing whitespace", () => {
+    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
+    expect(system).toBe(system.trim())
+  })
+})
+
+describe("git_message_prompt_get_user", () => {
+  test("wraps the diffstat and diff in their tags", () => {
+    const user = git_message_prompt_get_user({has_structured_json: false, inputs: base_inputs, max_length: 10_000})
+    expect(user).toContain("<diffstat>\nfile.ts | 2 +-</diffstat>")
+    expect(user).toContain("<diff>\n@@ -1 +1 @@\n-old\n+new</diff>")
+  })
+
+  test("does not announce truncation when content fits", () => {
+    const user = git_message_prompt_get_user({has_structured_json: false, inputs: base_inputs, max_length: 10_000})
+    expect(user).not.toContain("has been truncated")
+  })
+
+  test("announces truncation when the budget is tiny", () => {
+    const big_inputs = {
+      ...base_inputs,
+      diffstat: "x".repeat(500),
+      diff: "y".repeat(500),
+    }
+    const user = git_message_prompt_get_user({has_structured_json: false, inputs: big_inputs, max_length: 20})
+    expect(user).toContain("has been truncated")
+  })
+})

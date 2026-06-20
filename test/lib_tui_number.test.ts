@@ -1,0 +1,45 @@
+import {describe, expect, test} from "bun:test"
+
+import {tui_number_integer_commas, tui_number_money_format, tui_number_plain} from "../src/lib_tui_number.js"
+
+describe("tui_number_plain", () => {
+  test("returns the default none for null", () => {
+    expect(tui_number_plain({num: null})).toBe("")
+  })
+
+  test("returns the supplied none for undefined", () => {
+    expect(tui_number_plain({num: undefined, none: "n/a"})).toBe("n/a")
+  })
+
+  test("stringifies a number", () => {
+    expect(tui_number_plain({num: 7})).toBe("7")
+  })
+
+  test("left-justifies to the requested width", () => {
+    expect(tui_number_plain({num: 7, justify_left: 4})).toBe("7   ")
+  })
+})
+
+describe("tui_number_integer_commas", () => {
+  test("rounds and groups thousands", () => {
+    expect(tui_number_integer_commas(1_234_567)).toBe("1,234,567")
+  })
+
+  test("rounds a fractional value", () => {
+    expect(tui_number_integer_commas(1234.6)).toBe("1,235")
+  })
+})
+
+describe("tui_number_money_format", () => {
+  test("formats with two decimal places and commas", () => {
+    expect(tui_number_money_format(1234.5)).toBe("1,234.50")
+  })
+
+  test("zero-pads the cents", () => {
+    expect(tui_number_money_format(5.05)).toBe("5.05")
+  })
+
+  test("rounds to the nearest cent", () => {
+    expect(tui_number_money_format(0.999)).toBe("1.00")
+  })
+})

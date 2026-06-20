@@ -1,0 +1,123 @@
+import {describe, expect, test} from "bun:test"
+
+import type {LlmModelDetail} from "../src/lib_llm_model.js"
+import {
+  llm_model_find_detail,
+  llm_model_get_choices,
+  llm_model_get_details,
+  provider_options_anthropic,
+  provider_options_google,
+  provider_options_openai,
+  provider_options_openrouter,
+} from "../src/lib_llm_model.js"
+
+describe("provider_options_anthropic", () => {
+  test("returns thinking-enabled options when thinking is true", () => {
+    expect(provider_options_anthropic({thinking: true})).toEqual({
+      anthropic: {thinking: {type: "enabled", budgetTokens: 1024}},
+    })
+  })
+
+  test("returns undefined when thinking is false", () => {
+    expect(provider_options_anthropic({thinking: false})).toBeUndefined()
+  })
+})
+
+describe("provider_options_google", () => {
+  test("wraps the thinking level in a thinkingConfig", () => {
+    expect(provider_options_google({thinking_level: "high"})).toEqual({
+      google: {thinkingConfig: {thinkingLevel: "high"}},
+    })
+  })
+})
+
+describe("provider_options_openai", () => {
+  test("wraps the reasoning effort", () => {
+    expect(provider_options_openai({reasoning_effort: "minimal"})).toEqual({
+      openai: {reasoningEffort: "minimal"},
+    })
+  })
+})
+
+describe("provider_options_openrouter", () => {
+  test("combines provider only and thinking when both supplied", () => {
+    expect(provider_options_openrouter({only: "deepseek", thinking: true})).toEqual({
+      openrouter: {provider: {only: ["deepseek"]}, thinking: true},
+    })
+  })
+
+  test("returns thinking only when only is omitted", () => {
+    expect(provider_options_openrouter({thinking: false})).toEqual({
+      openrouter: {thinking: false},
+    })
+  })
+
+  test("returns provider only when thinking is omitted", () => {
+    expect(provider_options_openrouter({only: "groq"})).toEqual({
+      openrouter: {provider: {only: ["groq"]}},
+    })
+  })
+
+  test("returns undefined when neither is supplied", () => {
+    expect(provider_options_openrouter({})).toBeUndefined()
+  })
+})
+
+const fake_details: Array<LlmModelDetail> = [
+  {
+    llm_model_name: "alpha",
+    llm_model_code: "alpha-code",
+    llm_api_code: "openai",
+    context_window: 1000,
+    max_output_tokens: 100,
+    cents_input: 5,
+    cents_output: 10,
+    default_reasoning: false,
+    has_structured_json: true,
+    recommended_temperature: undefined,
+    provider_options: undefined,
+  },
+  {
+    llm_model_name: "beta",
+    llm_model_code: "beta-code",
+    llm_api_code: "anthropic",
+    context_window: 2000,
+    max_output_tokens: 200,
+    cents_input: 15,
+    cents_output: 20,
+    default_reasoning: true,
+    has_structured_json: false,
+    recommended_temperature: 0.5,
+    provider_options: undefined,
+  },
+]
+
+describe("llm_model_get_choices", () => {
+  test("returns the model names in order", () => {
+    expect(llm_model_get_choices({llm_model_details: fake_details})).toEqual(["alpha", "beta"])
+  })
+
+  test("returns an empty array for no details", () => {
+    expect(llm_model_get_choices({llm_model_details: []})).toEqual([])
+  })
+})
+
+describe("llm_model_find_detail", () => {
+  test("finds a detail by exact name", () => {
+    const detail = llm_model_find_detail({llm_model_details: fake_details, llm_model_name: "beta"})
+    expect(detail.llm_model_code).toBe("beta-code")
+    expect(detail.llm_api_code).toBe("anthropic")
+  })
+})
+
+describe("llm_model_get_details", () => {
+  test("filters the canonical details to the requested names", () => {
+    const details = llm_model_get_details({llm_model_names: ["claude-opus-4.8", "gpt-5"]})
+    const names = details.map((detail) => detail.llm_model_name)
+    expect(names).toEqual(["claude-opus-4.8", "gpt-5"])
+  })
+
+  test("returns an empty array when no names are requested", () => {
+    expect(llm_model_get_details({llm_model_names: []})).toEqual([])
+  })
+})

@@ -44,7 +44,9 @@ Try running these Bash commands:
 
 * to lint the code, run `bun run lint`
 * to build the code, run `bun run build`
-* if the Git repo is `jet`, run `bun run lint:eslint` as well, because `bun run lint` does not include ESLint there
+* to run the unit tests, run `bun run test:bun` (Bun runs the specs under `test/`)
+* to lint, build and unit test in one step, run `bun run test`
+* if the Git repo is `jet`, occasionally run `bun run lint:eslint` as well, because `bun run lint` does not include ESLint there
 * to fix formatting issues in source code, run `bun run fix:biome`
 * to fix formatting issues in markdown documents, run `bun run fix:markdownlint`
 
@@ -66,7 +68,7 @@ Try running these Bash commands:
 
 All common Linux utilities are available including:
 
-* `bun` - our package manager for Node.
+* `bun` - our test runner and package manager for Node.
 * `chmod` - change file permissions.
 * `comm` - compare two sorted files line by line.
 * `diff` - find differences between files.

@@ -27,8 +27,8 @@
     "build:chmod": "echo 'Changing bin files to be executable' && chmodx --package",
     "build:clean": "echo 'Removing dist' && rimraf dist",
     "build:shebang": "echo 'Fixing the shebangs' && add-shebangs --node --exclude 'dist/**/lib_*.js' 'dist/**/*.js'",
-    "build:tsc": "echo 'Transpiling TypeScript to dist (using tsc)' && tsc || (rimraf dist && false)",
-    "build:tsgo": "echo 'Transpiling TypeScript to dist (using tsgo)' && tsgo || (rimraf dist && false)",
+    "build:tsc": "echo 'Transpiling TypeScript to dist (using tsc)' && tsc -p tsconfig.build.json || (rimraf dist && false)",
+    "build:tsgo": "echo 'Transpiling TypeScript to dist (using tsgo)' && tsgo -p tsconfig.build.json || (rimraf dist && false)",
     "fix": "run-s -ls fix:biome fix:markdownlint",
     "fix:biome": "echo 'Fixing with Biome' && biome check --write",
     "fix:docbot": "echo 'Fixing with DocBot' && docbot --prune --generate",
@@ -43,7 +43,8 @@
     "lint:tsc": "echo 'Linting with tsc' && tsc --noEmit",
     "lint:tsgo": "echo 'Linting with tsgo' && tsgo --noEmit",
     "lint:tsgolint": "echo 'Linting with tsgolint' && candide-tsgolint",
-    "test": "run-s -ls lint build"
+    "test": "run-s -ls lint build test:bun",
+    "test:bun": "echo 'Testing with Bun' && bun test ./test"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "3.0.84",
