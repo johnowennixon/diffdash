@@ -1,6 +1,7 @@
-import {describe, expect, test} from "bun:test"
+import {describe, expect, spyOn, test} from "bun:test"
 
 import {git_message_prompt_get_system, git_message_prompt_get_user} from "../src/lib_git_message_prompt.js"
+import * as tell from "../src/lib_tell.js"
 
 const base_inputs = {
   diffstat: "file.ts | 2 +-",
@@ -59,7 +60,10 @@ describe("git_message_prompt_get_user", () => {
       diffstat: "x".repeat(500),
       diff: "y".repeat(500),
     }
+    const warn = spyOn(tell, "tell_warning").mockImplementation(tell.tell_nowhere)
     const user = git_message_prompt_get_user({has_structured_json: false, inputs: big_inputs, max_length: 20})
     expect(user).toContain("has been truncated")
+    expect(warn).toHaveBeenCalled()
+    warn.mockRestore()
   })
 })
