@@ -10,8 +10,8 @@
 
 ## Docbot documentation
 
-We automatically maintain a paragraph of Markdown documentation about each TypeScript file under `src` in the `doc/src` directory.
-These paragraphs of documentation will be assembled into planning/source_files.md automatically - do not edit source_files.md yourelf.
+We automatically maintain a paragraph of Markdown documentation about each TypeScript source file under the `doc/src` directory.
+These paragraphs of documentation can be assembled into planning/source_files.md and then on to AGENTS.md by running `jn_repo_agents.js`.
 Do not edit files under `doc` yourself - always either delete them and/or change them using Docbot.
 After adding/deleting any TypeScript program or library file, run `docbot` to see what needs changing.
 You can then run `docbot` with other options to generate missing documentation or to prune unneeded documentation.
