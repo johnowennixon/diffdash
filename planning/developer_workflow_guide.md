@@ -8,10 +8,29 @@
 * Protect against simple mistakes: if function parameters are supplied in the wrong order the build should fail.
 * Architect for testability: consider both unit tests and integration tests.
 
+## Installing software
+
+* Please do not install NPM packages yourself - just ask for this to be done for you
+* Under no circumstances should you install system packages yourself - if you want this done then we can discuss it
+
+## Git Usage
+
+* AI agents should not use Git to commit or push software - let the humans do this.
+
+## Maintenance commands
+
+* To lint the code, run `bun run lint`
+* To build the code, run `bun run build`
+* To run the unit tests, run `bun run test:bun` (Bun runs the specs under `test/`)
+* To lint, build and unit test in one step, run `bun run test`
+* If the Git repo is `jet`, occasionally run `bun run lint:eslint` as well, because `bun run lint` does not include ESLint there
+* To fix formatting issues in source code, run `bun run fix:biome`
+* To fix formatting issues in markdown documents, run `bun run fix:markdownlint`
+
 ## Docbot documentation
 
-We automatically maintain a paragraph of Markdown documentation about each TypeScript source file under the `doc/src` directory.
-These paragraphs of documentation can be assembled into planning/source_files.md and then on to AGENTS.md by running `jn_repo_agents.js`.
+We automatically maintain a paragraph of Markdown documentation about each TypeScript source file in the `doc/src` directory.
+These paragraphs of documentation can be assembled into planning/source_files.md and then on to AGENTS.md by running `jn_repo_agents.js` - do not update these files yourelf.
 Do not edit files under `doc` yourself - always either delete them and/or change them using Docbot.
 After adding/deleting any TypeScript program or library file, run `docbot` to see what needs changing.
 You can then run `docbot` with other options to generate missing documentation or to prune unneeded documentation.
@@ -23,6 +42,7 @@ If you alter any documentation, please mention this in your summary.
 
 Before considering any change as complete, you must:
 
+* write unit tests
 * run a lint, and fix any errors
 * run a build, and fix any errors
 * run any tests, if they exist
@@ -30,39 +50,15 @@ Before considering any change as complete, you must:
 * update the planning documents, if necessary
 * update the README and other documentation
 
-## System Packages
-
-* AI agents must never attempt to install system packages - if you want this done, ask for this to be done by a human.
-
-## Git Usage
-
-* AI agents should not use Git to commit or push software - let the humans do this.
-
-## Useful Bash snippets
-
-Try running these Bash commands:
-
-* to lint the code, run `bun run lint`
-* to build the code, run `bun run build`
-* to run the unit tests, run `bun run test:bun` (Bun runs the specs under `test/`)
-* to lint, build and unit test in one step, run `bun run test`
-* if the Git repo is `jet`, occasionally run `bun run lint:eslint` as well, because `bun run lint` does not include ESLint there
-* to fix formatting issues in source code, run `bun run fix:biome`
-* to fix formatting issues in markdown documents, run `bun run fix:markdownlint`
-
 ## Library Usage
 
 * Prefer to use available libraries rather than writing code.
 * Prefer to use libraries that are locally available rather than importing external libraries.
 
-## Fixing lint errors
-
-* Many errors, especially formatting errors, can be auto-fixed with `bun run fix:biome`.
-* The diagnostic is there for a reason - don't mark errors as ignored unless you have found no way to fix them.
-
 ## Miscellaneous
 
 * Scripts that are designed to be executable need a shebang and executable mode permissions (even in `src`).
+* Lint diagnostics are there for a reason - don't mark errors as ignored unless you have found no way to fix them.
 
 ## Available Linux Commands
 
