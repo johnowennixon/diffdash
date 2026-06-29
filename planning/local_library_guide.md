@@ -30,4 +30,4 @@
 * Use local libraries `lib_tui_*` to format output for text user interfaces.
 * There are many more local libraries - too numerous to list here.
 * If you can see the `jet` folder, you can copy libraries from there to this project.
-* If you do copy a library from `jet`, please also copy the associated markdown file within the `doc` directory.
+* If you do copy a library from `jet`, please also copy the associated markdown file within the `docbot` directory.

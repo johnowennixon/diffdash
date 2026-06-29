@@ -1,6 +1,6 @@
 {
   "source": ".",
-  "doc": "./doc",
+  "docbot": "./docbot",
   "files": {
     "include": ["src/**/*.ts"],
   }
