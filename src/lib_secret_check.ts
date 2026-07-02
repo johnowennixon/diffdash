@@ -84,11 +84,7 @@ function is_suspicious_segment(segment: string, not_secret_segments: Set<string>
     return false
   }
 
-  if (segment.length < SUSPICIOUS_SEGMENT_MIN_LENGTH) {
-    return false
-  }
-
-  return true
+  return segment.length >= SUSPICIOUS_SEGMENT_MIN_LENGTH
 }
 
 function merge_ranges(ranges: Array<[number, number]>): Array<[number, number]> {

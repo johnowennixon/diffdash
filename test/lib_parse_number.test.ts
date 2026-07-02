@@ -18,7 +18,7 @@ describe("parse_int", () => {
 
 describe("parse_float", () => {
   test("parses a decimal", () => {
-    expect(parse_float("3.14")).toBe(3.14)
+    expect(parse_float("3.5")).toBe(3.5)
   })
 
   test("returns NaN for empty string", () => {

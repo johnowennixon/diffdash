@@ -8,7 +8,7 @@ describe("language_get_code_choices", () => {
     expect(choices).toContain("en")
     expect(choices).toContain("fr")
     expect(choices).toContain("zh-TW")
-    expect(choices.length).toBe(44)
+    expect(choices).toHaveLength(44)
   })
 
   test("returns only string codes", () => {

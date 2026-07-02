@@ -119,14 +119,14 @@ export async function llm_chat_generate_text({
     throw new Error("Too many steps taken")
   }
 
-  const {
-    text: generated_text,
-    reasoningText: reasoning_text,
-    totalUsage: total_usage,
-    providerMetadata: provider_metadata,
-  } = llm_outputs
+  const {text: generated_text, usage: total_usage, finalStep: final_step} = llm_outputs
 
-  return {generated_text, reasoning_text, total_usage, provider_metadata}
+  return {
+    generated_text,
+    reasoning_text: final_step.reasoningText,
+    total_usage,
+    provider_metadata: final_step.providerMetadata,
+  }
 }
 
 type LlmChatGenerateTextSucceeded = {
@@ -228,7 +228,7 @@ export async function llm_chat_generate_object<T>({
 
   debug_inspect_when(debug_channels.llm_outputs, llm_outputs, `LLM outputs object (for ${llm_model_name})`)
 
-  const {output: generated_object, usage: total_usage, providerMetadata: provider_metadata} = llm_outputs
+  const {output: generated_object, usage: total_usage, finalStep: final_step} = llm_outputs
 
-  return {generated_object, total_usage, provider_metadata}
+  return {generated_object, total_usage, provider_metadata: final_step.providerMetadata}
 }
