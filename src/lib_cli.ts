@@ -137,6 +137,12 @@ export function cli_list_positional(params: CliParamsHelp): CliList {
   return {kind: "list", options, value: []}
 }
 
+export function cli_list_optional(params: CliParamsMetavar): CliList {
+  const {help, metavar} = params
+  const options: CliOptions = {help, metavar, default: []}
+  return {kind: "list", options, value: []}
+}
+
 export function cli_meg_optional<T extends CliSchema>(meg_schema: T): CliMeg<T> {
   return {kind: "meg", options: {required: false}, value: meg_schema}
 }
