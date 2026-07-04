@@ -22,7 +22,7 @@ Provides a constant for the Unicode heavy horizontal box drawing character. The 
 
 ### src/lib_char_control.ts
 
-Defines common character control codes for text processing. Exports constants for special characters like backspace, carriage return, escape, and line feed. Can be imported by other modules needing standardized character representations.
+Defines common control-character constants and a function to clean hidden formatting from text. Removes a set of invisible or bidirectional Unicode characters from a string so they do not remain in stored data. Uses a single empty-string value to replace matches and returns the cleaned text.
 
 ### src/lib_char_digit.ts
 
@@ -38,7 +38,7 @@ Provides named constants for common punctuation and special characters. Makes co
 
 ### src/lib_char_smart.ts
 
-Provides smart typography characters for text formatting. Exports constants for left and right double and single quotation marks. Helps create more typographically correct documents by using proper opening and closing quote characters instead of straight quotes.
+Provides functions to normalize smart quotation marks and dashes by converting them to their simpler equivalents. Exports constants for left and right double and single quotation marks along with em and en dashes. Offers two main operations: one to replace smart dashes with standard hyphens, and another to convert all smart quotation marks back to plain straight quotes.
 
 ### src/lib_cli.ts
 

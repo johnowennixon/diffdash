@@ -1,3 +1,4 @@
+import {char_smart_dash_to_hyphen} from "./lib_char_smart.js"
 import {Duration} from "./lib_duration.js"
 import {error_get_text} from "./lib_error.js"
 import type {GitMessagePromptInputs} from "./lib_git_message_prompt.js"
@@ -106,6 +107,12 @@ export function git_message_input_characters({
   return system_prompt.length + user_prompt.length
 }
 
+// Models sometimes emit non-breaking hyphens, en-dashes or em-dashes; normalise them to plain hyphens
+// so the committed message uses ordinary ASCII punctuation
+function git_message_generate_normalize(generated_text: string): string {
+  return char_smart_dash_to_hyphen(generated_text)
+}
+
 async function git_message_generate_outputs({
   llm_config,
   inputs,
@@ -127,7 +134,9 @@ async function git_message_generate_outputs({
 
   llm_tokens_debug_usage({name: "Outputs", llm_config, text: outputs.generated_text})
 
-  return outputs
+  const generated_text = git_message_generate_normalize(outputs.generated_text)
+
+  return {...outputs, generated_text}
 }
 
 export type GitMessageGenerateResult = LlmChatGenerateTextResult

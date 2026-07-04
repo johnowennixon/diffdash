@@ -31,6 +31,7 @@ export const POUND_SIGN = "£"
 export const QUESTION = "?"
 export const QUOTE_DOUBLE = '"'
 export const QUOTE_SINGLE = "'"
+export const REGISTERED_SIGN = "®"
 export const ROUND_LEFT = "("
 export const ROUND_RIGHT = ")"
 export const SEMICOLON = ";"

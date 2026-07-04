@@ -23,7 +23,7 @@
 * To build the code, run `bun run build`
 * To run the unit tests, run `bun run test:bun` (Bun runs the specs under `test/`)
 * To lint, build and unit test in one step, run `bun run test`
-* If the Git repo is `jet`, occasionally run `bun run lint:eslint` as well, because `bun run lint` does not include ESLint there
+* In the `jet` repo, `bun run lint` does not include ESLint. ESLint is very slow (over 2 minutes), so run `bun run lint:eslint` extremely sparingly: only when an ESLint-specific problem is likely, and never for minor changes or refactors. When you do run it, redirect its output to a file and then process that file rather than reading it inline.
 * To fix formatting issues in source code, run `bun run fix:biome`
 * To fix formatting issues in markdown documents, run `bun run fix:markdownlint`
 

@@ -8,6 +8,7 @@ import {
   text_lines_matching_only,
   text_lines_matching_remove,
   text_split_lines,
+  text_split_words,
 } from "../src/lib_text.js"
 
 describe("text_split_lines", () => {
@@ -74,5 +75,19 @@ describe("text_clip_to_lines", () => {
 
   test("returns empty for a non-positive budget", () => {
     expect(text_clip_to_lines("abc", 0)).toEqual({text: "", truncated: true})
+  })
+})
+
+describe("text_split_words", () => {
+  test("splits on runs of whitespace", () => {
+    expect(text_split_words("foo  bar\tbaz")).toEqual(["foo", "bar", "baz"])
+  })
+
+  test("drops leading and trailing whitespace", () => {
+    expect(text_split_words("  foo bar  ")).toEqual(["foo", "bar"])
+  })
+
+  test("returns an empty array for the empty string", () => {
+    expect(text_split_words("")).toEqual([])
   })
 })

@@ -15,6 +15,10 @@ export function text_split_lines(text: string): Array<string> {
   return lines
 }
 
+export function text_split_words(text: string): Array<string> {
+  return text.split(/\s+/).filter((word) => word !== EMPTY)
+}
+
 export function text_join_lines(lines: Array<string>): string {
   return lines.length > 0 ? lines.join(LF) + LF : EMPTY
 }

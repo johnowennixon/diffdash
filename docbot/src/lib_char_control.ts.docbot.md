@@ -1,1 +1,1 @@
-Defines common character control codes for text processing. Exports constants for special characters like backspace, carriage return, escape, and line feed. Can be imported by other modules needing standardized character representations.
+Defines common control-character constants and a function to clean hidden formatting from text. Removes a set of invisible or bidirectional Unicode characters from a string so they do not remain in stored data. Uses a single empty-string value to replace matches and returns the cleaned text.
