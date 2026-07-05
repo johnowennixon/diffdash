@@ -48,11 +48,12 @@
     "useUnknownInCatchVariables": true,
     "verbatimModuleSyntax": true
   },
-  "include": [
-    "src/**/*.ts",
-    "test/**/*.ts"
-  ],
   "exclude": [
     "test/harness_bun.ts"
+  ],
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts",
+    "vitest.config.ts"
   ]
 }
