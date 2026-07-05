@@ -1,4 +1,4 @@
-import {describe, expect, test} from "bun:test"
+import {describe, expect, test} from "#test-harness"
 
 import {tui_number_integer_commas, tui_number_money_format, tui_number_plain} from "../src/lib_tui_number.js"
 

@@ -1,4 +1,4 @@
-import {describe, expect, test} from "bun:test"
+import {describe, expect, test} from "#test-harness"
 
 import {
   text_clip_to_lines,

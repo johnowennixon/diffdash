@@ -1,4 +1,4 @@
-import {describe, expect, test} from "bun:test"
+import {describe, expect, test} from "#test-harness"
 
 import {language_get_code_choices, language_get_name_from_code} from "../src/lib_language.js"
 

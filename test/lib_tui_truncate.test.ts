@@ -1,4 +1,4 @@
-import {describe, expect, test} from "bun:test"
+import {describe, expect, test} from "#test-harness"
 
 import {tui_truncate_ellipsis, tui_truncate_plain} from "../src/lib_tui_truncate.js"
 

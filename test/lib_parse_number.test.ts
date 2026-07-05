@@ -1,4 +1,4 @@
-import {describe, expect, test} from "bun:test"
+import {describe, expect, test} from "#test-harness"
 
 import {parse_float, parse_float_or_undefined, parse_int, parse_int_or_undefined} from "../src/lib_parse_number.js"
 

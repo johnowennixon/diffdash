@@ -1,4 +1,4 @@
-import {describe, expect, spyOn, test} from "bun:test"
+import {describe, expect, spyOn, test} from "#test-harness"
 
 import {git_message_prompt_get_system, git_message_prompt_get_user} from "../src/lib_git_message_prompt.js"
 import * as tell from "../src/lib_tell.js"

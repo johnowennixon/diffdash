@@ -12,6 +12,12 @@
     "node": ">=22"
   },
   "type": "module",
+  "imports": {
+    "#test-harness": {
+      "bun": "./test/harness_bun.ts",
+      "default": "./test/harness_vitest.ts"
+    }
+  },
   "files": [
     "dist"
   ],
@@ -44,7 +50,8 @@
     "lint:tsgo": "echo 'Linting with tsgo' && tsgo --noEmit",
     "lint:tsgolint": "echo 'Linting with tsgolint' && candide-tsgolint",
     "test": "run-s -ls lint build test:bun",
-    "test:bun": "echo 'Testing with Bun' && bun test ./test"
+    "test:bun": "echo 'Testing with Bun' && bun test ./test",
+    "test:vitest": "echo 'Testing with Vitest' && vitest run test"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "4.0.4",
@@ -75,6 +82,7 @@
     "npm-run-all2": "9.0.2",
     "oxlint": "1.72.0",
     "rimraf": "6.1.3",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "vitest": "4.1.9"
   }
 }

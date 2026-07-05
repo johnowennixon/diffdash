@@ -51,5 +51,8 @@
   "include": [
     "src/**/*.ts",
     "test/**/*.ts"
+  ],
+  "exclude": [
+    "test/harness_bun.ts"
   ]
 }

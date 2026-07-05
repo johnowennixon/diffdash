@@ -1,4 +1,4 @@
-import {describe, expect, test} from "bun:test"
+import {describe, expect, test} from "#test-harness"
 
 import {tui_none_blank, tui_none_dash} from "../src/lib_tui_none.js"
 

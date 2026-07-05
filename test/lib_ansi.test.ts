@@ -1,4 +1,4 @@
-import {describe, expect, test} from "bun:test"
+import {describe, expect, test} from "#test-harness"
 
 import {ansi_boolean, ansi_green, ansi_normal, ansi_red, ansi_strip} from "../src/lib_ansi.js"
 

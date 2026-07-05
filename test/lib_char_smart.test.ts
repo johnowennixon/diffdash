@@ -1,4 +1,4 @@
-import {describe, expect, test} from "bun:test"
+import {describe, expect, test} from "#test-harness"
 
 import {char_smart_dash_to_hyphen, char_smart_remove} from "../src/lib_char_smart.js"
 

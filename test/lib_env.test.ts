@@ -1,4 +1,4 @@
-import {describe, expect, test} from "bun:test"
+import {describe, expect, test} from "#test-harness"
 
 import {env_get_empty, env_get_substitute} from "../src/lib_env.js"
 
@@ -10,7 +10,7 @@ describe("env_get_substitute", () => {
   })
 
   test("returns the actual value when the key is present", () => {
-    expect(env_get_substitute("PATH", "fallback")).toBe(process.env.PATH ?? "fallback")
+    expect(env_get_substitute("PATH", "fallback")).toBe(process.env["PATH"] ?? "fallback")
   })
 })
 

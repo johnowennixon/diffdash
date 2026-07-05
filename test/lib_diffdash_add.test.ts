@@ -1,4 +1,4 @@
-import {describe, expect, test} from "bun:test"
+import {describe, expect, test} from "#test-harness"
 
 import {diffdash_add_prefix_or_suffix} from "../src/lib_diffdash_add.js"
 

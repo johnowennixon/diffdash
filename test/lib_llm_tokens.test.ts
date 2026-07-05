@@ -1,4 +1,4 @@
-import {describe, expect, test} from "bun:test"
+import {describe, expect, test} from "#test-harness"
 
 import type {LlmConfig} from "../src/lib_llm_config.js"
 import type {LlmModelDetail} from "../src/lib_llm_model.js"

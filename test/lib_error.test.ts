@@ -1,4 +1,4 @@
-import {describe, expect, test} from "bun:test"
+import {describe, expect, test} from "#test-harness"
 
 import {error_get_message, error_get_text} from "../src/lib_error.js"
 

@@ -1,4 +1,4 @@
-import {describe, expect, test} from "bun:test"
+import {describe, expect, test} from "#test-harness"
 
 import {git_message_schema_format} from "../src/lib_git_message_schema.js"
 

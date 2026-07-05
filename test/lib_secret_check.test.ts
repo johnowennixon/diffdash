@@ -1,4 +1,4 @@
-import {describe, expect, test} from "bun:test"
+import {describe, expect, test} from "#test-harness"
 
 import {secret_check_identify, secret_check_redact} from "../src/lib_secret_check.js"
 
