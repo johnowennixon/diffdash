@@ -6,6 +6,7 @@ import {
   llm_model_get_choices,
   llm_model_get_details,
   provider_options_anthropic,
+  provider_options_anthropic_effort,
   provider_options_google,
   provider_options_openai,
   provider_options_openrouter,
@@ -20,6 +21,20 @@ describe("provider_options_anthropic", () => {
 
   test("returns undefined when thinking is false", () => {
     expect(provider_options_anthropic({thinking: false})).toBeUndefined()
+  })
+})
+
+describe("provider_options_anthropic_effort", () => {
+  test("enables adaptive thinking at the requested effort", () => {
+    expect(provider_options_anthropic_effort({effort: "high"})).toEqual({
+      anthropic: {effort: "high", thinking: {type: "adaptive"}},
+    })
+  })
+
+  test("disables thinking for none", () => {
+    expect(provider_options_anthropic_effort({effort: "none"})).toEqual({
+      anthropic: {thinking: {type: "disabled"}},
+    })
   })
 })
 
@@ -40,6 +55,12 @@ describe("provider_options_openai", () => {
 })
 
 describe("provider_options_openrouter", () => {
+  test("sets reasoning effort", () => {
+    expect(provider_options_openrouter({reasoning_effort: "medium"})).toEqual({
+      openrouter: {reasoning: {effort: "medium"}},
+    })
+  })
+
   test("combines provider only and thinking when both supplied", () => {
     expect(provider_options_openrouter({only: "deepseek", thinking: true})).toEqual({
       openrouter: {provider: {only: ["deepseek"]}, thinking: true},
@@ -119,5 +140,18 @@ describe("llm_model_get_details", () => {
 
   test("returns an empty array when no names are requested", () => {
     expect(llm_model_get_details({llm_model_names: []})).toEqual([])
+  })
+
+  test("contains the pending models and reasoning variants", () => {
+    const details = llm_model_get_details({
+      llm_model_names: ["claude-fable-5-high", "claude-sonnet-5-low", "gpt-5.6-sol-medium", "grok-4.5-high"],
+    })
+
+    expect(details.map((detail) => detail.llm_model_name)).toEqual([
+      "claude-fable-5-high",
+      "claude-sonnet-5-low",
+      "gpt-5.6-sol-medium",
+      "grok-4.5-high",
+    ])
   })
 })
