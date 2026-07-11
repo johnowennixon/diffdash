@@ -6,6 +6,7 @@ import {createOpenRouter} from "@openrouter/ai-sdk-provider"
 import type {LanguageModel} from "ai"
 
 import {abort_with_error} from "./lib_abort.js"
+import {EMPTY} from "./lib_char_empty.js"
 import {env_get} from "./lib_env.js"
 
 // Disable AI SDK warning logs temporarily
@@ -33,7 +34,10 @@ export function llm_api_get_api_key_env(llm_api_code: LlmApiCode): string {
 export function llm_api_get_api_key(llm_api_code: LlmApiCode): string | null {
   const env = llm_api_get_api_key_env(llm_api_code)
 
-  return env_get(env)
+  const api_key = env_get(env)
+
+  // A key that is set but empty counts as missing, matching the availability check in lib_llm_access
+  return api_key === EMPTY ? null : api_key
 }
 
 export function llm_api_get_ai_sdk_language_model({
