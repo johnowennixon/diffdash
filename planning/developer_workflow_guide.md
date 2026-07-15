@@ -71,6 +71,7 @@ All common Linux utilities are available including:
 * `find` - find files which have matching characteristics.
 * `git` - examine the commit history and status of changes.
 * `grep` - find specific lines from files.
+* `rg` - find specific lines from files (ripgrep)
 * `sed` - stream editor.
 * `sort` - sort a file or stream alphabetically.
 * `xargs` - run a command for each line of the input
