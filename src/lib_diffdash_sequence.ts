@@ -6,7 +6,7 @@ import type {DiffDashConfig} from "./lib_diffdash_config.js"
 import {error_get_message, error_get_text} from "./lib_error.js"
 import {git_message_display} from "./lib_git_message_display.js"
 import type {GitMessageGenerateResult} from "./lib_git_message_generate.js"
-import {git_message_generate_result} from "./lib_git_message_generate.js"
+import {git_message_build_prompts, git_message_generate_result} from "./lib_git_message_generate.js"
 import type {GitMessagePromptInputs} from "./lib_git_message_prompt.js"
 import {git_message_validate_check, git_message_validate_get_result} from "./lib_git_message_validate.js"
 import type {SimpleGit} from "./lib_git_simple_open.js"
@@ -186,7 +186,11 @@ async function phase_compare({config, git}: {config: DiffDashConfig; git: Simple
     tell_action("Generating Git commit messages using all models in parallel")
   }
 
-  const result_promises = all_llm_configs.map((llm_config) => git_message_generate_result({llm_config, inputs}))
+  const result_promises = all_llm_configs.map((llm_config) => {
+    const {system_prompt, user_prompt} = git_message_build_prompts({llm_config, inputs})
+
+    return git_message_generate_result({llm_config, system_prompt, user_prompt})
+  })
 
   const all_results: Array<GitMessageGenerateResult> = await Promise.all(result_promises)
 
@@ -271,7 +275,9 @@ async function phase_generate({config, git}: {config: DiffDashConfig; git: Simpl
     tell_action(`Generating the Git commit message using ${qss(llm_model_name)}`)
   }
 
-  const result: GitMessageGenerateResult = await git_message_generate_result({llm_config, inputs})
+  const {system_prompt, user_prompt} = git_message_build_prompts({llm_config, inputs})
+
+  const result: GitMessageGenerateResult = await git_message_generate_result({llm_config, system_prompt, user_prompt})
 
   const {error_text} = result
 

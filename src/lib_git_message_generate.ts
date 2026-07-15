@@ -59,7 +59,13 @@ async function git_message_generate_structured({
 // context window against that worst case keeps the input within the window even for unusually dense content.
 const PROMPT_TRUNCATION_FUDGE = 2
 
-function git_message_build_prompts({llm_config, inputs}: {llm_config: LlmConfig; inputs: GitMessagePromptInputs}): {
+export function git_message_build_prompts({
+  llm_config,
+  inputs,
+}: {
+  llm_config: LlmConfig
+  inputs: GitMessagePromptInputs
+}): {
   system_prompt: string
   user_prompt: string
 } {
@@ -115,14 +121,14 @@ function git_message_generate_normalize(generated_text: string): string {
 
 async function git_message_generate_outputs({
   llm_config,
-  inputs,
+  system_prompt,
+  user_prompt,
 }: {
   llm_config: LlmConfig
-  inputs: GitMessagePromptInputs
+  system_prompt: string
+  user_prompt: string
 }): Promise<LlmChatGenerateTextOutputs> {
   const {has_structured_json} = llm_config.llm_model_detail
-
-  const {system_prompt, user_prompt} = git_message_build_prompts({llm_config, inputs})
 
   const max_output_tokens = 8192 // This is the maximum for some models
 
@@ -143,16 +149,18 @@ export type GitMessageGenerateResult = LlmChatGenerateTextResult
 
 export async function git_message_generate_result({
   llm_config,
-  inputs,
+  system_prompt,
+  user_prompt,
 }: {
   llm_config: LlmConfig
-  inputs: GitMessagePromptInputs
+  system_prompt: string
+  user_prompt: string
 }): Promise<GitMessageGenerateResult> {
   const duration = new Duration()
   duration.start()
 
   try {
-    const outputs = await git_message_generate_outputs({llm_config, inputs})
+    const outputs = await git_message_generate_outputs({llm_config, system_prompt, user_prompt})
 
     duration.stop()
     const seconds = duration.seconds_rounded()
