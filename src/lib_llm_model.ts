@@ -8,7 +8,7 @@ import {enabled_from_env} from "./lib_enabled.js"
 import type {LlmApiCode} from "./lib_llm_api.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 
-function context_window_openai({tier1, unrestricted}: {tier1: number; unrestricted: number}): number {
+function llm_model_context_window_openai({tier1, unrestricted}: {tier1: number; unrestricted: number}): number {
   return enabled_from_env("LLM_MODEL_OPENAI_UNRESTRICTED") ? unrestricted : tier1
 }
 
@@ -20,7 +20,7 @@ type JSONObject = {
 
 type ProviderOptions = Record<string, Record<string, JSONValue>>
 
-export function provider_options_anthropic({thinking}: {thinking: boolean}): ProviderOptions | undefined {
+export function llm_model_provider_options_anthropic({thinking}: {thinking: boolean}): ProviderOptions | undefined {
   return thinking
     ? {
         anthropic: {
@@ -33,7 +33,7 @@ export function provider_options_anthropic({thinking}: {thinking: boolean}): Pro
     : undefined
 }
 
-export function provider_options_anthropic_effort({
+export function llm_model_provider_options_anthropic_effort({
   effort,
 }: {
   effort: "none" | "low" | "medium" | "high"
@@ -54,7 +54,7 @@ export function provider_options_anthropic_effort({
   }
 }
 
-export function provider_options_google({
+export function llm_model_provider_options_google({
   thinking_level,
 }: {
   thinking_level: "high" | "low"
@@ -68,7 +68,7 @@ export function provider_options_google({
   }
 }
 
-export function provider_options_openai({
+export function llm_model_provider_options_openai({
   reasoning_effort,
 }: {
   reasoning_effort: "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max"
@@ -80,7 +80,7 @@ export function provider_options_openai({
   }
 }
 
-export function provider_options_openrouter({
+export function llm_model_provider_options_openrouter({
   only,
   reasoning_effort,
   thinking,
@@ -164,7 +164,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_anthropic_effort({effort: "high"}),
+    provider_options: llm_model_provider_options_anthropic_effort({effort: "high"}),
   },
   {
     llm_model_name: "claude-fable-5-low",
@@ -177,7 +177,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_anthropic_effort({effort: "low"}),
+    provider_options: llm_model_provider_options_anthropic_effort({effort: "low"}),
   },
   {
     llm_model_name: "claude-fable-5-none",
@@ -190,7 +190,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_anthropic_effort({effort: "none"}),
+    provider_options: llm_model_provider_options_anthropic_effort({effort: "none"}),
   },
   {
     llm_model_name: "claude-haiku-4.5",
@@ -203,7 +203,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_anthropic({thinking: false}),
+    provider_options: llm_model_provider_options_anthropic({thinking: false}),
   },
   {
     llm_model_name: "claude-opus-4.7",
@@ -216,7 +216,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_anthropic({thinking: false}),
+    provider_options: llm_model_provider_options_anthropic({thinking: false}),
   },
   {
     llm_model_name: "claude-opus-4.7-thinking",
@@ -229,7 +229,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_anthropic({thinking: true}),
+    provider_options: llm_model_provider_options_anthropic({thinking: true}),
   },
   {
     llm_model_name: "claude-opus-4.8",
@@ -242,7 +242,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_anthropic({thinking: false}),
+    provider_options: llm_model_provider_options_anthropic({thinking: false}),
   },
   {
     llm_model_name: "claude-opus-4.8-thinking",
@@ -255,7 +255,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_anthropic({thinking: true}),
+    provider_options: llm_model_provider_options_anthropic({thinking: true}),
   },
   {
     llm_model_name: "claude-sonnet-4.6",
@@ -268,7 +268,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_anthropic({thinking: false}),
+    provider_options: llm_model_provider_options_anthropic({thinking: false}),
   },
   {
     llm_model_name: "claude-sonnet-4.6-thinking",
@@ -281,7 +281,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_anthropic({thinking: true}),
+    provider_options: llm_model_provider_options_anthropic({thinking: true}),
   },
   {
     llm_model_name: "claude-sonnet-5-high",
@@ -294,7 +294,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_anthropic_effort({effort: "high"}),
+    provider_options: llm_model_provider_options_anthropic_effort({effort: "high"}),
   },
   {
     llm_model_name: "claude-sonnet-5-low",
@@ -307,7 +307,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_anthropic_effort({effort: "low"}),
+    provider_options: llm_model_provider_options_anthropic_effort({effort: "low"}),
   },
   {
     llm_model_name: "claude-sonnet-5-none",
@@ -320,7 +320,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_anthropic_effort({effort: "none"}),
+    provider_options: llm_model_provider_options_anthropic_effort({effort: "none"}),
   },
   {
     llm_model_name: "deepseek-v4-flash",
@@ -333,7 +333,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "deepseek"}),
+    provider_options: llm_model_provider_options_openrouter({only: "deepseek"}),
   },
   {
     llm_model_name: "deepseek-v4-pro",
@@ -346,7 +346,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "deepseek"}),
+    provider_options: llm_model_provider_options_openrouter({only: "deepseek"}),
   },
   {
     llm_model_name: "gemini-2.5-flash",
@@ -398,7 +398,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "deepinfra"}),
+    provider_options: llm_model_provider_options_openrouter({only: "deepinfra"}),
   },
   {
     llm_model_name: "gemma-4-31b@deepinfra",
@@ -411,7 +411,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "deepinfra"}),
+    provider_options: llm_model_provider_options_openrouter({only: "deepinfra"}),
   },
   {
     llm_model_name: "glm-5@z-ai",
@@ -424,7 +424,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "z-ai"}),
+    provider_options: llm_model_provider_options_openrouter({only: "z-ai"}),
   },
   {
     llm_model_name: "glm-5.1@z-ai",
@@ -437,7 +437,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "z-ai"}),
+    provider_options: llm_model_provider_options_openrouter({only: "z-ai"}),
   },
   {
     llm_model_name: "glm-5.2@z-ai",
@@ -450,13 +450,13 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "z-ai"}),
+    provider_options: llm_model_provider_options_openrouter({only: "z-ai"}),
   },
   {
     llm_model_name: "gpt-4.1",
     llm_model_code: "gpt-4.1",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 30_000, unrestricted: 1_047_576}),
+    context_window: llm_model_context_window_openai({tier1: 30_000, unrestricted: 1_047_576}),
     max_output_tokens: 32_768,
     cents_input: 200,
     cents_output: 800,
@@ -469,7 +469,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-4.1-mini",
     llm_model_code: "gpt-4.1-mini",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 200_000, unrestricted: 1_047_576}),
+    context_window: llm_model_context_window_openai({tier1: 200_000, unrestricted: 1_047_576}),
     max_output_tokens: 32_768,
     cents_input: 40,
     cents_output: 160,
@@ -489,13 +489,13 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: 0.6,
-    provider_options: provider_options_openrouter({only: "openai"}),
+    provider_options: llm_model_provider_options_openrouter({only: "openai"}),
   },
   {
     llm_model_name: "gpt-4.1-nano",
     llm_model_code: "gpt-4.1-nano",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 200_000, unrestricted: 1_047_576}),
+    context_window: llm_model_context_window_openai({tier1: 200_000, unrestricted: 1_047_576}),
     max_output_tokens: 32_768,
     cents_input: 10,
     cents_output: 40,
@@ -528,7 +528,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "minimal"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "minimal"}),
   },
   {
     llm_model_name: "gpt-5-mini",
@@ -554,7 +554,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "high"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
   },
   {
     llm_model_name: "gpt-5-mini-low",
@@ -567,7 +567,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "low"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "low"}),
   },
   {
     llm_model_name: "gpt-5-mini-medium",
@@ -580,7 +580,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "medium"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "medium"}),
   },
   {
     llm_model_name: "gpt-5-mini-minimal",
@@ -593,13 +593,13 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "minimal"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "minimal"}),
   },
   {
     llm_model_name: "gpt-5-nano",
     llm_model_code: "gpt-5-nano",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 200_000, unrestricted: 400_000}),
+    context_window: llm_model_context_window_openai({tier1: 200_000, unrestricted: 400_000}),
     max_output_tokens: 128_000,
     cents_input: 5,
     cents_output: 40,
@@ -612,20 +612,20 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5-nano-minimal",
     llm_model_code: "gpt-5-nano",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 200_000, unrestricted: 400_000}),
+    context_window: llm_model_context_window_openai({tier1: 200_000, unrestricted: 400_000}),
     max_output_tokens: 128_000,
     cents_input: 5,
     cents_output: 40,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "minimal"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "minimal"}),
   },
   {
     llm_model_name: "gpt-5.4",
     llm_model_code: "gpt-5.4",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
     max_output_tokens: 128_000,
     cents_input: 250, // for input tokens <= 272K; 500 above
     cents_output: 1500, // for input tokens <= 272K; 2250 above
@@ -638,14 +638,14 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.4-minimal",
     llm_model_code: "gpt-5.4",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
     max_output_tokens: 128_000,
     cents_input: 250, // for input tokens <= 272K; 500 above
     cents_output: 1500, // for input tokens <= 272K; 2250 above
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "minimal"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "minimal"}),
   },
   {
     llm_model_name: "gpt-5.4-mini",
@@ -671,7 +671,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "high"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
   },
   {
     llm_model_name: "gpt-5.4-mini-low",
@@ -684,7 +684,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "low"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "low"}),
   },
   {
     llm_model_name: "gpt-5.4-mini-medium",
@@ -697,7 +697,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "medium"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "medium"}),
   },
   {
     llm_model_name: "gpt-5.4-mini-minimal",
@@ -710,13 +710,13 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "minimal"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "minimal"}),
   },
   {
     llm_model_name: "gpt-5.4-nano",
     llm_model_code: "gpt-5.4-nano",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 200_000, unrestricted: 400_000}),
+    context_window: llm_model_context_window_openai({tier1: 200_000, unrestricted: 400_000}),
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 125,
@@ -729,20 +729,20 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.4-nano-minimal",
     llm_model_code: "gpt-5.4-nano",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 200_000, unrestricted: 400_000}),
+    context_window: llm_model_context_window_openai({tier1: 200_000, unrestricted: 400_000}),
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 125,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "minimal"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "minimal"}),
   },
   {
     llm_model_name: "gpt-5.5",
     llm_model_code: "gpt-5.5",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
     max_output_tokens: 128_000,
     cents_input: 500, // for input tokens <= 272K; 1000 above
     cents_output: 3000, // for input tokens <= 272K; 4500 above
@@ -755,170 +755,170 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.5-minimal",
     llm_model_code: "gpt-5.5-minimal",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
     max_output_tokens: 128_000,
     cents_input: 500, // for input tokens <= 272K; 1000 above
     cents_output: 3000, // for input tokens <= 272K; 4500 above
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "minimal"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "minimal"}),
   },
   {
     llm_model_name: "gpt-5.6-luna-medium",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
     max_output_tokens: 128_000,
     cents_input: 100,
     cents_output: 600,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "medium"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "medium"}),
   },
   {
     llm_model_name: "gpt-5.6-luna-low",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
     max_output_tokens: 128_000,
     cents_input: 100,
     cents_output: 600,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "low"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "low"}),
   },
   {
     llm_model_name: "gpt-5.6-luna-max",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
     max_output_tokens: 128_000,
     cents_input: 100,
     cents_output: 600,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "max"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "max"}),
   },
   {
     llm_model_name: "gpt-5.6-luna-none",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
     max_output_tokens: 128_000,
     cents_input: 100,
     cents_output: 600,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "none"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "none"}),
   },
   {
     llm_model_name: "gpt-5.6-sol-medium",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
     max_output_tokens: 128_000,
     cents_input: 500,
     cents_output: 3000,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "medium"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "medium"}),
   },
   {
     llm_model_name: "gpt-5.6-sol-low",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
     max_output_tokens: 128_000,
     cents_input: 500,
     cents_output: 3000,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "low"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "low"}),
   },
   {
     llm_model_name: "gpt-5.6-sol-max",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
     max_output_tokens: 128_000,
     cents_input: 500,
     cents_output: 3000,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "max"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "max"}),
   },
   {
     llm_model_name: "gpt-5.6-sol-none",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
     max_output_tokens: 128_000,
     cents_input: 500,
     cents_output: 3000,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "none"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "none"}),
   },
   {
     llm_model_name: "gpt-5.6-terra-medium",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
     max_output_tokens: 128_000,
     cents_input: 250,
     cents_output: 1500,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "medium"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "medium"}),
   },
   {
     llm_model_name: "gpt-5.6-terra-low",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
     max_output_tokens: 128_000,
     cents_input: 250,
     cents_output: 1500,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "low"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "low"}),
   },
   {
     llm_model_name: "gpt-5.6-terra-max",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
     max_output_tokens: 128_000,
     cents_input: 250,
     cents_output: 1500,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "max"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "max"}),
   },
   {
     llm_model_name: "gpt-5.6-terra-none",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
     max_output_tokens: 128_000,
     cents_input: 250,
     cents_output: 1500,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openai({reasoning_effort: "none"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "none"}),
   },
   {
     llm_model_name: "gpt-oss-120b@cerebras",
@@ -931,7 +931,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "cerebras"}),
+    provider_options: llm_model_provider_options_openrouter({only: "cerebras"}),
   },
   {
     llm_model_name: "gpt-oss-120b@groq",
@@ -944,7 +944,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "groq"}),
+    provider_options: llm_model_provider_options_openrouter({only: "groq"}),
   },
   {
     llm_model_name: "grok-4.3",
@@ -970,7 +970,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({reasoning_effort: "high"}),
+    provider_options: llm_model_provider_options_openrouter({reasoning_effort: "high"}),
   },
   {
     llm_model_name: "grok-4.5-low",
@@ -983,7 +983,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({reasoning_effort: "low"}),
+    provider_options: llm_model_provider_options_openrouter({reasoning_effort: "low"}),
   },
   {
     llm_model_name: "grok-4.5-medium",
@@ -996,7 +996,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({reasoning_effort: "medium"}),
+    provider_options: llm_model_provider_options_openrouter({reasoning_effort: "medium"}),
   },
   {
     llm_model_name: "grok-4.5-none",
@@ -1009,7 +1009,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({reasoning_effort: "none"}),
+    provider_options: llm_model_provider_options_openrouter({reasoning_effort: "none"}),
   },
   {
     llm_model_name: "kimi-k2.6@moonshot",
@@ -1022,7 +1022,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "moonshotai"}),
+    provider_options: llm_model_provider_options_openrouter({only: "moonshotai"}),
   },
   {
     llm_model_name: "kimi-k2.6-nonthinking@moonshot",
@@ -1035,7 +1035,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "moonshotai", thinking: false}),
+    provider_options: llm_model_provider_options_openrouter({only: "moonshotai", thinking: false}),
   },
   {
     llm_model_name: "llama-4-maverick@google-vertex",
@@ -1048,7 +1048,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "google-vertex"}),
+    provider_options: llm_model_provider_options_openrouter({only: "google-vertex"}),
   },
   {
     llm_model_name: "llama-4-scout@groq",
@@ -1061,7 +1061,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "groq"}),
+    provider_options: llm_model_provider_options_openrouter({only: "groq"}),
   },
   {
     llm_model_name: "mercury-2",
@@ -1087,7 +1087,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "xiaomi"}),
+    provider_options: llm_model_provider_options_openrouter({only: "xiaomi"}),
   },
   {
     llm_model_name: "mimo-v2.5-pro",
@@ -1100,7 +1100,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "xiaomi"}),
+    provider_options: llm_model_provider_options_openrouter({only: "xiaomi"}),
   },
   {
     llm_model_name: "minimax-m2.7",
@@ -1113,7 +1113,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "minimax"}),
+    provider_options: llm_model_provider_options_openrouter({only: "minimax"}),
   },
   {
     llm_model_name: "minimax-m3",
@@ -1126,7 +1126,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "minimax"}),
+    provider_options: llm_model_provider_options_openrouter({only: "minimax"}),
   },
   {
     llm_model_name: "qwen3.7-max@alibaba",
@@ -1139,7 +1139,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "alibaba"}),
+    provider_options: llm_model_provider_options_openrouter({only: "alibaba"}),
   },
   {
     llm_model_name: "qwen3.7-plus@alibaba",
@@ -1152,7 +1152,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: provider_options_openrouter({only: "alibaba"}),
+    provider_options: llm_model_provider_options_openrouter({only: "alibaba"}),
   },
 ] as const satisfies Array<LlmModelDetail>
 

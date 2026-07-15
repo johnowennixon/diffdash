@@ -5,82 +5,82 @@ import {
   llm_model_find_detail,
   llm_model_get_choices,
   llm_model_get_details,
-  provider_options_anthropic,
-  provider_options_anthropic_effort,
-  provider_options_google,
-  provider_options_openai,
-  provider_options_openrouter,
+  llm_model_provider_options_anthropic,
+  llm_model_provider_options_anthropic_effort,
+  llm_model_provider_options_google,
+  llm_model_provider_options_openai,
+  llm_model_provider_options_openrouter,
 } from "../src/lib_llm_model.js"
 
-describe("provider_options_anthropic", () => {
+describe("llm_model_provider_options_anthropic", () => {
   test("returns thinking-enabled options when thinking is true", () => {
-    expect(provider_options_anthropic({thinking: true})).toEqual({
+    expect(llm_model_provider_options_anthropic({thinking: true})).toEqual({
       anthropic: {thinking: {type: "enabled", budgetTokens: 1024}},
     })
   })
 
   test("returns undefined when thinking is false", () => {
-    expect(provider_options_anthropic({thinking: false})).toBeUndefined()
+    expect(llm_model_provider_options_anthropic({thinking: false})).toBeUndefined()
   })
 })
 
-describe("provider_options_anthropic_effort", () => {
+describe("llm_model_provider_options_anthropic_effort", () => {
   test("enables adaptive thinking at the requested effort", () => {
-    expect(provider_options_anthropic_effort({effort: "high"})).toEqual({
+    expect(llm_model_provider_options_anthropic_effort({effort: "high"})).toEqual({
       anthropic: {effort: "high", thinking: {type: "adaptive"}},
     })
   })
 
   test("disables thinking for none", () => {
-    expect(provider_options_anthropic_effort({effort: "none"})).toEqual({
+    expect(llm_model_provider_options_anthropic_effort({effort: "none"})).toEqual({
       anthropic: {thinking: {type: "disabled"}},
     })
   })
 })
 
-describe("provider_options_google", () => {
+describe("llm_model_provider_options_google", () => {
   test("wraps the thinking level in a thinkingConfig", () => {
-    expect(provider_options_google({thinking_level: "high"})).toEqual({
+    expect(llm_model_provider_options_google({thinking_level: "high"})).toEqual({
       google: {thinkingConfig: {thinkingLevel: "high"}},
     })
   })
 })
 
-describe("provider_options_openai", () => {
+describe("llm_model_provider_options_openai", () => {
   test("wraps the reasoning effort", () => {
-    expect(provider_options_openai({reasoning_effort: "minimal"})).toEqual({
+    expect(llm_model_provider_options_openai({reasoning_effort: "minimal"})).toEqual({
       openai: {reasoningEffort: "minimal"},
     })
   })
 })
 
-describe("provider_options_openrouter", () => {
+describe("llm_model_provider_options_openrouter", () => {
   test("sets reasoning effort", () => {
-    expect(provider_options_openrouter({reasoning_effort: "medium"})).toEqual({
+    expect(llm_model_provider_options_openrouter({reasoning_effort: "medium"})).toEqual({
       openrouter: {reasoning: {effort: "medium"}},
     })
   })
 
   test("combines provider only and thinking when both supplied", () => {
-    expect(provider_options_openrouter({only: "deepseek", thinking: true})).toEqual({
+    expect(llm_model_provider_options_openrouter({only: "deepseek", thinking: true})).toEqual({
       openrouter: {provider: {only: ["deepseek"]}, thinking: true},
     })
   })
 
   test("returns thinking only when only is omitted", () => {
-    expect(provider_options_openrouter({thinking: false})).toEqual({
+    expect(llm_model_provider_options_openrouter({thinking: false})).toEqual({
       openrouter: {thinking: false},
     })
   })
 
   test("returns provider only when thinking is omitted", () => {
-    expect(provider_options_openrouter({only: "groq"})).toEqual({
+    expect(llm_model_provider_options_openrouter({only: "groq"})).toEqual({
       openrouter: {provider: {only: ["groq"]}},
     })
   })
 
   test("returns undefined when neither is supplied", () => {
-    expect(provider_options_openrouter({})).toBeUndefined()
+    expect(llm_model_provider_options_openrouter({})).toBeUndefined()
   })
 })
 
