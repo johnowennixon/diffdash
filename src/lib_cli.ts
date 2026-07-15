@@ -1,4 +1,4 @@
-import type {ArgumentGroup, ArgumentOptions, ArgumentParserOptions, Namespace} from "argparse"
+import type {ArgumentGroup, ArgumentOptions, ArgumentParserOptions, MutuallyExclusiveGroup, Namespace} from "argparse"
 import {ArgumentParser} from "argparse"
 
 import {DASH, PLUS, QUESTION, UNDERSCORE} from "./lib_char_punctuation.js"
@@ -204,7 +204,13 @@ function cli_omit<T, K extends keyof T>(obj: T, key_to_omit: K): Omit<T, K> {
   return rest
 }
 
-function cli_add_keys({cli_schema, parser_group}: {cli_schema: CliSchema; parser_group: ArgumentGroup}): void {
+function cli_add_keys({
+  cli_schema,
+  parser_group,
+}: {
+  cli_schema: CliSchema
+  parser_group: ArgumentGroup | MutuallyExclusiveGroup
+}): void {
   for (const key in cli_schema) {
     if (!Object.hasOwn(cli_schema, key)) {
       continue
@@ -237,6 +243,11 @@ function cli_add_keys({cli_schema, parser_group}: {cli_schema: CliSchema; parser
         parser_group.add_argument(key_amended, {...options, action: "append"})
         break
       case "meg": {
+        // argparse forbids nesting a mutually exclusive group inside another, so only a
+        // full ArgumentGroup (never a MutuallyExclusiveGroup) can open one.
+        if (!("add_mutually_exclusive_group" in parser_group)) {
+          throw new Error("Cannot nest a mutually exclusive group inside another")
+        }
         const mutually_exclusive_group = parser_group.add_mutually_exclusive_group({
           required: cli.options.required === true,
         })
@@ -300,7 +311,7 @@ export function cli_make_parser<T extends CliSchema>({
 
   cli_add_keys({cli_schema, parser_group: parser})
 
-  const namespace = parser.parse_args() as Namespace
+  const namespace = parser.parse_args()
 
   debug_inspect_when(debug_channels.cli, namespace, "namespace")
 
