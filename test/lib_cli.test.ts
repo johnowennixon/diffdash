@@ -4,7 +4,9 @@ import {
   cli_boolean_always,
   cli_boolean_default,
   cli_integer_default,
+  cli_list_append_optional,
   cli_list_positional,
+  cli_list_space_optional,
   cli_meg_optional,
   cli_meg_required,
   cli_string_default,
@@ -86,8 +88,28 @@ describe("cli_boolean_default", () => {
 describe("cli_list_positional", () => {
   test("builds a positional list with an empty value", () => {
     expect(cli_list_positional({help: "h"})).toEqual({
-      kind: "list",
+      kind: "list_space",
       options: {help: "h", positional: true},
+      value: [],
+    })
+  })
+})
+
+describe("cli_list_space_optional", () => {
+  test("builds a space-separated optional list that defaults to an empty array", () => {
+    expect(cli_list_space_optional({help: "h", metavar: "M"})).toEqual({
+      kind: "list_space",
+      options: {help: "h", metavar: "M", default: []},
+      value: [],
+    })
+  })
+})
+
+describe("cli_list_append_optional", () => {
+  test("builds a repeatable list kind that defaults to an empty array", () => {
+    expect(cli_list_append_optional({help: "h", metavar: "M"})).toEqual({
+      kind: "list_append",
+      options: {help: "h", metavar: "M", default: []},
       value: [],
     })
   })

@@ -5,7 +5,7 @@ import {DASH, PLUS, QUESTION, UNDERSCORE} from "./lib_char_punctuation.js"
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
 import type {TypeInferExpand} from "./lib_type_infer.js"
 
-type CliKind = "string" | "integer" | "boolean" | "choice" | "list" | "meg"
+type CliKind = "string" | "integer" | "boolean" | "choice" | "list_space" | "list_append" | "meg"
 
 type CliOptions = ArgumentOptions & {positional?: boolean}
 
@@ -134,13 +134,19 @@ export function cli_choice_default<C>(params: CliParamsChoicesDefault<C>): CliCh
 export function cli_list_positional(params: CliParamsHelp): CliList {
   const {help} = params
   const options: CliOptions = {help, positional: true}
-  return {kind: "list", options, value: []}
+  return {kind: "list_space", options, value: []}
 }
 
-export function cli_list_optional(params: CliParamsMetavar): CliList {
+export function cli_list_space_optional(params: CliParamsMetavar): CliList {
   const {help, metavar} = params
   const options: CliOptions = {help, metavar, default: []}
-  return {kind: "list", options, value: []}
+  return {kind: "list_space", options, value: []}
+}
+
+export function cli_list_append_optional(params: CliParamsMetavar): CliList {
+  const {help, metavar} = params
+  const options: CliOptions = {help, metavar, default: []}
+  return {kind: "list_append", options, value: []}
 }
 
 export function cli_meg_optional<T extends CliSchema>(meg_schema: T): CliMeg<T> {
@@ -224,8 +230,11 @@ function cli_add_keys({cli_schema, parser_group}: {cli_schema: CliSchema; parser
       case "boolean":
         parser_group.add_argument(key_amended, {...options, action: "store_true"})
         break
-      case "list":
+      case "list_space":
         parser_group.add_argument(key_amended, {...options, nargs: PLUS})
+        break
+      case "list_append":
+        parser_group.add_argument(key_amended, {...options, action: "append"})
         break
       case "meg": {
         const mutually_exclusive_group = parser_group.add_mutually_exclusive_group({
