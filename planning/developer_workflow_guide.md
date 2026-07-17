@@ -10,22 +10,21 @@
 
 ## Installing software
 
-* Please do not install NPM packages yourself - just ask for this to be done for you
-* Under no circumstances should you install system packages yourself - if you want this done then we can discuss it
+* Please do not install NPM packages yourself - just ask for this to be done for you.
+* Under no circumstances should you install system packages yourself - if you want this done then we can discuss it.
 
 ## Git Usage
 
-* AI agents should not use Git to commit or push software - let the humans do this.
+* Do not use the `git` binary to commit changes - unless explicitly asked to use that tool. Instead use the diffdash tool - always load the /my-diffdash skill before doing this. In this repo, you are encouraged to do that liberally.
 
 ## Maintenance commands
 
-* To lint the code, run `bun run lint`
-* To build the code, run `bun run build`
-* To run the unit tests, run `bun run test:bun` (Bun runs the specs under `test/`)
-* To lint, build and unit test in one step, run `bun run test`
+* To lint the code, run `bun run lint`.
+* To run the unit tests, run `bun run test:bun` (Bun runs the specs under `test/`).
+* To lint, build and unit test in one step, run `bun run test`.
 * In the `jet` repo, `bun run lint` does not include ESLint. ESLint is very slow (over 2 minutes), so run `bun run lint:eslint` extremely sparingly: only when an ESLint-specific problem is likely, and never for minor changes or refactors. When you do run it, redirect its output to a file and then process that file rather than reading it inline.
-* To fix formatting issues in source code, run `bun run fix:biome`
-* To fix formatting issues in markdown documents, run `bun run fix:markdownlint`
+* To fix formatting issues in source code, run `bun run fix:biome`.
+* To fix formatting issues in markdown documents, run `bun run fix:markdownlint`.
 
 ## Docbot documentation
 
