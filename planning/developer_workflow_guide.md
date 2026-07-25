@@ -15,7 +15,8 @@
 
 ## Git Usage
 
-* Do not use the `git` binary to commit changes - unless explicitly asked to use that tool. Instead use the diffdash tool - always load the /my-diffdash skill before doing this. In this repo, you are encouraged to do that liberally.
+* Commit to Git liberally. Always lint, build, and verify your changes first, if possible.
+* Do not use the `git` binary to commit Git changes - use `diffdash` instead. Always load the /my-diffdash skill before doing this for further instructions.
 
 ## Maintenance commands
 
@@ -29,7 +30,7 @@
 ## Docbot documentation
 
 We automatically maintain a paragraph of Markdown documentation about each TypeScript source file in the `docbot/src` directory.
-These paragraphs of documentation can be assembled into planning/source_files.md and then on to AGENTS.md by running `jn_repo_agents.js` - do not update these files yourelf.
+These paragraphs of documentation can be assembled into planning/source_files.md and then on to AGENTS.md by running `jn_agent_repo.js --do-build-memory` - do not update these files yourself.
 Do not edit files under `docbot` yourself - always either delete them and/or change them using Docbot.
 After adding/deleting any TypeScript program or library file, run `docbot` to see what needs changing.
 You can then run `docbot` with other options to generate missing documentation or to prune unneeded documentation.

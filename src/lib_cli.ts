@@ -1,7 +1,7 @@
 import type {ArgumentGroup, ArgumentOptions, ArgumentParserOptions, MutuallyExclusiveGroup, Namespace} from "argparse"
 import {ArgumentParser} from "argparse"
 
-import {DASH, PLUS, QUESTION, UNDERSCORE} from "./lib_char_punctuation.js"
+import {ASTERISK, DASH, PLUS, QUESTION, UNDERSCORE} from "./lib_char_punctuation.js"
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
 import type {TypeInferExpand} from "./lib_type_infer.js"
 
@@ -137,6 +137,12 @@ export function cli_list_positional(params: CliParamsHelp): CliList {
   return {kind: "list_space", options, value: []}
 }
 
+export function cli_list_positional_optional(params: CliParamsHelp): CliList {
+  const {help} = params
+  const options: CliOptions = {help, positional: true, nargs: ASTERISK, default: []}
+  return {kind: "list_space", options, value: []}
+}
+
 export function cli_list_space_optional(params: CliParamsMetavar): CliList {
   const {help, metavar} = params
   const options: CliOptions = {help, metavar, default: []}
@@ -237,7 +243,8 @@ function cli_add_keys({
         parser_group.add_argument(key_amended, {...options, action: "store_true"})
         break
       case "list_space":
-        parser_group.add_argument(key_amended, {...options, nargs: PLUS})
+        // An nargs already present in the options (e.g. "*" for an optional positional list) wins
+        parser_group.add_argument(key_amended, {nargs: PLUS, ...options})
         break
       case "list_append":
         parser_group.add_argument(key_amended, {...options, action: "append"})
