@@ -1,1 +1,1 @@
-Provides utilities for interacting with standard output and error streams in a terminal. Checks if the streams are available and retrieves their column widths. Writes messages to the streams with optional line feeds.
+Writes text reliably to the process standard streams by handling partial writes and transient errors. It converts messages to bytes and loops until all bytes are written, retrying on temporary EAGAIN errors so nothing is silently lost. It provides simple helpers for writing to stdout and stderr, with optional linefeed appending.
