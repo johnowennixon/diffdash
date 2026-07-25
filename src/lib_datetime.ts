@@ -1,5 +1,12 @@
+import {abort_with_error} from "./lib_abort.js"
 import {EMPTY} from "./lib_char_empty.js"
 import {COLON, DASH, SPACE} from "./lib_char_punctuation.js"
+
+const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
+
+const UTC_SUFFIX = "+00:00"
+
+const HOUR_MILLISECONDS = 3_600_000
 
 export const DATETIME_WEEKDAYS = {
   SUNDAY: 0,
@@ -27,8 +34,22 @@ export function datetime_now_plus_days(days: number): Date {
   return date
 }
 
+export function datetime_now_minus_hours(hours: number): Date {
+  return new Date(datetime_now().valueOf() - hours * HOUR_MILLISECONDS)
+}
+
 export function datetime_parse(s: string): Date {
   return new Date(s)
+}
+
+export function datetime_from_iso_date_string_utc(date_string: string): Date {
+  const match = ISO_DATE_PATTERN.exec(date_string)
+
+  if (match === null) {
+    abort_with_error("Date must be in format YYYY-MM-DD")
+  }
+
+  return new Date(`${date_string}T00:00:00Z`)
 }
 
 export function datetime_parse_timestamp(timestamp: string): Date {
@@ -57,6 +78,14 @@ export function datetime_format_utc_iso_ymd(date: Date): string {
   return date.toISOString().slice(0, 10)
 }
 
+export function datetime_format_utc_iso_ym(date: Date): string {
+  return date.toISOString().slice(0, 7)
+}
+
+export function datetime_format_utc_iso_ymd_hms_offset(date: Date): string {
+  return datetime_format_utc_iso_ymd_hms(date) + UTC_SUFFIX
+}
+
 export function datetime_format_utc_iso_hms(date: Date): string {
   return date.toISOString().slice(11, 19)
 }
@@ -83,6 +112,10 @@ export function datetime_format_local_iso_ymd_hms(date: Date): string {
 
 export function datetime_format_local_iso_ymd(date: Date): string {
   return datetime_format_utc_iso_ymd(datetime_localize(date))
+}
+
+export function datetime_format_local_iso_ym(date: Date): string {
+  return datetime_format_utc_iso_ym(datetime_localize(date))
 }
 
 export function datetime_format_local_iso_hms(date: Date): string {

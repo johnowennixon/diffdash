@@ -2,11 +2,13 @@ import {describe, expect, test} from "#test-harness"
 
 import {
   datetime_format_utc_iso_hms,
+  datetime_format_utc_iso_ym,
   datetime_format_utc_iso_ymd,
   datetime_format_utc_iso_ymd_hms,
   datetime_format_utc_iso_ymdthms,
   datetime_format_utc_timestamp_alpha,
   datetime_format_utc_timestamp_numeric,
+  datetime_from_iso_date_string_utc,
   datetime_parse,
   datetime_parse_timestamp,
 } from "../src/lib_datetime.js"
@@ -59,5 +61,17 @@ describe("datetime_format_utc_timestamp_alpha", () => {
 describe("datetime_format_utc_timestamp_numeric", () => {
   test("removes dashes, colons and the T separator", () => {
     expect(datetime_format_utc_timestamp_numeric(sample)).toBe("20240309142536")
+  })
+})
+
+describe("datetime_format_utc_iso_ym", () => {
+  test("gives the year and month only", () => {
+    expect(datetime_format_utc_iso_ym(sample)).toBe("2024-03")
+  })
+})
+
+describe("datetime_from_iso_date_string_utc", () => {
+  test("reads a date as midnight UTC", () => {
+    expect(datetime_from_iso_date_string_utc("2020-10-05").toISOString()).toBe("2020-10-05T00:00:00.000Z")
   })
 })
