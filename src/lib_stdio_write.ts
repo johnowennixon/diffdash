@@ -7,7 +7,7 @@ const STDERR_DESCRIPTOR = 2
 
 function stdio_write_error_code(error: unknown): string | undefined {
   if (typeof error === "object" && error !== null && "code" in error) {
-    return String((error as {code: unknown}).code)
+    return String(error.code)
   }
 
   return undefined
