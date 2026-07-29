@@ -31,3 +31,9 @@
 * There are many more local libraries - too numerous to list here.
 * If you can see the `jet` folder, you can copy libraries from there to this project.
 * If you do copy a library from `jet`, please also copy the associated markdown file within the `docbot` directory.
+
+## Command-line conventions
+
+* When building a parser with `lib_cli`, the mutually exclusive group that selects what a program does is named `commands`, and every member of it starts with `do_`, giving flags such as `--do-link`, `--do-backup` and `--do-build-memory`.
+* Options that adjust how a command runs, rather than choosing which command runs, keep plain names (e.g. `--yes`, `--debug-data`).
+* This lets a reader tell at a glance which flags select an action and which merely modify one.
