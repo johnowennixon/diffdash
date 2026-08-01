@@ -21,6 +21,10 @@ export function file_path_extname(file_path: string): string {
   return path.extname(file_path)
 }
 
+export function file_path_is_absolute(file_path: string): boolean {
+  return path.isAbsolute(file_path)
+}
+
 export function file_path_absolute(relative_path: string): string {
   return path.resolve(relative_path)
 }
