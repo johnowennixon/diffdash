@@ -78,7 +78,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.3",
-    "@candide/tsgolint": "1.5.0",
+    "@candide/tsgolint": "2.0.0",
     "@johnowennixon/add-shebangs": "1.1.0",
     "@johnowennixon/chmodx": "2.1.0",
     "@types/node": "26.1.1",
