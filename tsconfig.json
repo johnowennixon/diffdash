@@ -13,7 +13,9 @@
     "incremental": false,
     "isolatedModules": true,
     "lib": [
-      "ES2024"
+      "ES2024",
+      "ES2025.Collection",
+      "ES2025.Iterator"
     ],
     "libReplacement": false,
     "module": "NodeNext",

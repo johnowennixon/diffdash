@@ -98,7 +98,7 @@ Checks if a given path is a directory, file, socket, or executable. Handles erro
 
 ### src/lib_file_path.ts
 
-Thin helpers for working with file paths and the user home directory. They return simple results like path separators, joined or resolved paths, base names, directory names, extensions, and the path from one location to another. They call the underlying system path and OS utilities and do not do any extra validation or I/O.
+Simple helpers for working with file paths and the home directory. They return common path pieces like the system delimiter, joined paths, the last path segment, the parent directory, the file extension, whether a path is absolute, an absolute version of a given path, the current user home directory, and a path relative to a base directory. The functions directly wrap Node's path and os behavior and do not add extra logic.
 
 ### src/lib_git_message_display.ts
 
