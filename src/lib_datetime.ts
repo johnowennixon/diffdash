@@ -122,6 +122,10 @@ export function datetime_format_local_iso_hms(date: Date): string {
   return datetime_format_utc_iso_hms(datetime_localize(date))
 }
 
+export function datetime_format_local_filename_ymd(date: Date): string {
+  return datetime_format_local_iso_ymd(date).replaceAll(DASH, EMPTY)
+}
+
 export function datetime_format_local_filename_ymdthms(date: Date): string {
   return datetime_format_local_iso_ymdthms(date).replaceAll(DASH, EMPTY).replaceAll(COLON, EMPTY)
 }

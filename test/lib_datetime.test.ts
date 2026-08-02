@@ -1,6 +1,8 @@
 import {describe, expect, test} from "#test-harness"
 
 import {
+  datetime_format_local_filename_ymd,
+  datetime_format_local_filename_ymdthms,
   datetime_format_utc_iso_hms,
   datetime_format_utc_iso_ym,
   datetime_format_utc_iso_ymd,
@@ -67,6 +69,18 @@ describe("datetime_format_utc_timestamp_numeric", () => {
 describe("datetime_format_utc_iso_ym", () => {
   test("gives the year and month only", () => {
     expect(datetime_format_utc_iso_ym(sample)).toBe("2024-03")
+  })
+})
+
+describe("datetime_format_local_filename_ymd", () => {
+  test("gives eight digits, safe to use in a filename", () => {
+    expect(datetime_format_local_filename_ymd(sample)).toMatch(/^\d{8}$/)
+  })
+})
+
+describe("datetime_format_local_filename_ymdthms", () => {
+  test("gives digits around a T separator, with no colons to escape", () => {
+    expect(datetime_format_local_filename_ymdthms(sample)).toMatch(/^\d{8}T\d{6}$/)
   })
 })
 
