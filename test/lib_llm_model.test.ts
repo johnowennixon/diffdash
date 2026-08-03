@@ -133,9 +133,9 @@ describe("llm_model_find_detail", () => {
 
 describe("llm_model_get_details", () => {
   test("filters the canonical details to the requested names", () => {
-    const details = llm_model_get_details({llm_model_names: ["claude-opus-4.8", "gpt-5"]})
+    const details = llm_model_get_details({llm_model_names: ["claude-opus-4.8-nonthinking", "gpt-5"]})
     const names = details.map((detail) => detail.llm_model_name)
-    expect(names).toEqual(["claude-opus-4.8", "gpt-5"])
+    expect(names).toEqual(["claude-opus-4.8-nonthinking", "gpt-5"])
   })
 
   test("returns an empty array when no names are requested", () => {
