@@ -5,6 +5,7 @@
   "config": {
     "first-line-heading": false,
     "line-length": false,
+    "no-bare-urls": false,
     "ul-style": {
       "style": "asterisk"
     }
