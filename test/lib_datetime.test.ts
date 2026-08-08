@@ -3,6 +3,7 @@ import {describe, expect, test} from "#test-harness"
 import {
   datetime_format_local_filename_ymd,
   datetime_format_local_filename_ymdthms,
+  datetime_format_local_timestamp_numeric,
   datetime_format_utc_iso_hms,
   datetime_format_utc_iso_ym,
   datetime_format_utc_iso_ymd,
@@ -81,6 +82,12 @@ describe("datetime_format_local_filename_ymd", () => {
 describe("datetime_format_local_filename_ymdthms", () => {
   test("gives digits around a T separator, with no colons to escape", () => {
     expect(datetime_format_local_filename_ymdthms(sample)).toMatch(/^\d{8}T\d{6}$/)
+  })
+})
+
+describe("datetime_format_local_timestamp_numeric", () => {
+  test("gives fourteen digits with no separators", () => {
+    expect(datetime_format_local_timestamp_numeric(sample)).toMatch(/^\d{14}$/)
   })
 })
 

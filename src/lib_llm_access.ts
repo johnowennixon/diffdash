@@ -32,7 +32,7 @@ export function llm_access_available({
   }
 
   if (llm_include) {
-    if (!(llm_model_name.includes(llm_include) || llm_include === llm_api_code)) {
+    if (!(llm_include === llm_api_code || llm_model_name.includes(llm_include))) {
       return false
     }
   }
