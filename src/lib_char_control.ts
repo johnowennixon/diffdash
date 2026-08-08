@@ -7,6 +7,7 @@ export const FF = "\f"
 export const LF = "\n"
 export const NUL = "\0"
 export const TAB = "\t"
+export const VS16 = "\u{FE0F}" // variation selector 16 (requests emoji presentation of the preceding character)
 export const VT = "\v"
 
 // Zero-width and bidirectional formatting characters that should never appear in stored data:
