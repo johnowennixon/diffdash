@@ -32,4 +32,16 @@ describe("tui_truncate_ellipsis", () => {
   test("appends a space and ellipsis when truncating", () => {
     expect(tui_truncate_ellipsis(5, "abcdef")).toBe("abc …")
   })
+
+  test("never returns more characters than the budget allows", () => {
+    for (const n of [0, 1, 2, 3, 4, 5]) {
+      expect(tui_truncate_ellipsis(n, "abcdefghij").length).toBeLessThanOrEqual(n)
+    }
+  })
+
+  test("keeps just the ellipsis when the budget cannot hold the space as well", () => {
+    expect(tui_truncate_ellipsis(0, "abcdef")).toBe("")
+    expect(tui_truncate_ellipsis(1, "abcdef")).toBe("…")
+    expect(tui_truncate_ellipsis(2, "abcdef")).toBe(" …")
+  })
 })

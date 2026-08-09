@@ -13,5 +13,12 @@ export function tui_truncate_ellipsis(n: number | undefined, s: string, truncate
     return s.slice()
   }
 
-  return s.slice(0, n - 2) + SPACE + ELLIPSIS
+  // The suffix needs two columns of its own, so a narrower budget can hold nothing but the ellipsis
+  const suffix = SPACE + ELLIPSIS
+
+  if (n < suffix.length) {
+    return ELLIPSIS.slice(0, n)
+  }
+
+  return s.slice(0, n - suffix.length) + suffix
 }
