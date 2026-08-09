@@ -1,1 +1,1 @@
-Aligns text to the left, right, or center within a given width, optionally truncating or adding ellipsis. Pads text with spaces or zeros to fit the specified length. Centers text by evenly distributing padding on both sides.
+A set of small text layout tools for terminal display. The file aligns, pads, truncates, and centers text to fit a given column width while taking ANSI colour codes into account so visible columns line up correctly. It offers left, right, centre, and zero-padding behaviors and can optionally truncate with or without an ellipsis.
