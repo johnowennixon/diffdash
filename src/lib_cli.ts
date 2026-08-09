@@ -1,6 +1,6 @@
 import type {ArgumentGroup, ArgumentOptions, ArgumentParserOptions, MutuallyExclusiveGroup, Namespace} from "argparse"
 import {ArgumentParser} from "argparse"
-
+import {EMPTY} from "./lib_char_empty.js"
 import {ASTERISK, DASH, PLUS, QUESTION, UNDERSCORE} from "./lib_char_punctuation.js"
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
 import type {TypeInferExpand} from "./lib_type_infer.js"
@@ -62,31 +62,31 @@ type CliParamsChoicesDefault<V> = {
 export function cli_string_optional(params: CliParamsMetavar): CliStringOptional {
   const {help, metavar} = params
   const options: CliOptions = {help, metavar}
-  return {kind: "string", options, value: ""}
+  return {kind: "string", options, value: EMPTY}
 }
 
 export function cli_string_required(params: CliParamsMetavar): CliStringAlways {
   const {help, metavar} = params
   const options: CliOptions = {help, metavar, required: true}
-  return {kind: "string", options, value: ""}
+  return {kind: "string", options, value: EMPTY}
 }
 
 export function cli_string_default(params: CliParamsDefault<string>): CliStringAlways {
   const {help, metavar, default: _default} = params
   const options: CliOptions = {help, metavar, default: _default}
-  return {kind: "string", options, value: ""}
+  return {kind: "string", options, value: EMPTY}
 }
 
 export function cli_string_positional_required(params: CliParamsMetavar): CliStringAlways {
   const {help, metavar} = params
   const options: CliOptions = {help, metavar, positional: true}
-  return {kind: "string", options, value: ""}
+  return {kind: "string", options, value: EMPTY}
 }
 
 export function cli_string_positional_optional(params: CliParamsMetavar): CliStringOptional {
   const {help, metavar} = params
   const options: CliOptions = {help, metavar, positional: true, nargs: QUESTION}
-  return {kind: "string", options, value: ""}
+  return {kind: "string", options, value: EMPTY}
 }
 
 export function cli_integer_optional(params: CliParamsMetavar): CliIntegerOptional {
