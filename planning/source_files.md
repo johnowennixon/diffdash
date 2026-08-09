@@ -46,7 +46,7 @@ Defines a system for creating and parsing command-line interfaces with various a
 
 ### src/lib_datetime.ts
 
-Provides functions to work with dates and times in various formats. Handles parsing, formatting, and adjusting dates for local or UTC time. Supports converting timestamps and ISO strings into readable or compact representations.
+Utility routines for creating and formatting date and time values in UTC and local time. It parses ISO date strings and compact numeric timestamps, produces ISO-style strings and filename-safe timestamps, and provides helpers for getting the current time plus or minus days or hours. It validates full-date inputs and will abort with an error message when a supplied date is not a real calendar date.
 
 ### src/lib_debug.ts
 
@@ -206,7 +206,7 @@ Provides a way to ask for a yes or no confirmation from the user in a terminal i
 
 ### src/lib_tui_justify.ts
 
-Aligns text to the left, right, or center within a given width, optionally truncating or adding ellipsis. Pads text with spaces or zeros to fit the specified length. Centers text by evenly distributing padding on both sides.
+A set of small text layout tools for terminal display. The file aligns, pads, truncates, and centers text to fit a given column width while taking ANSI colour codes into account so visible columns line up correctly. It offers left, right, centre, and zero-padding behaviors and can optionally truncate with or without an ellipsis.
 
 ### src/lib_tui_none.ts
 
@@ -219,6 +219,10 @@ Formats numbers for display with commas and money values. Handles rounding and s
 ### src/lib_tui_quote.ts
 
 Provides ways to wrap text in different types of quotes or brackets. Supports plain and smart quotes, round and square brackets, angle brackets, and backticks. Each function takes a string and returns it wrapped in the chosen symbol.
+
+### src/lib_tui_repeat.ts
+
+Provides a way to create strings filled with spaces. Uses a helper to pad an empty string to the desired length. Simple and focused on spacing needs.
 
 ### src/lib_tui_table.ts
 
