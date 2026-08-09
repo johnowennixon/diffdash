@@ -1,8 +1,9 @@
 import {abort_with_error} from "./lib_abort.js"
 import {EMPTY} from "./lib_char_empty.js"
 import {COLON, DASH, SPACE} from "./lib_char_punctuation.js"
+import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 
-const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
+const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
 const UTC_SUFFIX = "+00:00"
 
@@ -43,13 +44,19 @@ export function datetime_parse(s: string): Date {
 }
 
 export function datetime_from_iso_date_string_utc(date_string: string): Date {
-  const match = ISO_DATE_PATTERN.exec(date_string)
-
-  if (match === null) {
+  if (!ISO_DATE_PATTERN.test(date_string)) {
     abort_with_error("Date must be in format YYYY-MM-DD")
   }
 
-  return new Date(`${date_string}T00:00:00Z`)
+  const date = new Date(`${date_string}T00:00:00Z`)
+
+  // The shape alone accepts an impossible day: 2026-13-45 parses to an invalid date, and 2026-02-30
+  // silently rolls over to 2 March. Requiring the round trip back rejects both.
+  if (Number.isNaN(date.valueOf()) || !date.toISOString().startsWith(date_string)) {
+    abort_with_error(`Date is not a real calendar date: ${qss(date_string)}`)
+  }
+
+  return date
 }
 
 export function datetime_parse_timestamp(timestamp: string): Date {

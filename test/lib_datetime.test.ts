@@ -95,4 +95,8 @@ describe("datetime_from_iso_date_string_utc", () => {
   test("reads a date as midnight UTC", () => {
     expect(datetime_from_iso_date_string_utc("2020-10-05").toISOString()).toBe("2020-10-05T00:00:00.000Z")
   })
+
+  test("reads a leap day", () => {
+    expect(datetime_from_iso_date_string_utc("2024-02-29").toISOString()).toBe("2024-02-29T00:00:00.000Z")
+  })
 })
