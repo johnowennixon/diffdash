@@ -99,7 +99,8 @@ function merge_ranges(ranges: Array<[number, number]>): Array<[number, number]> 
   for (const range of ranges) {
     const [start, length] = range
     const last = merged.at(-1)
-    if (last && start < last[0] + last[1]) {
+    // Ranges that merely touch are merged too, so a run of them redacts to one marker rather than several
+    if (last && start <= last[0] + last[1]) {
       last[1] = Math.max(last[1], start + length - last[0])
       continue
     }

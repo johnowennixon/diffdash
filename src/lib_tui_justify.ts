@@ -12,45 +12,55 @@ function tui_justify_padding(width: number, s: string): number {
   return Math.max(0, width - ansi_strip(s).length)
 }
 
-export function tui_justify_left(n: number, s: string, ellipsis = false, truncate = false): string {
-  let justified = s
+export function tui_justify_left({
+  width,
+  text,
+  ellipsis = false,
+  truncate = false,
+}: {
+  width: number
+  text: string
+  ellipsis?: boolean
+  truncate?: boolean
+}): string {
+  let justified = text
 
   if (ellipsis) {
-    justified = tui_truncate_ellipsis(n, justified)
+    justified = tui_truncate_ellipsis({width, text: justified})
   }
 
   if (truncate) {
-    justified = tui_truncate_plain(n, justified)
+    justified = tui_truncate_plain({width, text: justified})
   }
 
-  return justified + tui_repeat_spaces(tui_justify_padding(n, justified))
+  return justified + tui_repeat_spaces(tui_justify_padding(width, justified))
 }
 
-export function tui_justify_right(n: number, s: string): string {
-  return tui_repeat_spaces(tui_justify_padding(n, s)) + s
+export function tui_justify_right({width, text}: {width: number; text: string}): string {
+  return tui_repeat_spaces(tui_justify_padding(width, text)) + text
 }
 
 export function tui_justify_centre({
-  line,
   width,
+  text,
   pad_char = SPACE,
 }: {
-  line: string
   width: number
+  text: string
   pad_char?: string
 }): string {
-  const total_pad = tui_justify_padding(width, line)
+  const total_pad = tui_justify_padding(width, text)
 
   if (total_pad === 0) {
-    return line
+    return text
   }
 
   const left_pad = Math.floor(total_pad / 2)
   const right_pad = total_pad - left_pad
 
-  return pad_char.repeat(left_pad) + line + pad_char.repeat(right_pad)
+  return pad_char.repeat(left_pad) + text + pad_char.repeat(right_pad)
 }
 
-export function tui_justify_zero(n: number, s: string): string {
-  return s.padStart(n, DIGIT_0)
+export function tui_justify_zero({width, text}: {width: number; text: string}): string {
+  return text.padStart(width, DIGIT_0)
 }

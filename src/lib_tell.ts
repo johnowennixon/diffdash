@@ -31,7 +31,7 @@ function tell_generic({message, colourizer}: {message: string; colourizer?: Ansi
 
   if (tell_enables.timestamp) {
     const now_local_ymdthms = datetime_format_local_iso_ymd_hms(datetime_now())
-    text += ansi_grey(now_local_ymdthms)
+    text += tell_enables.ansi ? ansi_grey(now_local_ymdthms) : now_local_ymdthms
     text += SPACE + SPACE
   }
 

@@ -18,6 +18,14 @@ describe("tui_number_plain", () => {
   test("left-justifies to the requested width", () => {
     expect(tui_number_plain({num: 7, justify_left: 4})).toBe("7   ")
   })
+
+  test("right-justifies to the requested width", () => {
+    expect(tui_number_plain({num: 7, justify_right: 4})).toBe("   7")
+  })
+
+  test("right-justifies the placeholder for a missing number", () => {
+    expect(tui_number_plain({num: null, none: "n/a", justify_right: 5})).toBe("  n/a")
+  })
 })
 
 describe("tui_number_integer_commas", () => {

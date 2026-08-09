@@ -20,7 +20,7 @@ export function tui_block_string({
 
   const separator = pad_char.repeat(width)
 
-  const top_line = title ? tui_justify_centre({line: SPACE + title + SPACE, width, pad_char}) : separator
+  const top_line = title ? tui_justify_centre({text: SPACE + title + SPACE, width, pad_char}) : separator
 
   teller(top_line)
   teller(content)

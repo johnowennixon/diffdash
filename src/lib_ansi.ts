@@ -1,7 +1,5 @@
 import ansis from "ansis"
 
-import {EMPTY} from "./lib_char_empty.js"
-
 export type AnsiColourizer = (message: string) => string
 
 export const ansi_normal: AnsiColourizer = (message: string): string => message
@@ -22,7 +20,9 @@ export function ansi_boolean(bool: boolean): AnsiColourizer {
   return bool ? ansi_green : ansi_red
 }
 
+// Delegated rather than hand-rolled: a pattern that only knows about sequences ending in “m” runs on
+// past a cursor code such as a clear-line, to the next “m” anywhere in the line, eating the visible
+// text in between and making the string measure short. Ansis knows the whole escape grammar.
 export function ansi_strip(text: string): string {
-  const pattern = String.raw`\u001B\[[^m]*m`
-  return text.replace(new RegExp(pattern, "g"), EMPTY)
+  return ansis.strip(text)
 }

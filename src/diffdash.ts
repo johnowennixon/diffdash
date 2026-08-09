@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env tsx
 
 import {ansi_blue, ansi_italic, ansi_red} from "./lib_ansi.js"
 import {diffdash_config_get} from "./lib_diffdash_config.js"

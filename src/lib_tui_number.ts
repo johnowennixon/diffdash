@@ -1,6 +1,6 @@
 import {EMPTY} from "./lib_char_empty.js"
 import {DOT} from "./lib_char_punctuation.js"
-import {tui_justify_left, tui_justify_zero} from "./lib_tui_justify.js"
+import {tui_justify_left, tui_justify_right, tui_justify_zero} from "./lib_tui_justify.js"
 
 export function tui_number_plain({
   num,
@@ -16,11 +16,11 @@ export function tui_number_plain({
   let str = num === null || num === undefined ? none : num.toString()
 
   if (justify_left !== undefined) {
-    str = tui_justify_left(justify_left, str)
+    str = tui_justify_left({width: justify_left, text: str})
   }
 
   if (justify_right !== undefined) {
-    str = tui_justify_left(justify_right, str)
+    str = tui_justify_right({width: justify_right, text: str})
   }
 
   return str
@@ -36,5 +36,5 @@ export function tui_number_money_format(value: number): string {
   const units = Math.floor(rounded / 100)
   const cents = rounded % 100
 
-  return tui_number_integer_commas(units) + DOT + tui_justify_zero(2, cents.toString())
+  return tui_number_integer_commas(units) + DOT + tui_justify_zero({width: 2, text: cents.toString()})
 }

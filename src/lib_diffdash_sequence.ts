@@ -120,19 +120,21 @@ async function phase_status({config, git}: {config: DiffDashConfig; git: SimpleG
   const max_length = Math.max(...files_staged.map((file) => file.path.length), 10)
 
   for (const file of files_added) {
-    stdio_write_stdout_linefeed(`  ${tui_justify_left(max_length, file.path)}  (added)`)
+    stdio_write_stdout_linefeed(`  ${tui_justify_left({width: max_length, text: file.path})}  (added)`)
   }
 
   for (const file of files_modified) {
-    stdio_write_stdout_linefeed(`  ${tui_justify_left(max_length, file.path)}  (modified)`)
+    stdio_write_stdout_linefeed(`  ${tui_justify_left({width: max_length, text: file.path})}  (modified)`)
   }
 
   for (const file of files_renamed) {
-    stdio_write_stdout_linefeed(`  ${tui_justify_left(max_length, file.path)}  (renamed from ${file.from})`)
+    stdio_write_stdout_linefeed(
+      `  ${tui_justify_left({width: max_length, text: file.path})}  (renamed from ${file.from})`,
+    )
   }
 
   for (const file of files_deleted) {
-    stdio_write_stdout_linefeed(`  ${tui_justify_left(max_length, file.path)}  (deleted)`)
+    stdio_write_stdout_linefeed(`  ${tui_justify_left({width: max_length, text: file.path})}  (deleted)`)
   }
 
   if (files_staged.length === 0) {
@@ -173,7 +175,7 @@ async function phase_compare({config, git}: {config: DiffDashConfig; git: Simple
     if (redactions.length > 0 && !silent) {
       if (!secret_approvals) {
         for (const substring of redactions) {
-          tell_warning(`Redacted: ${qss(tui_truncate_ellipsis(50, substring))}`)
+          tell_warning(`Redacted: ${qss(tui_truncate_ellipsis({width: 50, text: substring}))}`)
         }
       }
       tell_info(`Redacted ${redactions.length} secret-like substring(s) from the diff before sending it to the LLM`)
@@ -262,7 +264,7 @@ async function phase_generate({config, git}: {config: DiffDashConfig; git: Simpl
     if (redactions.length > 0 && !silent && !just_output) {
       if (!secret_approvals) {
         for (const substring of redactions) {
-          tell_warning(`Redacted: ${qss(tui_truncate_ellipsis(50, substring))}`)
+          tell_warning(`Redacted: ${qss(tui_truncate_ellipsis({width: 50, text: substring}))}`)
         }
       }
       tell_info(`Redacted ${redactions.length} secret-like substring(s) from the diff before sending it to the LLM`)
