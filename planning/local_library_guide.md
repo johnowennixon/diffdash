@@ -35,5 +35,7 @@
 ## Command-line conventions
 
 * When building a parser with `lib_cli`, the mutually exclusive group that selects what a program does is named `commands`, and every member of it starts with `do_`, giving flags such as `--do-link`, `--do-backup` and `--do-build-memory`.
+* This applies only to a group whose members are different behaviours. A group whose members are different objects to act on is named for the object, and its members keep plain names. For example, `jn_process_kill` names its group `targets` and gives that group the flag `--google-chrome`.
+* The test is what varies between the members: a different verb makes it a command, a different noun makes it an object.
 * Options that adjust how a command runs, rather than choosing which command runs, keep plain names (e.g. `--yes`, `--debug-data`).
 * This lets a reader tell at a glance which flags select an action and which merely modify one.
