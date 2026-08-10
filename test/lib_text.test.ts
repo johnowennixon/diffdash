@@ -56,11 +56,23 @@ describe("text_get_head", () => {
   test("returns the first n lines", () => {
     expect(text_get_head("a\nb\nc\nd", 2)).toBe("a\nb\n")
   })
+
+  test("returns empty for a count of zero", () => {
+    expect(text_get_head("a\nb\nc\nd", 0)).toBe("")
+  })
 })
 
 describe("text_get_tail", () => {
   test("returns the last n lines", () => {
     expect(text_get_tail("a\nb\nc\nd", 2)).toBe("c\nd\n")
+  })
+
+  test("returns empty for a count of zero", () => {
+    expect(text_get_tail("a\nb\nc\nd", 0)).toBe("")
+  })
+
+  test("returns the whole text when the count exceeds the line count", () => {
+    expect(text_get_tail("a\nb", 5)).toBe("a\nb\n")
   })
 })
 

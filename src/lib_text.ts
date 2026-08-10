@@ -52,8 +52,9 @@ export function text_get_head(text: string, lines: number): string {
   return text_join_lines(text_split_lines(text).slice(0, lines))
 }
 
+// A count of zero has to be special-cased, because slice(-0) is slice(0) and would return everything
 export function text_get_tail(text: string, lines: number): string {
-  return text_join_lines(text_split_lines(text).slice(-lines))
+  return lines <= 0 ? EMPTY : text_join_lines(text_split_lines(text).slice(-lines))
 }
 
 export function text_clip_to_lines(text: string, budget: number): {text: string; truncated: boolean} {
