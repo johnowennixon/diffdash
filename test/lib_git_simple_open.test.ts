@@ -25,7 +25,9 @@ describe("git_simple_open_git_repo", () => {
   beforeAll(() => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), "git-simple-open-"))
 
-    const module_path = path.join(import.meta.dirname, "..", "src", "lib_git_simple_open.ts")
+    // The built artefact rather than the source, so it works whichever runtime the harness spawns: bun runs
+    // TypeScript directly, but the node the Vitest harness spawns cannot resolve it.
+    const module_path = path.join(import.meta.dirname, "..", "dist", "src", "lib_git_simple_open.js")
 
     script = path.join(root, "open.mjs")
 

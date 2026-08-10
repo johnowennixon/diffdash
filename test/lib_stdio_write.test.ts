@@ -12,9 +12,11 @@ const LONG_LENGTH = PIPE_BUFFER_BYTES * 4
 
 let root = ""
 
+// The script imports the built artefact rather than the source, so it works whichever runtime the harness
+// spawns: bun runs TypeScript directly, but the node the Vitest harness spawns cannot resolve it.
 function write_script(body: string): string {
   const script = path.join(root, `script-${body.length}-${Math.abs(body.length * 31)}.mjs`)
-  const module_path = path.join(import.meta.dirname, "..", "src", "lib_stdio_write.ts")
+  const module_path = path.join(import.meta.dirname, "..", "dist", "src", "lib_stdio_write.js")
 
   fs.writeFileSync(script, `import {stdio_write_stdout} from ${JSON.stringify(module_path)}\n${body}\n`)
 
