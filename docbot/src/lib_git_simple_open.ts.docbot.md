@@ -1,1 +1,1 @@
-Provides tools for working with git repositories in a simple way. Checks if a directory is a valid git repository and ensures it is not bare or has conflicts. Uses helper functions to handle errors and resolve file paths.
+Opens and checks a local git repository path and reports simple errors. It resolves the given path, creates a git access object with unsafe editor allowed, verifies the path is inside a non-bare repository, and refuses to continue if not. It also provides checks to abort when the repo is bare or has merge conflicts.
