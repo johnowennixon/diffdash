@@ -50,4 +50,24 @@ describe("tui_number_money_format", () => {
   test("rounds to the nearest cent", () => {
     expect(tui_number_money_format(0.999)).toBe("1.00")
   })
+
+  test("formats a negative value with a single leading minus sign", () => {
+    expect(tui_number_money_format(-1.5)).toBe("-1.50")
+  })
+
+  test("formats a negative value below one unit", () => {
+    expect(tui_number_money_format(-0.5)).toBe("-0.50")
+  })
+
+  test("groups thousands in a negative value", () => {
+    expect(tui_number_money_format(-1234.56)).toBe("-1,234.56")
+  })
+
+  test("rounds a negative value away from zero", () => {
+    expect(tui_number_money_format(-0.005)).toBe("-0.01")
+  })
+
+  test("drops the sign when a negative value rounds away to nothing", () => {
+    expect(tui_number_money_format(-0.001)).toBe("0.00")
+  })
 })
