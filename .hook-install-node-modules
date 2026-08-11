@@ -1,0 +1,3 @@
+# Marker file. Its presence opts this repository into the SessionStart hook in ~/.claude/settings.json
+# that runs jn_node_install.js --do-clean when node_modules is absent, as it is in a fresh worktree.
+# The contents are never read.
