@@ -1,7 +1,6 @@
 import {describe, expect, test} from "#test-harness"
 
 import {ansi_green, ansi_strip} from "../src/lib_ansi.js"
-
 import {tui_justify_centre, tui_justify_left, tui_justify_right, tui_justify_zero} from "../src/lib_tui_justify.js"
 
 describe("tui_justify_left", () => {
