@@ -1,17 +1,33 @@
 # Developer Workflow Guide for TypeScript
 
-## Best Practices
-
-* Keep It Simple Stupid: write code that is easy to understand and maintain.
-* Don't Repeat Yourself: if sections of code are mostly the same then the code should be refactored.
-* Principle of Least Astonishment: code should behave in a way that is expected by someone familiar with the language.
-* Protect against simple mistakes: if function parameters are supplied in the wrong order the build should fail.
-* Architect for testability: consider both unit tests and integration tests.
-
 ## Installing software
 
 * Please do not install NPM packages yourself - just ask for this to be done for you.
 * Under no circumstances should you install system packages yourself - if you want this done then we can discuss it.
+
+## Library Usage
+
+* Prefer to use available libraries rather than writing code.
+* Prefer to use libraries that are locally available rather than importing external libraries.
+
+## Maintenance commands
+
+* To lint the code, run `bun run lint`. This does not include ESLint. ESLint is very slow (over 2 minutes), so run `bun run lint:eslint` extremely sparingly: only when an ESLint-specific problem is likely, and never for minor changes or refactors. When you do run it, redirect its output to a file and then process that file rather than reading it inline. ESLint is only available in the `jet` repo.
+* To run the unit tests, run `bun run test:bun` (Bun runs the specs under `test/`).
+* To lint, build and unit test in one step, run `bun run test`.
+* To fix formatting issues in source code, run `bun run fix:biome`.
+* To fix formatting issues in markdown documents, run `bun run fix:markdownlint`.
+
+## Docbot documentation
+
+We automatically maintain a paragraph of Markdown documentation about each TypeScript source file in the `docbot/src` directory.
+Do not edit files under `docbot` yourself - always either delete them and/or change them using Docbot.
+After adding/deleting any TypeScript program or library file, run `docbot` to see what needs changing.
+You can then run `docbot` with other options to generate missing documentation or to prune unneeded documentation.
+If you significantly alter a TypeScript program or library file, delete the markdown file and re-generate with Docbot.
+Do not just delete and re-generate the markdown after every edit - only if you assess the current documentation as stale.
+These paragraphs of documentation will be assembled into `planning/source_files.md` and then on to `CLAUDE.md` and `AGENTS.md` etc. by running `jn_agent_repo.js --do-build-memory` - do not update these files yourself.
+If you alter any documentation, please mention this in your summary.
 
 ## Git Usage
 
@@ -21,19 +37,6 @@
 ## Worktrees
 
 A coding agent session is often isolated in a worktree under `.claude/worktrees/<name>`, on its own branch, while `master` stays checked out in the main checkout.
-
-### Opting a repo into worktree bootstrapping
-
-A repo opts in with two marker files.
-
-* `.worktreeinclude` lists git pathspecs naming the git-ignored files Claude Code copies from the main checkout into each new worktree.
-* `.hook-install-node-modules` opts the repo into the `SessionStart` hook in `~/.claude/settings.json` that runs `jn_node_install.js --do-clean` when `node_modules` is absent.
-
-Both files are in the `jet` repo and in the eight TypeScript subsets, and `jn_subsets_typescript.js` keeps them in step via `SYNCS`. Three things to know about them.
-
-* The copy **skips symlinks**. That is why `jn_agent_repo.js --do-build-memory` writes `AGENTS.md`, `CLAUDE.md` and `GEMINI.md` as three real files and symlinks none of them, and why all three are listed in `.worktreeinclude`. A memory file that is neither a real file nor listed there is simply absent from the worktree. Claude Code discovers project memory as `CLAUDE.md`, not `AGENTS.md`.
-* The two marker files are read from different places. `.worktreeinclude` works while untracked, because it is read from the main checkout, but `.hook-install-node-modules` must be **committed**, because it is read from the worktree, which is a fresh checkout of committed files only.
-* Never list `node_modules` in `.worktreeinclude`. The expansion is per-file (33k paths in `jet`) and every symlink is skipped, so all 61 `.bin` shims would be missing. Claude Code’s native `worktree.symlinkDirectories` setting offers `node_modules` symlinking instead, and the install hook exists because symlinking is not acceptable: the two checkouts then share one install, so a dependency change in a worktree mutates the main checkout, and the trailing-slash `node_modules/` in `.gitignore` does not match a symlink, so git offers it for commit.
 
 ### Knowing which branch you are on
 
@@ -55,25 +58,39 @@ The local trunk is unreachable from inside the worktree, so treat `origin/master
 * Confirm where a push landed by reading the refs rather than believing the success message, using `git for-each-ref refs/remotes/origin`. Check that `refs/remotes/origin/master` has actually moved to your commit.
 * Say in your summary that the main checkout now needs `git pull --ff-only`, because pushing to `origin` leaves the user's local `master` behind.
 
-## Maintenance commands
+### Do not try to keep the subsets in sync or binaries on the PATH
 
-* To lint the code, run `bun run lint`.
-* To run the unit tests, run `bun run test:bun` (Bun runs the specs under `test/`).
-* To lint, build and unit test in one step, run `bun run test`.
-* In the `jet` repo, `bun run lint` does not include ESLint. ESLint is very slow (over 2 minutes), so run `bun run lint:eslint` extremely sparingly: only when an ESLint-specific problem is likely, and never for minor changes or refactors. When you do run it, redirect its output to a file and then process that file rather than reading it inline.
-* To fix formatting issues in source code, run `bun run fix:biome`.
-* To fix formatting issues in markdown documents, run `bun run fix:markdownlint`.
+If you are in a worktree, you will be unable to keep your changes in sync with other subsets. Command `jn_subsets_typescript.js` acts on the normal checkouts, not within worktrees. You also should not attempt to link the local binaries into the PATH or expect them to be on the PATH.
 
-## Docbot documentation
+### Keep the user informed of the worktree status
 
-We automatically maintain a paragraph of Markdown documentation about each TypeScript source file in the `docbot/src` directory.
-These paragraphs of documentation can be assembled into planning/source_files.md and then on to AGENTS.md by running `jn_agent_repo.js --do-build-memory` - do not update these files yourself.
-Do not edit files under `docbot` yourself - always either delete them and/or change them using Docbot.
-After adding/deleting any TypeScript program or library file, run `docbot` to see what needs changing.
-You can then run `docbot` with other options to generate missing documentation or to prune unneeded documentation.
-If you significantly alter a TypeScript program or library file, delete the markdown file and re-generate with Docbot.
-Do not just delete and re-generate the markdown after every edit - only if you assess the current documentation as stale.
-If you alter any documentation, please mention this in your summary.
+If you are in a worktree, there is a danger that work will be lost if the worktree is removed (which also delete the branch). At the end of every turn, at the end of you work summary, tell the user either that is safe to remove the worktree, or that the working directory is dirty, or that some commits have not yet been pushed to origin.
+
+### Opting a repo into worktree bootstrapping
+
+A repo opts in with two marker files.
+
+* `.worktreeinclude` lists git pathspecs naming the git-ignored files Claude Code copies from the main checkout into each new worktree. This is for some files that are Git-ignored.
+* `.hook-install-node-modules` opts the repo into the `SessionStart` hook in that runs `jn_node_install.js --do-clean` when `node_modules` is absent.
+
+Both files are in the `jet` repo and in the TypeScript subsets, and `jn_subsets_typescript.js` keeps them in step via `SYNCS`. Three things to know about them.
+
+* The copy **skips symlinks**. That is why `jn_agent_repo.js --do-build-memory` writes `AGENTS.md`, `CLAUDE.md` and `GEMINI.md` as three real files and symlinks none of them, and why all three are listed in `.worktreeinclude`.
+* Never add `node_modules` to `.worktreeinclude` - it doesn’t work properly.
+* The `worktree.symlinkDirectories` setting offers `node_modules` symlinking instead, but we have decided not to use it.
+
+## Miscellaneous
+
+* Scripts that are designed to be executable need a shebang and executable mode permissions (even in `src`).
+* Lint diagnostics are there for a reason - don't mark errors as ignored unless you have found no way to fix them.
+
+## Best Practices
+
+* Keep It Simple Stupid: write code that is easy to understand and maintain.
+* Don't Repeat Yourself: if sections of code are mostly the same then the code should be refactored.
+* Principle of Least Astonishment: code should behave in a way that is expected by someone familiar with the language.
+* Protect against simple mistakes: if function parameters are supplied in the wrong order the build should fail.
+* Architect for testability: consider both unit tests and integration tests.
 
 ## Task Completion
 
@@ -86,16 +103,6 @@ Before considering any change as complete, you must:
 * update the Docbot documentation, if necessary
 * update the planning documents, if necessary
 * update the README and other documentation
-
-## Library Usage
-
-* Prefer to use available libraries rather than writing code.
-* Prefer to use libraries that are locally available rather than importing external libraries.
-
-## Miscellaneous
-
-* Scripts that are designed to be executable need a shebang and executable mode permissions (even in `src`).
-* Lint diagnostics are there for a reason - don't mark errors as ignored unless you have found no way to fix them.
 
 ## Available Linux Commands
 
