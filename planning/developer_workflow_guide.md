@@ -18,6 +18,18 @@
 * Commit to Git liberally. Always lint, build, and verify your changes first, if possible.
 * Do not use the `git` binary to commit Git changes - use `diffdash` instead. Always load the /my-diffdash skill before doing this for further instructions.
 
+## Pushing from a worktree
+
+A coding agent session is often isolated in a worktree under `.claude/worktrees/<name>`, on its own branch, while `master` stays checked out in the main checkout. The local trunk is therefore unreachable from inside the worktree, so treat `origin/master` as the trunk and rebase from and push to that.
+
+* Do not try to move the local `master`. Git refuses to update a branch that another worktree has checked out, and redirecting a command into the main checkout with `git -C` is refused too, because a worktree session's Git operations must target its own worktree.
+* Rebase onto `origin/master` rather than the local `master`, which is often behind. Run `git fetch origin`, then `git rebase origin/master`. This is what makes the later push a fast-forward.
+* Re-run the lint, build, and test chain after rebasing and before pushing. The rebased tree combines your commits with trunk commits that have never been tested alongside them.
+* Push with an explicit refspec: `git push --no-verify origin HEAD:master`. The `--no-verify` is right here only because the chain has just been run on these exact commits; without that, let the hook run.
+* Do not push with `diffdash`. A worktree branch has no upstream, so `--auto-push` pushes the branch itself to `origin` as a new remote branch, and still reports “Changes pushed successfully”. Commit with `diffdash --non-interactive --auto-commit --disable-push`, then push by hand with the refspec above.
+* Confirm where a push landed by reading the refs rather than believing the success message, using `git for-each-ref refs/remotes/origin`. Check that `refs/remotes/origin/master` has actually moved to your commit.
+* Say in your summary that the main checkout now needs `git pull --ff-only`, because pushing to `origin` leaves the user's local `master` behind.
+
 ## Maintenance commands
 
 * To lint the code, run `bun run lint`.
