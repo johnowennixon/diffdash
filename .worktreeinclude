@@ -1,4 +1,6 @@
 # Git-ignored paths that Claude Code copies from the main checkout into each new worktree.
-# One git pathspec per line. Symlinks are skipped, so GEMINI.md cannot be carried across.
+# One git pathspec per line. Symlinks are skipped, so every path listed here must be a real file.
+AGENTS.md
 CLAUDE.md
+GEMINI.md
 planning/source_files.md
