@@ -18,9 +18,34 @@
 * Commit to Git liberally. Always lint, build, and verify your changes first, if possible.
 * Do not use the `git` binary to commit Git changes - use `diffdash` instead. Always load the /my-diffdash skill before doing this for further instructions.
 
-## Pushing from a worktree
+## Worktrees
 
-A coding agent session is often isolated in a worktree under `.claude/worktrees/<name>`, on its own branch, while `master` stays checked out in the main checkout. The local trunk is therefore unreachable from inside the worktree, so treat `origin/master` as the trunk and rebase from and push to that.
+A coding agent session is often isolated in a worktree under `.claude/worktrees/<name>`, on its own branch, while `master` stays checked out in the main checkout.
+
+### Opting a repo into worktree bootstrapping
+
+A repo opts in with two marker files.
+
+* `.worktreeinclude` lists git pathspecs naming the git-ignored files Claude Code copies from the main checkout into each new worktree.
+* `.hook-install-node-modules` opts the repo into the `SessionStart` hook in `~/.claude/settings.json` that runs `jn_node_install.js --do-clean` when `node_modules` is absent.
+
+Both files are in the `jet` repo and in the eight TypeScript subsets, and `jn_subsets_typescript.js` keeps them in step via `SYNCS`. Three things to know about them.
+
+* The copy **skips symlinks**. That is why `jn_agent_repo.js --do-build-memory` writes `AGENTS.md`, `CLAUDE.md` and `GEMINI.md` as three real files and symlinks none of them, and why all three are listed in `.worktreeinclude`. A memory file that is neither a real file nor listed there is simply absent from the worktree. Claude Code discovers project memory as `CLAUDE.md`, not `AGENTS.md`.
+* The two marker files are read from different places. `.worktreeinclude` works while untracked, because it is read from the main checkout, but `.hook-install-node-modules` must be **committed**, because it is read from the worktree, which is a fresh checkout of committed files only.
+* Never list `node_modules` in `.worktreeinclude`. The expansion is per-file (33k paths in `jet`) and every symlink is skipped, so all 61 `.bin` shims would be missing. Claude Code’s native `worktree.symlinkDirectories` setting offers `node_modules` symlinking instead, and the install hook exists because symlinking is not acceptable: the two checkouts then share one install, so a dependency change in a worktree mutates the main checkout, and the trailing-slash `node_modules/` in `.gitignore` does not match a symlink, so git offers it for commit.
+
+### Knowing which branch you are on
+
+If you are in a worktree, you are on a worktree branch, not on the trunk, whatever a `gitStatus` snapshot claims.
+
+* The session-start context block can report `Current branch: master` for a session whose worktree is really on its own branch (e.g. `worktree-<name>`) with no upstream configured. The snapshot is taken once and describes the main checkout, not the worktree, so never take branch identity from it.
+* Run `git rev-parse --abbrev-ref HEAD`, or `git worktree list`, before applying any rule that keys off which branch is checked out, including “don’t branch first; commit on the current branch”.
+* That missing upstream is the whole reason for the push procedure below.
+
+### Pushing from a worktree
+
+The local trunk is unreachable from inside the worktree, so treat `origin/master` as the trunk and rebase from and push to that.
 
 * Do not try to move the local `master`. Git refuses to update a branch that another worktree has checked out, and redirecting a command into the main checkout with `git -C` is refused too, because a worktree session's Git operations must target its own worktree.
 * Rebase onto `origin/master` rather than the local `master`, which is often behind. Run `git fetch origin`, then `git rebase origin/master`. This is what makes the later push a fast-forward.
