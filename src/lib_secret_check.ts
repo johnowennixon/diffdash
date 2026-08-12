@@ -6,6 +6,7 @@ import {tell_warning} from "./lib_tell.js"
 import {text_join_lines, text_split_lines} from "./lib_text.js"
 import {tui_confirm} from "./lib_tui_confirm.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
+import {tui_truncate_ellipsis} from "./lib_tui_truncate.js"
 
 export type SecretCheckIdentifyResult = {
   lines: Array<string>
@@ -19,6 +20,8 @@ export type SecretCheckRedactResult = {
   text: string
   redactions: Array<string>
 }
+
+const REDACTION_DISPLAY_WIDTH = 50
 
 const SUSPICIOUS_SEGMENT_MIN_LENGTH = 20
 
@@ -250,4 +253,20 @@ export function secret_check_redact({identified}: {identified: SecretCheckIdenti
   })
 
   return {text: text_join_lines(redacted_lines), redactions}
+}
+
+export function secret_check_redaction_lines({
+  redactions,
+  list_redactions,
+}: {
+  redactions: Array<string>
+  list_redactions: boolean
+}): Array<string> {
+  if (!list_redactions) {
+    return []
+  }
+
+  return redactions.map(
+    (substring) => `Redacted: ${qss(tui_truncate_ellipsis({width: REDACTION_DISPLAY_WIDTH, text: substring}))}`,
+  )
 }

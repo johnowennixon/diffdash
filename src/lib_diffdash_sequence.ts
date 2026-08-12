@@ -21,13 +21,17 @@ import {
   git_simple_staging_stage_all_changes,
 } from "./lib_git_simple_staging.js"
 import {llm_results_summary} from "./lib_llm_results.js"
-import {secret_check_approve, secret_check_identify, secret_check_redact} from "./lib_secret_check.js"
+import {
+  secret_check_approve,
+  secret_check_identify,
+  secret_check_redact,
+  secret_check_redaction_lines,
+} from "./lib_secret_check.js"
 import {stdio_write_stdout, stdio_write_stdout_linefeed} from "./lib_stdio_write.js"
 import {tell_action, tell_info, tell_plain, tell_success, tell_warning} from "./lib_tell.js"
 import {tui_confirm} from "./lib_tui_confirm.js"
 import {tui_justify_left} from "./lib_tui_justify.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
-import {tui_truncate_ellipsis} from "./lib_tui_truncate.js"
 
 async function phase_open(): Promise<SimpleGit> {
   const git = await git_simple_open_git_repo()
@@ -142,22 +146,8 @@ async function phase_status({config, git}: {config: DiffDashConfig; git: SimpleG
   }
 }
 
-async function phase_compare({config, git}: {config: DiffDashConfig; git: SimpleGit}): Promise<void> {
-  const {silent} = config
-
-  const {
-    all_llm_configs,
-    add_prefix,
-    add_suffix,
-    secret_approvals,
-    no_secret_redact,
-    extra_prompts,
-    language_name,
-    non_interactive,
-  } = config
-
-  const diffstat = await git_simple_staging_get_staged_diffstat(git)
-  let diff = await git_simple_staging_get_staged_diff(git)
+async function phase_secrets({config, diff}: {config: DiffDashConfig; diff: string}): Promise<string> {
+  const {secret_approvals, no_secret_redact, no_secret_list, just_output, silent, non_interactive} = config
 
   const identified = secret_check_identify(diff)
 
@@ -169,18 +159,35 @@ async function phase_compare({config, git}: {config: DiffDashConfig; git: Simple
     }
   }
 
-  if (!no_secret_redact) {
-    const {text: redacted_diff, redactions} = secret_check_redact({identified})
-    diff = redacted_diff
-    if (redactions.length > 0 && !silent) {
-      if (!secret_approvals) {
-        for (const substring of redactions) {
-          tell_warning(`Redacted: ${qss(tui_truncate_ellipsis({width: 50, text: substring}))}`)
-        }
-      }
-      tell_info(`Redacted ${redactions.length} secret-like substring(s) from the diff before sending it to the LLM`)
-    }
+  if (no_secret_redact) {
+    return diff
   }
+
+  const {text: redacted_diff, redactions} = secret_check_redact({identified})
+
+  if (redactions.length > 0 && !silent && !just_output) {
+    // Approval mode has already listed every suspect substring, so listing them again adds nothing
+    const list_redactions = !secret_approvals && !no_secret_list
+
+    for (const line of secret_check_redaction_lines({redactions, list_redactions})) {
+      tell_warning(line)
+    }
+
+    tell_info(`Redacted ${redactions.length} secret-like substring(s) from the diff before sending it to the LLM`)
+  }
+
+  return redacted_diff
+}
+
+async function phase_compare({config, git}: {config: DiffDashConfig; git: SimpleGit}): Promise<void> {
+  const {silent} = config
+
+  const {all_llm_configs, add_prefix, add_suffix, extra_prompts, language_name} = config
+
+  const diffstat = await git_simple_staging_get_staged_diffstat(git)
+  const staged_diff = await git_simple_staging_get_staged_diff(git)
+
+  const diff = await phase_secrets({config, diff: staged_diff})
 
   const inputs: GitMessagePromptInputs = {diffstat, diff, extra_prompts, language_name}
 
@@ -234,42 +241,18 @@ async function phase_generate({config, git}: {config: DiffDashConfig; git: Simpl
     add_suffix,
     fallback,
     llm_config,
-    secret_approvals,
-    no_secret_redact,
     just_output,
     silent,
     extra_prompts,
     language_name,
-    non_interactive,
   } = config
 
   const {llm_model_name} = llm_config
 
   const diffstat = await git_simple_staging_get_staged_diffstat(git)
-  let diff = await git_simple_staging_get_staged_diff(git)
+  const staged_diff = await git_simple_staging_get_staged_diff(git)
 
-  const identified = secret_check_identify(diff)
-
-  if (secret_approvals) {
-    try {
-      await secret_check_approve({identified, interactive: !non_interactive})
-    } catch (error) {
-      abort_with_error(`Aborting: ${error_get_message(error)}`)
-    }
-  }
-
-  if (!no_secret_redact) {
-    const {text: redacted_diff, redactions} = secret_check_redact({identified})
-    diff = redacted_diff
-    if (redactions.length > 0 && !silent && !just_output) {
-      if (!secret_approvals) {
-        for (const substring of redactions) {
-          tell_warning(`Redacted: ${qss(tui_truncate_ellipsis({width: 50, text: substring}))}`)
-        }
-      }
-      tell_info(`Redacted ${redactions.length} secret-like substring(s) from the diff before sending it to the LLM`)
-    }
-  }
+  const diff = await phase_secrets({config, diff: staged_diff})
 
   const inputs: GitMessagePromptInputs = {diffstat, diff, extra_prompts, language_name}
 

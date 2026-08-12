@@ -1,6 +1,6 @@
 import {describe, expect, test} from "#test-harness"
 
-import {secret_check_identify, secret_check_redact} from "../src/lib_secret_check.js"
+import {secret_check_identify, secret_check_redact, secret_check_redaction_lines} from "../src/lib_secret_check.js"
 
 describe("secret_check_identify", () => {
   test("collects explicit secret lines", () => {
@@ -54,5 +54,28 @@ describe("secret_check_redact", () => {
     const redacted = secret_check_redact({identified})
     expect(redacted.text).toBe("hello world\n")
     expect(redacted.redactions).toEqual([])
+  })
+})
+
+describe("secret_check_redaction_lines", () => {
+  test("returns one quoted line per redaction", () => {
+    expect(secret_check_redaction_lines({redactions: ["abcdef", "ghijkl"], list_redactions: true})).toEqual([
+      "Redacted: ‘abcdef’",
+      "Redacted: ‘ghijkl’",
+    ])
+  })
+
+  test("truncates a long redaction to the display width", () => {
+    const [line] = secret_check_redaction_lines({redactions: ["x".repeat(80)], list_redactions: true})
+
+    expect(line).toBe(`Redacted: ‘${"x".repeat(48)} …’`)
+  })
+
+  test("returns no lines when listing is disabled", () => {
+    expect(secret_check_redaction_lines({redactions: ["abcdef", "ghijkl"], list_redactions: false})).toEqual([])
+  })
+
+  test("returns no lines when there are no redactions", () => {
+    expect(secret_check_redaction_lines({redactions: [], list_redactions: true})).toEqual([])
   })
 })

@@ -149,6 +149,7 @@ All command-line arguments are optional.
 | `--llm-excludes MODELS` | models to exclude from comparison (comma separated) |
 | `--secret-approvals` | request approval before committing suspected secrets |
 | `--no-secret-redact` | bypass redacting suspected secrets in diffs sent to the LLM |
+| `--no-secret-list` | do not list each redacted secret - just report how many there were |
 | `--user-name NAME` | override the Git user name when committing |
 | `--user-email EMAIL` | override the Git user email when committing |
 | `--no-verify` | bypass git hooks when committing or pushing to Git |
@@ -202,6 +203,8 @@ Files containing secrets should not be in Git. But if they are, you can add an e
 ```
 
 DiffDash also scans each diff for secret-looking and binary-looking substrings: long alphanumeric runs that don’t look like identifiers, plus known token shapes such as `ghp_…`, `sk_…`, `glpat-…`, `whsec_…` and `xox[a-z]-…`. By default these substrings are silently replaced with `REDACTED` in the text sent to the LLM, and a warning line is printed for each redaction (truncated to 50 characters) so you can see what was stripped. This keeps minified bundles, sourcemaps and other binary-flavoured blobs from wasting LLM context.
+
+On a diff full of minified or generated content those per-redaction warnings can run to hundreds of lines and tell you nothing useful. Pass `--no-secret-list` to suppress them while keeping the summary count, so you still know how much was stripped without wading through it.
 
 If you would rather review each suspected secret interactively before generating a commit message, pass `--secret-approvals`. That makes the tool abort on definite-looking tokens and prompt you about anything else suspicious. Pass `--no-secret-redact` to skip redaction entirely (not recommended unless you are confident the diff is clean). Lines ending with `# secret` or `// secret` (each preceded by whitespace) will always abort the run when `--secret-approvals` is set; lines ending with `not secret` (also preceded by whitespace), or any line containing an `http://` or `https://` URL, are exempted from redaction and approval.
 
