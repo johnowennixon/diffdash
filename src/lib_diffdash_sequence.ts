@@ -147,7 +147,7 @@ async function phase_status({config, git}: {config: DiffDashConfig; git: SimpleG
 }
 
 async function phase_secrets({config, diff}: {config: DiffDashConfig; diff: string}): Promise<string> {
-  const {secret_approvals, no_secret_redact, no_secret_list, just_output, silent, non_interactive} = config
+  const {secret_approvals, no_secret_redact, redacted_list, just_output, silent, non_interactive} = config
 
   const identified = secret_check_identify(diff)
 
@@ -166,10 +166,7 @@ async function phase_secrets({config, diff}: {config: DiffDashConfig; diff: stri
   const {text: redacted_diff, redactions} = secret_check_redact({identified})
 
   if (redactions.length > 0 && !silent && !just_output) {
-    // Approval mode has already listed every suspect substring, so listing them again adds nothing
-    const list_redactions = !secret_approvals && !no_secret_list
-
-    for (const line of secret_check_redaction_lines({redactions, list_redactions})) {
+    for (const line of secret_check_redaction_lines({redactions, list_redactions: redacted_list})) {
       tell_warning(line)
     }
 

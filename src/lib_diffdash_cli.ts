@@ -40,7 +40,7 @@ const diffdash_cli_schema = {
 
   secret_approvals: cli_boolean_always({help: "request approval before committing suspected secrets"}),
   no_secret_redact: cli_boolean_always({help: "bypass redacting suspected secrets in diffs sent to the LLM"}),
-  no_secret_list: cli_boolean_always({help: "do not list each redacted secret - just report how many there were"}),
+  redacted_list: cli_boolean_always({help: "list each redacted secret as well as reporting how many there were"}),
 
   user_name: cli_string_optional({help: "override the Git user name when committing", metavar: "NAME"}),
   user_email: cli_string_optional({help: "override the Git user email when committing", metavar: "EMAIL"}),
