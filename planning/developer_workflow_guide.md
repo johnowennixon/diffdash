@@ -50,32 +50,40 @@ If you are in a worktree, you are on a worktree branch, not on the trunk, whatev
 
 The local trunk is unreachable from inside the worktree, so treat `origin/master` as the trunk and rebase from and push to that.
 
-* Do not try to move the local `master`. Git refuses to update a branch that another worktree has checked out, and redirecting a command into the main checkout with `git -C` is refused too, because a worktree session's Git operations must target its own worktree.
+* Do not try to move the local `master`. Git refuses to update a branch that another worktree has checked out, and redirecting a command into the main checkout with `git -C` is refused too, because a worktree session’s Git operations must target its own worktree.
 * Rebase onto `origin/master` rather than the local `master`, which is often behind. Run `git fetch origin`, then `git rebase origin/master`. This is what makes the later push a fast-forward.
 * Re-run the lint, build, and test chain after rebasing and before pushing. The rebased tree combines your commits with trunk commits that have never been tested alongside them.
 * Push with an explicit refspec: `git push --no-verify origin HEAD:master`. The `--no-verify` is right here only because the chain has just been run on these exact commits; without that, let the hook run.
 * Do not push with `diffdash`. A worktree branch has no upstream, so `--auto-push` pushes the branch itself to `origin` as a new remote branch, and still reports “Changes pushed successfully”. Commit with `diffdash --non-interactive --auto-commit --disable-push`, then push by hand with the refspec above.
 * Confirm where a push landed by reading the refs rather than believing the success message, using `git for-each-ref refs/remotes/origin`. Check that `refs/remotes/origin/master` has actually moved to your commit.
-* Say in your summary that the main checkout now needs `git pull --ff-only`, because pushing to `origin` leaves the user's local `master` behind.
+* Say in your summary that the main checkout now needs `git pull --ff-only`, because pushing to `origin` leaves the user’s local `master` behind.
 
-### Do not try to keep the subsets in sync or binaries on the PATH
+### Scripts on the PATH are not from this checkout
 
-If you are in a worktree, you will be unable to keep your changes in sync with other subsets. Command `jn_subsets_typescript.js` acts on the normal checkouts, not within worktrees. You also should not attempt to link the local binaries into the PATH or expect them to be on the PATH.
+If you are in a worktree, you should not attempt to link the local binaries into the PATH or expect them to be on the PATH.  Any binary in package.json that you invoke without a path will runs the main checkout’s compiled code, so it does not exercise your edits. Never run `jn_node_bin.js --do-link` or `--do-shim` from a worktree - that would repoint the shared shims at the worktree’s dist and break the main checkout and every other session.
+
+### Do not try to keep the subsets in sync
+
+If you are in a worktree, you will be unable to keep your changes in sync with other subsets. Command `jn_subsets_typescript.js` acts on the normal checkouts, not within worktrees.
+
+### There is no need to rebuild memory
+
+If you are in a worktree, there is not need to rebuild `source_files.md` and memory files (like project `CLAUDE.md` and `AGENTS.md`) using `jn_agent_repo.js --do-build-memory` as these files will not persist.
 
 ### Keep the user informed of the worktree status
 
-If you are in a worktree, there is a danger that work will be lost if the worktree is removed (which also delete the branch). At the end of every turn, at the end of you work summary, tell the user either that is safe to remove the worktree, or that the working directory is dirty, or that some commits have not yet been pushed to origin.
+If you are in a worktree, there is a danger that work will be lost if the worktree is removed (which also deletes the branch). At the end of every turn, at the end of your work summary, tell the user either that is safe to remove the worktree, or that the working directory is dirty, or that some commits have not yet been pushed to origin.
 
-### Opting a repo into worktree bootstrapping
+### Opting a repo into worktree bootstrapping (Claude Code only)
 
 A repo opts in with two marker files.
 
 * `.worktreeinclude` lists git pathspecs naming the git-ignored files Claude Code copies from the main checkout into each new worktree. This is for some files that are Git-ignored.
-* `.hook-install-node-modules` opts the repo into the `SessionStart` hook in that runs `jn_node_install.js --do-clean` when `node_modules` is absent.
+* `.hook-install-node-modules` opts the repo into the `SessionStart` hook in `~/.claude/settings.json` that runs `jn_node_install.js --do-clean` when `node_modules` is absent.
 
 Both files are in the `jet` repo and in the TypeScript subsets, and `jn_subsets_typescript.js` keeps them in step via `SYNCS`. Three things to know about them.
 
-* The copy **skips symlinks**. That is why `jn_agent_repo.js --do-build-memory` writes `AGENTS.md`, `CLAUDE.md` and `GEMINI.md` as three real files and symlinks none of them, and why all three are listed in `.worktreeinclude`.
+* The copy skips symlinks. Never add pathspecs which are or contain symlinks.
 * Never add `node_modules` to `.worktreeinclude` - it doesn’t work properly.
 * The `worktree.symlinkDirectories` setting offers `node_modules` symlinking instead, but we have decided not to use it.
 
