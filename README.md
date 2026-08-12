@@ -147,9 +147,9 @@ All command-line arguments are optional.
 | `--llm-compare` | compare the generated messages from all models - but do not commit |
 | `--llm-model MODEL` | choose the LLM model by name (the default is normally best) |
 | `--llm-excludes MODELS` | models to exclude from comparison (comma separated) |
-| `--secret-approvals` | request approval before committing suspected secrets |
-| `--no-secret-redact` | bypass redacting suspected secrets in diffs sent to the LLM |
-| `--redacted-list` | list each redacted secret as well as reporting how many there were |
+| `--approve-secrets` | request approval before committing suspected secrets |
+| `--no-redact-secrets` | bypass redacting suspected secrets in diffs sent to the LLM |
+| `--show-redacted` | list each redacted secret as well as reporting how many there were |
 | `--user-name NAME` | override the Git user name when committing |
 | `--user-email EMAIL` | override the Git user email when committing |
 | `--no-verify` | bypass git hooks when committing or pushing to Git |
@@ -204,9 +204,9 @@ Files containing secrets should not be in Git. But if they are, you can add an e
 
 DiffDash also scans each diff for secret-looking and binary-looking substrings: long alphanumeric runs that don’t look like identifiers, plus known token shapes such as `ghp_…`, `sk_…`, `glpat-…`, `whsec_…` and `xox[a-z]-…`. These substrings are replaced with `REDACTED` in the text sent to the LLM, and a single line reports how many were stripped. This keeps minified bundles, sourcemaps and other binary-flavoured blobs from wasting LLM context.
 
-Pass `--redacted-list` to also print a warning line for each redaction (truncated to 50 characters) so you can see exactly what was stripped. On a diff full of minified or generated content that can run to hundreds of lines, which is why the count alone is the default.
+Pass `--show-redacted` to also print a warning line for each redaction (truncated to 50 characters) so you can see exactly what was stripped. On a diff full of minified or generated content that can run to hundreds of lines, which is why the count alone is the default.
 
-If you would rather review each suspected secret interactively before generating a commit message, pass `--secret-approvals`. That makes the tool abort on definite-looking tokens and prompt you about anything else suspicious. Pass `--no-secret-redact` to skip redaction entirely (not recommended unless you are confident the diff is clean). Lines ending with `# secret` or `// secret` (each preceded by whitespace) will always abort the run when `--secret-approvals` is set; lines ending with `not secret` (also preceded by whitespace), or any line containing an `http://` or `https://` URL, are exempted from redaction and approval.
+If you would rather review each suspected secret interactively before generating a commit message, pass `--approve-secrets`. That makes the tool abort on definite-looking tokens and prompt you about anything else suspicious. Pass `--no-redact-secrets` to skip redaction entirely (not recommended unless you are confident the diff is clean). Lines ending with `# secret` or `// secret` (each preceded by whitespace) will always abort the run when `--approve-secrets` is set; lines ending with `not secret` (also preceded by whitespace), or any line containing an `http://` or `https://` URL, are exempted from redaction and approval.
 
 ## Development
 

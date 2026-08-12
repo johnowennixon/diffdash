@@ -43,9 +43,9 @@ export type DiffDashConfig = {
   llm_compare: boolean
   llm_config: LlmConfig
   all_llm_configs: Array<LlmConfig>
-  secret_approvals: boolean
-  no_secret_redact: boolean
-  redacted_list: boolean
+  approve_secrets: boolean
+  no_redact_secrets: boolean
+  show_redacted: boolean
   user_name: string | undefined
   user_email: string | undefined
   no_verify: boolean
@@ -113,9 +113,9 @@ export function diffdash_config_get(): DiffDashConfig {
     llm_compare,
     llm_model,
     llm_excludes,
-    secret_approvals,
-    no_secret_redact,
-    redacted_list,
+    approve_secrets,
+    no_redact_secrets,
+    show_redacted,
     user_name,
     user_email,
     no_verify,
@@ -170,9 +170,9 @@ export function diffdash_config_get(): DiffDashConfig {
     add_suffix,
     fallback,
     language_name,
-    secret_approvals,
-    no_secret_redact,
-    redacted_list,
+    approve_secrets,
+    no_redact_secrets,
+    show_redacted,
     user_name,
     user_email,
     no_verify,

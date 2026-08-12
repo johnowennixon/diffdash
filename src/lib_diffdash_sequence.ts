@@ -147,11 +147,11 @@ async function phase_status({config, git}: {config: DiffDashConfig; git: SimpleG
 }
 
 async function phase_secrets({config, diff}: {config: DiffDashConfig; diff: string}): Promise<string> {
-  const {secret_approvals, no_secret_redact, redacted_list, just_output, silent, non_interactive} = config
+  const {approve_secrets, no_redact_secrets, show_redacted, just_output, silent, non_interactive} = config
 
   const identified = secret_check_identify(diff)
 
-  if (secret_approvals) {
+  if (approve_secrets) {
     try {
       await secret_check_approve({identified, interactive: !non_interactive})
     } catch (error) {
@@ -159,14 +159,14 @@ async function phase_secrets({config, diff}: {config: DiffDashConfig; diff: stri
     }
   }
 
-  if (no_secret_redact) {
+  if (no_redact_secrets) {
     return diff
   }
 
   const {text: redacted_diff, redactions} = secret_check_redact({identified})
 
   if (redactions.length > 0 && !silent && !just_output) {
-    for (const line of secret_check_redaction_lines({redactions, list_redactions: redacted_list})) {
+    for (const line of secret_check_redaction_lines({redactions, list_redactions: show_redacted})) {
       tell_warning(line)
     }
 

@@ -38,9 +38,9 @@ const diffdash_cli_schema = {
   }),
   llm_excludes: cli_string_optional({help: "models to exclude from comparison (comma separated)", metavar: "MODELS"}),
 
-  secret_approvals: cli_boolean_always({help: "request approval before committing suspected secrets"}),
-  no_secret_redact: cli_boolean_always({help: "bypass redacting suspected secrets in diffs sent to the LLM"}),
-  redacted_list: cli_boolean_always({help: "list each redacted secret as well as reporting how many there were"}),
+  approve_secrets: cli_boolean_always({help: "request approval before committing suspected secrets"}),
+  no_redact_secrets: cli_boolean_always({help: "bypass redacting suspected secrets in diffs sent to the LLM"}),
+  show_redacted: cli_boolean_always({help: "list each redacted secret as well as reporting how many there were"}),
 
   user_name: cli_string_optional({help: "override the Git user name when committing", metavar: "NAME"}),
   user_email: cli_string_optional({help: "override the Git user email when committing", metavar: "EMAIL"}),
