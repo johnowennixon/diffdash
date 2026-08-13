@@ -778,17 +778,17 @@ export const LLM_MODEL_DETAILS = [
     provider_options: undefined,
   },
   {
-    llm_model_name: "gpt-5.5-minimal",
-    llm_model_code: "gpt-5.5-minimal",
+    llm_model_name: "gpt-5.5-none",
+    llm_model_code: "gpt-5.5",
     llm_api_code: "openai",
     context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
     max_output_tokens: 128_000,
     cents_input: 500, // for input tokens <= 272K; 1000 above
     cents_output: 3000, // for input tokens <= 272K; 4500 above
-    default_reasoning: true,
+    default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openai({reasoning_effort: "minimal"}),
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "none"}),
   },
   {
     llm_model_name: "gpt-5.6-luna-medium",
@@ -1270,6 +1270,19 @@ export const LLM_MODEL_DETAILS = [
     has_structured_json: true,
     recommended_temperature: undefined,
     provider_options: llm_model_provider_options_openrouter({only: "alibaba"}),
+  },
+  {
+    llm_model_name: "qwen3.8-2.4t-a95b@modal",
+    llm_model_code: "qwen/qwen3.8-2.4t-a95b",
+    llm_api_code: "openrouter",
+    context_window: 1_000_000, // extended by Modal beyond the checkpoint's native 262_144
+    max_output_tokens: 262_144,
+    cents_input: 200,
+    cents_output: 600,
+    default_reasoning: true,
+    has_structured_json: true,
+    recommended_temperature: undefined,
+    provider_options: llm_model_provider_options_openrouter({only: "modal"}),
   },
   {
     llm_model_name: "qwen3.8-max@alibaba",
