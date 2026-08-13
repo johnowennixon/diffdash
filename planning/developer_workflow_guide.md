@@ -12,19 +12,19 @@
 
 ## Maintenance commands
 
-* To lint the code, run `bun run lint`. This does not include ESLint. ESLint is very slow (over 2 minutes), so run `bun run lint:eslint` extremely sparingly: only when an ESLint-specific problem is likely, and never for minor changes or refactors. When you do run it, redirect its output to a file and then process that file rather than reading it inline. ESLint is only available in the `jet` repo.
-* To run the unit tests, run `bun run test:bun` (Bun runs the specs under `test/`).
-* To lint, build and unit test in one step, run `bun run test`.
-* To fix formatting issues in source code, run `bun run fix:biome`.
-* To fix formatting issues in markdown documents, run `bun run fix:markdownlint`.
+* To lint the code, execute `bun run lint`. This does not include ESLint. ESLint is very slow (over 2 minutes), so run `bun run lint:eslint` extremely sparingly: only when an ESLint-specific problem is likely, and never for minor changes or refactors. When you do run it, redirect its output to a file and then process that file rather than reading it inline. ESLint is only available in the `jet` repo.
+* To run the unit tests, execute `bun run test:bun` (Bun runs the specs under `test/`).
+* To lint, build and unit test in one step, execute `bun run test`.
+* To fix formatting issues in source code, execute `bun run fix:biome`.
+* To fix formatting issues in markdown documents, execute `bun run fix:markdownlint`.
 
 ## Docbot documentation
 
-We automatically maintain a paragraph of Markdown documentation about each TypeScript source file in the `docbot/src` directory.
+We automatically maintain a paragraph of Markdown documentation about each source file in the `docbot/src` directory.
 Do not edit files under `docbot` yourself - always either delete them and/or change them using Docbot.
-After adding/deleting any TypeScript program or library file, run `docbot` to see what needs changing.
-You can then run `docbot` with other options to generate missing documentation or to prune unneeded documentation.
-If you significantly alter a TypeScript program or library file, delete the markdown file and re-generate with Docbot.
+After adding/deleting any program or library file in `src`, run `docbot` to see what needs changing.
+You can then execute `docbot` with other options to generate missing documentation or to prune unneeded documentation.
+If you significantly alter a program or library file in `src`, delete the markdown file and re-generate with Docbot.
 Do not just delete and re-generate the markdown after every edit - only if you assess the current documentation as stale.
 These paragraphs of documentation will be assembled into `planning/source_files.md` and then on to `CLAUDE.md` and `AGENTS.md` etc. by running `jn_agent_repo.js --do-build-memory` - do not update these files yourself.
 If you alter any documentation, please mention this in your summary.
@@ -43,7 +43,7 @@ A coding agent session is often isolated in a worktree under `.claude/worktrees/
 If you are in a worktree, you are on a worktree branch, not on the trunk, whatever a `gitStatus` snapshot claims.
 
 * The session-start context block can report `Current branch: master` for a session whose worktree is really on its own branch (e.g. `worktree-<name>`) with no upstream configured. The snapshot is taken once and describes the main checkout, not the worktree, so never take branch identity from it.
-* Run `git rev-parse --abbrev-ref HEAD`, or `git worktree list`, before applying any rule that keys off which branch is checked out, including “don’t branch first; commit on the current branch”.
+* Execute `git rev-parse --abbrev-ref HEAD`, or `git worktree list`, before applying any rule that keys off which branch is checked out, including “don’t branch first; commit on the current branch”.
 * That missing upstream is the whole reason for the push procedure below.
 
 ### Pushing from a worktree
@@ -51,7 +51,7 @@ If you are in a worktree, you are on a worktree branch, not on the trunk, whatev
 The local trunk is unreachable from inside the worktree, so treat `origin/master` as the trunk and rebase from and push to that.
 
 * Do not try to move the local `master`. Git refuses to update a branch that another worktree has checked out, and redirecting a command into the main checkout with `git -C` is refused too, because a worktree session’s Git operations must target its own worktree.
-* Rebase onto `origin/master` rather than the local `master`, which is often behind. Run `git fetch origin`, then `git rebase origin/master`. This is what makes the later push a fast-forward.
+* Rebase onto `origin/master` rather than the local `master`, which is often behind. Execute `git fetch origin`, then `git rebase origin/master`. This is what makes the later push a fast-forward.
 * Re-run the lint, build, and test chain after rebasing and before pushing. The rebased tree combines your commits with trunk commits that have never been tested alongside them.
 * Push with an explicit refspec: `git push --no-verify origin HEAD:master`. The `--no-verify` is right here only because the chain has just been run on these exact commits; without that, let the hook run.
 * Do not push with `diffdash`. A worktree branch has no upstream, so `--auto-push` pushes the branch itself to `origin` as a new remote branch, and still reports “Changes pushed successfully”. Commit with `diffdash --non-interactive --auto-commit --disable-push`, then push by hand with the refspec above.
@@ -81,7 +81,7 @@ A repo opts in with two marker files.
 * `.worktreeinclude` lists git pathspecs naming the git-ignored files Claude Code copies from the main checkout into each new worktree. This is for some files that are Git-ignored.
 * `.hook-install-node-modules` opts the repo into the `SessionStart` hook in `~/.claude/settings.json` that runs `jn_node_install.js --do-clean` when `node_modules` is absent.
 
-Both files are in the `jet` repo and in the TypeScript subsets, and `jn_subsets_typescript.js` keeps them in step via `SYNCS`. Three things to know about them.
+Three things to know about them:
 
 * The copy skips symlinks. Never add pathspecs which are or contain symlinks.
 * Never add `node_modules` to `.worktreeinclude` - it doesn’t work properly.
