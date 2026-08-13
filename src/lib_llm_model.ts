@@ -1038,6 +1038,58 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_openrouter({reasoning_effort: "none"}),
   },
   {
+    llm_model_name: "grok-4.6-high",
+    llm_model_code: "x-ai/grok-4.6",
+    llm_api_code: "openrouter",
+    context_window: 500_000,
+    max_output_tokens: 256_000,
+    cents_input: 200, // for input tokens < 200K; 400 above
+    cents_output: 600, // for input tokens < 200K; 1200 above
+    default_reasoning: true,
+    has_structured_json: true,
+    recommended_temperature: undefined,
+    provider_options: llm_model_provider_options_openrouter({reasoning_effort: "high"}),
+  },
+  {
+    llm_model_name: "grok-4.6-low",
+    llm_model_code: "x-ai/grok-4.6",
+    llm_api_code: "openrouter",
+    context_window: 500_000,
+    max_output_tokens: 256_000,
+    cents_input: 200, // for input tokens < 200K; 400 above
+    cents_output: 600, // for input tokens < 200K; 1200 above
+    default_reasoning: true,
+    has_structured_json: true,
+    recommended_temperature: undefined,
+    provider_options: llm_model_provider_options_openrouter({reasoning_effort: "low"}),
+  },
+  {
+    llm_model_name: "grok-4.6-medium",
+    llm_model_code: "x-ai/grok-4.6",
+    llm_api_code: "openrouter",
+    context_window: 500_000,
+    max_output_tokens: 256_000,
+    cents_input: 200, // for input tokens < 200K; 400 above
+    cents_output: 600, // for input tokens < 200K; 1200 above
+    default_reasoning: true,
+    has_structured_json: true,
+    recommended_temperature: undefined,
+    provider_options: llm_model_provider_options_openrouter({reasoning_effort: "medium"}),
+  },
+  {
+    llm_model_name: "grok-4.6-xhigh",
+    llm_model_code: "x-ai/grok-4.6",
+    llm_api_code: "openrouter",
+    context_window: 500_000,
+    max_output_tokens: 256_000,
+    cents_input: 200, // for input tokens < 200K; 400 above
+    cents_output: 600, // for input tokens < 200K; 1200 above
+    default_reasoning: true,
+    has_structured_json: true,
+    recommended_temperature: undefined,
+    provider_options: llm_model_provider_options_openrouter({reasoning_effort: "xhigh"}),
+  },
+  {
     llm_model_name: "kimi-k2.6@moonshot",
     llm_model_code: "moonshotai/kimi-k2.6",
     llm_api_code: "openrouter",
@@ -1214,6 +1266,19 @@ export const LLM_MODEL_DETAILS = [
     max_output_tokens: 65_536,
     cents_input: 40, // for input tokens <= 256K; 120 above
     cents_output: 160, // for input tokens <= 256K; 480 above
+    default_reasoning: true,
+    has_structured_json: true,
+    recommended_temperature: undefined,
+    provider_options: llm_model_provider_options_openrouter({only: "alibaba"}),
+  },
+  {
+    llm_model_name: "qwen3.8-max@alibaba",
+    llm_model_code: "qwen/qwen3.8-max",
+    llm_api_code: "openrouter",
+    context_window: 1_000_000,
+    max_output_tokens: 131_072,
+    cents_input: 200,
+    cents_output: 600,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
