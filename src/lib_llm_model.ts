@@ -1272,17 +1272,17 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_openrouter({only: "alibaba"}),
   },
   {
-    llm_model_name: "qwen3.8-2.4t-a95b@modal",
+    llm_model_name: "qwen3.8-2.4t-a95b@deepinfra",
     llm_model_code: "qwen/qwen3.8-2.4t-a95b",
     llm_api_code: "openrouter",
-    context_window: 1_000_000, // extended by Modal beyond the checkpoint's native 262_144
-    max_output_tokens: 262_144,
+    context_window: 262_144,
+    max_output_tokens: 131_072,
     cents_input: 200,
     cents_output: 600,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "modal"}),
+    provider_options: llm_model_provider_options_openrouter({only: "deepinfra"}),
   },
   {
     llm_model_name: "qwen3.8-max@alibaba",
