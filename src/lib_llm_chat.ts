@@ -204,18 +204,26 @@ export async function llm_chat_generate_object<T>({
     llm_api_key,
   })
 
-  const {recommended_temperature, provider_options} = llm_model_detail
+  const {recommended_temperature, provider_options, max_output_tokens: max_output_tokens_model} = llm_model_detail
 
   const temperature = recommended_temperature
 
   const {timeout, max_output_tokens: max_output_tokens_env} = llm_chat_get_parameters()
+
+  if (max_output_tokens_env !== undefined) {
+    max_output_tokens = max_output_tokens_env
+  }
+
+  // Clamp to the model's limit, matching llm_chat_generate_text
+  max_output_tokens =
+    max_output_tokens === undefined ? max_output_tokens_model : Math.min(max_output_tokens, max_output_tokens_model)
 
   const llm_inputs = {
     model: ai_sdk_language_model,
     system: system_prompt,
     prompt: user_prompt,
     output: Output.object<T>({schema}),
-    maxOutputTokens: max_output_tokens_env ?? max_output_tokens,
+    maxOutputTokens: max_output_tokens,
     temperature,
     providerOptions: provider_options,
     abortSignal: AbortSignal.timeout(timeout * 1000),

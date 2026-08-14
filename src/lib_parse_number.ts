@@ -9,9 +9,22 @@ export function parse_float(input: string): number {
 }
 
 export function parse_int_or_undefined(input: string | undefined | null): number | undefined {
-  return input === undefined || input === null || input === EMPTY ? undefined : parse_int(input)
+  if (input === undefined || input === null || input === EMPTY) {
+    return undefined
+  }
+
+  const value = parse_int(input)
+
+  // Unparseable input becomes undefined rather than NaN, which would defeat callers' undefined checks
+  return Number.isNaN(value) ? undefined : value
 }
 
 export function parse_float_or_undefined(input: string | undefined | null): number | undefined {
-  return input === undefined || input === null || input === EMPTY ? undefined : parse_float(input)
+  if (input === undefined || input === null || input === EMPTY) {
+    return undefined
+  }
+
+  const value = parse_float(input)
+
+  return Number.isNaN(value) ? undefined : value
 }

@@ -42,6 +42,10 @@ describe("parse_int_or_undefined", () => {
   test("parses a value otherwise", () => {
     expect(parse_int_or_undefined("9")).toBe(9)
   })
+
+  test("returns undefined rather than NaN for non-numeric input", () => {
+    expect(parse_int_or_undefined("abc")).toBeUndefined()
+  })
 })
 
 describe("parse_float_or_undefined", () => {
@@ -55,5 +59,9 @@ describe("parse_float_or_undefined", () => {
 
   test("parses a value otherwise", () => {
     expect(parse_float_or_undefined("2.5")).toBe(2.5)
+  })
+
+  test("returns undefined rather than NaN for non-numeric input", () => {
+    expect(parse_float_or_undefined("abc")).toBeUndefined()
   })
 })

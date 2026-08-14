@@ -27,7 +27,8 @@ export function tui_number_plain({
 }
 
 export function tui_number_integer_commas(n: number): string {
-  return Math.round(n).toLocaleString()
+  // Pinned to en-GB so the comma grouping does not depend on the host's locale
+  return Math.round(n).toLocaleString("en-GB")
 }
 
 // The magnitude is formatted and the sign put back afterwards. Splitting a negative total directly would

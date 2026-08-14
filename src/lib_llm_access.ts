@@ -41,7 +41,7 @@ export function llm_access_available({
     const llm_excludes_array = llm_excludes.split(COMMA).map((exclude) => exclude.trim())
 
     for (const llm_exclude of llm_excludes_array) {
-      if (llm_model_name.includes(llm_exclude)) {
+      if (llm_exclude === llm_api_code || llm_model_name.includes(llm_exclude)) {
         return false
       }
     }

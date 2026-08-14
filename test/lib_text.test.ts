@@ -60,6 +60,10 @@ describe("text_get_head", () => {
   test("returns empty for a count of zero", () => {
     expect(text_get_head("a\nb\nc\nd", 0)).toBe("")
   })
+
+  test("returns empty for a negative count", () => {
+    expect(text_get_head("a\nb\nc\nd", -1)).toBe("")
+  })
 })
 
 describe("text_get_tail", () => {
@@ -87,6 +91,14 @@ describe("text_clip_to_lines", () => {
 
   test("returns empty for a non-positive budget", () => {
     expect(text_clip_to_lines("abc", 0)).toEqual({text: "", truncated: true})
+  })
+
+  test("never returns more than the budget when a newline sits exactly at it", () => {
+    expect(text_clip_to_lines("aaaa\nbbbb\ncccc", 4)).toEqual({text: "aaaa", truncated: true})
+  })
+
+  test("keeps a newline that sits just inside the budget", () => {
+    expect(text_clip_to_lines("aaaa\nbbbb\ncccc", 5)).toEqual({text: "aaaa\n", truncated: true})
   })
 })
 

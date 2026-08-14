@@ -108,6 +108,8 @@ export function cli_boolean_always(params: CliParamsHelp): CliBooleanAlways {
   return {kind: "boolean", options, value: false}
 }
 
+// A boolean flag is registered with argparse as store_true, which can only ever set the value to
+// true, so a default of true makes the flag inert - prefer cli_boolean_always and a false default
 export function cli_boolean_default(params: CliParamsDefault<boolean>): CliBooleanAlways {
   const {help, default: _default} = params
   const options: CliOptions = {help, default: _default}

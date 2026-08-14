@@ -48,8 +48,10 @@ export function text_lines_matching_remove(text: string, pattern: string): strin
   return text_lines_matching_generic(text, pattern, true)
 }
 
+// A non-positive count returns nothing, matching text_get_tail - a negative slice end would
+// otherwise count back from the end and return most of the text
 export function text_get_head(text: string, lines: number): string {
-  return text_join_lines(text_split_lines(text).slice(0, lines))
+  return lines <= 0 ? EMPTY : text_join_lines(text_split_lines(text).slice(0, lines))
 }
 
 // A count of zero has to be special-cased, because slice(-0) is slice(0) and would return everything
@@ -66,7 +68,8 @@ export function text_clip_to_lines(text: string, budget: number): {text: string;
     return {text: EMPTY, truncated: true}
   }
 
-  const last_newline = text.lastIndexOf(LF, budget)
+  // Search from budget - 1, or a newline sitting exactly at the budget would yield budget + 1 characters
+  const last_newline = text.lastIndexOf(LF, budget - 1)
   const cut = last_newline > 0 ? last_newline + 1 : budget
 
   return {text: text.slice(0, cut), truncated: true}
