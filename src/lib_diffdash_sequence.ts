@@ -166,7 +166,9 @@ async function phase_secrets({config, diff}: {config: DiffDashConfig; diff: stri
   const {text: redacted_diff, redactions} = secret_check_redact({identified})
 
   if (redactions.length > 0 && !silent && !just_output) {
-    for (const line of secret_check_redaction_lines({redactions, list_redactions: show_redacted})) {
+    const redaction_lines = secret_check_redaction_lines({redactions, list_redactions: show_redacted})
+
+    for (const line of redaction_lines) {
       tell_warning(line)
     }
 
