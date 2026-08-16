@@ -413,6 +413,20 @@ export const LLM_MODEL_DETAILS = [
     provider_options: undefined,
   },
   {
+    // Introductory pricing until 2026-12-31; standard pricing is 150/750 from 2027-01-01
+    llm_model_name: "gemini-3.7-flash",
+    llm_model_code: "gemini-3.7-flash",
+    llm_api_code: "google",
+    context_window: 1_048_576,
+    max_output_tokens: 65_536,
+    cents_input: 75,
+    cents_output: 375,
+    default_reasoning: true,
+    has_structured_json: true,
+    recommended_temperature: undefined,
+    provider_options: undefined,
+  },
+  {
     llm_model_name: "gemma-4-26b-a4b@deepinfra",
     llm_model_code: "google/gemma-4-26b-a4b-it",
     llm_api_code: "openrouter",
