@@ -638,7 +638,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.4",
     llm_model_code: "gpt-5.4",
     llm_api_code: "openai",
-    context_window: 1_048_576,
+    context_window: 1_048_576, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 250, // for input tokens <= 272K; 500 above
     cents_output: 1500, // for input tokens <= 272K; 2250 above
@@ -651,7 +651,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.4-minimal",
     llm_model_code: "gpt-5.4",
     llm_api_code: "openai",
-    context_window: 1_048_576,
+    context_window: 1_048_576, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 250, // for input tokens <= 272K; 500 above
     cents_output: 1500, // for input tokens <= 272K; 2250 above
@@ -755,7 +755,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.5",
     llm_model_code: "gpt-5.5",
     llm_api_code: "openai",
-    context_window: 1_048_576,
+    context_window: 1_048_576, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 500, // for input tokens <= 272K; 1000 above
     cents_output: 3000, // for input tokens <= 272K; 4500 above
@@ -768,7 +768,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.5-none",
     llm_model_code: "gpt-5.5",
     llm_api_code: "openai",
-    context_window: 1_048_576,
+    context_window: 1_048_576, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 500, // for input tokens <= 272K; 1000 above
     cents_output: 3000, // for input tokens <= 272K; 4500 above
@@ -781,7 +781,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-medium",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: 1_048_576,
+    context_window: 1_048_576, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -794,7 +794,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-low",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: 1_048_576,
+    context_window: 1_048_576, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -807,7 +807,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-max",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: 1_048_576,
+    context_window: 1_048_576, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -820,7 +820,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-none",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: 1_048_576,
+    context_window: 1_048_576, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -833,7 +833,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-medium",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: 1_048_576,
+    context_window: 1_048_576, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 500,
     cents_output: 3000,
@@ -846,7 +846,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-low",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: 1_048_576,
+    context_window: 1_048_576, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 500,
     cents_output: 3000,
@@ -859,7 +859,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-max",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: 1_048_576,
+    context_window: 1_048_576, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 500,
     cents_output: 3000,
@@ -872,7 +872,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-none",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: 1_048_576,
+    context_window: 1_048_576, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 500,
     cents_output: 3000,
@@ -885,7 +885,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-medium",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: 1_048_576,
+    context_window: 1_048_576, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -898,7 +898,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-low",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: 1_048_576,
+    context_window: 1_048_576, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -911,7 +911,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-max",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: 1_048_576,
+    context_window: 1_048_576, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -924,7 +924,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-none",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: 1_048_576,
+    context_window: 1_048_576, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
