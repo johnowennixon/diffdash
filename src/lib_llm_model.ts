@@ -4,13 +4,8 @@ import type {OpenAIResponsesProviderOptions} from "@ai-sdk/openai"
 import type {OpenRouterChatSettings} from "@openrouter/ai-sdk-provider/internal"
 
 import {abort_with_error} from "./lib_abort.js"
-import {enabled_from_env} from "./lib_enabled.js"
 import type {LlmApiCode} from "./lib_llm_api.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
-
-function llm_model_context_window_openai({tier1, unrestricted}: {tier1: number; unrestricted: number}): number {
-  return enabled_from_env("LLM_MODEL_OPENAI_UNRESTRICTED") ? unrestricted : tier1
-}
 
 type JSONValue = null | string | number | boolean | JSONObject | JSONArray
 type JSONArray = Array<JSONValue>
@@ -486,7 +481,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-4.1",
     llm_model_code: "gpt-4.1",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 30_000, unrestricted: 1_047_576}),
+    context_window: 1_047_576,
     max_output_tokens: 32_768,
     cents_input: 200,
     cents_output: 800,
@@ -499,7 +494,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-4.1-mini",
     llm_model_code: "gpt-4.1-mini",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 200_000, unrestricted: 1_047_576}),
+    context_window: 1_047_576,
     max_output_tokens: 32_768,
     cents_input: 40,
     cents_output: 160,
@@ -525,7 +520,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-4.1-nano",
     llm_model_code: "gpt-4.1-nano",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 200_000, unrestricted: 1_047_576}),
+    context_window: 1_047_576,
     max_output_tokens: 32_768,
     cents_input: 10,
     cents_output: 40,
@@ -629,7 +624,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5-nano",
     llm_model_code: "gpt-5-nano",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 200_000, unrestricted: 400_000}),
+    context_window: 400_000,
     max_output_tokens: 128_000,
     cents_input: 5,
     cents_output: 40,
@@ -642,7 +637,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5-nano-minimal",
     llm_model_code: "gpt-5-nano",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 200_000, unrestricted: 400_000}),
+    context_window: 400_000,
     max_output_tokens: 128_000,
     cents_input: 5,
     cents_output: 40,
@@ -655,7 +650,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.4",
     llm_model_code: "gpt-5.4",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: 1_050_000,
     max_output_tokens: 128_000,
     cents_input: 250, // for input tokens <= 272K; 500 above
     cents_output: 1500, // for input tokens <= 272K; 2250 above
@@ -668,7 +663,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.4-minimal",
     llm_model_code: "gpt-5.4",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: 1_050_000,
     max_output_tokens: 128_000,
     cents_input: 250, // for input tokens <= 272K; 500 above
     cents_output: 1500, // for input tokens <= 272K; 2250 above
@@ -746,7 +741,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.4-nano",
     llm_model_code: "gpt-5.4-nano",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 200_000, unrestricted: 400_000}),
+    context_window: 400_000,
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 125,
@@ -759,7 +754,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.4-nano-minimal",
     llm_model_code: "gpt-5.4-nano",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 200_000, unrestricted: 400_000}),
+    context_window: 400_000,
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 125,
@@ -772,7 +767,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.5",
     llm_model_code: "gpt-5.5",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: 1_050_000,
     max_output_tokens: 128_000,
     cents_input: 500, // for input tokens <= 272K; 1000 above
     cents_output: 3000, // for input tokens <= 272K; 4500 above
@@ -785,7 +780,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.5-none",
     llm_model_code: "gpt-5.5",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: 1_050_000,
     max_output_tokens: 128_000,
     cents_input: 500, // for input tokens <= 272K; 1000 above
     cents_output: 3000, // for input tokens <= 272K; 4500 above
@@ -798,7 +793,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-medium",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: 1_050_000,
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -811,7 +806,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-low",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: 1_050_000,
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -824,7 +819,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-max",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: 1_050_000,
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -837,7 +832,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-none",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: 1_050_000,
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -850,7 +845,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-medium",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: 1_050_000,
     max_output_tokens: 128_000,
     cents_input: 500,
     cents_output: 3000,
@@ -863,7 +858,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-low",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: 1_050_000,
     max_output_tokens: 128_000,
     cents_input: 500,
     cents_output: 3000,
@@ -876,7 +871,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-max",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: 1_050_000,
     max_output_tokens: 128_000,
     cents_input: 500,
     cents_output: 3000,
@@ -889,7 +884,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-none",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: 1_050_000,
     max_output_tokens: 128_000,
     cents_input: 500,
     cents_output: 3000,
@@ -902,7 +897,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-medium",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: 1_050_000,
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -915,7 +910,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-low",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: 1_050_000,
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -928,7 +923,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-max",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: 1_050_000,
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -941,7 +936,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-none",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: llm_model_context_window_openai({tier1: 500_000, unrestricted: 1_050_000}),
+    context_window: 1_050_000,
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
