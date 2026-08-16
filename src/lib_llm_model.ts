@@ -352,8 +352,8 @@ export const LLM_MODEL_DETAILS = [
     // DeepSeek bills peak/off-peak (peak 01:00-04:00 and 06:00-10:00 UTC, double these rates).
     // These are the off-peak rates, which cover the UK working day.
     llm_model_name: "deepseek-v4-flash",
-    llm_model_code: "deepseek/deepseek-v4-flash",
-    llm_api_code: "openrouter",
+    llm_model_code: "deepseek-v4-flash",
+    llm_api_code: "deepseek",
     context_window: 1_000_000,
     max_output_tokens: 384_000,
     cents_input: 22,
@@ -361,14 +361,14 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "deepseek"}),
+    provider_options: undefined,
   },
   {
     // DeepSeek bills peak/off-peak (peak 01:00-04:00 and 06:00-10:00 UTC, double these rates).
     // These are the off-peak rates, which cover the UK working day.
     llm_model_name: "deepseek-v4-pro",
-    llm_model_code: "deepseek/deepseek-v4-pro",
-    llm_api_code: "openrouter",
+    llm_model_code: "deepseek-v4-pro",
+    llm_api_code: "deepseek",
     context_window: 1_000_000,
     max_output_tokens: 384_000,
     cents_input: 66,
@@ -376,7 +376,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "deepseek"}),
+    provider_options: undefined,
   },
   {
     llm_model_name: "gemini-2.5-flash",
