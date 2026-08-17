@@ -34,6 +34,12 @@ Files are grouped by type - executables and libraries - and often into groups wi
 
 AI coding agents may be asked to keep this file up-to-date.
 
+## planning/other_memories.md
+
+Durable context imported from AI-agent project memory: design rationale and settled decisions that do not fit the other planning documents.
+
+AI coding agents may be asked to keep this file up-to-date.
+
 ## planning/planning_documents.md
 
 Documentation of all planning files that might be in the codebase, explaining their purpose and functionality.
