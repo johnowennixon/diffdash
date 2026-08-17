@@ -61,6 +61,9 @@ Many of these coding style rules are enforced using linters and other tools.
 
 * Use snake_case for function and method names.
 * Names of functions should start with the words in the module file name. The remainder should be verbs or verb phrases that clearly indicate the action (e.g., `debug_inspect_if`, `llm_chat_generate_text`, `pushover_send`).
+* One exception to the module-prefix rule: a tiny unexported helper whose only job is to construct entries of a large static data table in the same file takes a short bare name, so the call sites read as data rows rather than code (e.g. `config_user` and `config_sudo` in `lib_has_configs.ts`). Ordinary local helpers still carry the prefix. Do not "fix" these two names.
+* Where a helper comes in variants, give every variant an explicit discriminating suffix rather than leaving one as the unmarked default: `config_user` and `config_sudo`, not `config` and `config_sudo`.
+* Do not give a function a boolean mode flag, and do not default an argument that carries intent. Split it into separate functions, or require the argument explicitly at every call site so the intent is visible where the call is written. `file_sync_make_symlink` requires its `kind` for exactly this reason.
 
 ### Classes, Interfaces and other Types
 
