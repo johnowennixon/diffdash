@@ -25,7 +25,7 @@ describe("ansi_boolean", () => {
 
 describe("ansi_strip", () => {
   test("removes a colour escape sequence", () => {
-    expect(ansi_strip("[92mokay[39m")).toBe("okay")
+    expect(ansi_strip(`${ESC}[92mokay${ESC}[39m`)).toBe("okay")
   })
 
   test("leaves plain text unchanged", () => {
