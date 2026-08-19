@@ -80,7 +80,7 @@ function diffdash_config_files_read_merged(): DiffDashConfigFile {
 
   const user_config = diffdash_config_file_read(user_config_path)
 
-  // When run from the home directory both paths are the same file - don't merge it with itself
+  // When run from the home directory both paths are the same file - don’t merge it with itself
   if (file_path_absolute(project_config_path) === user_config_path) {
     return user_config
   }

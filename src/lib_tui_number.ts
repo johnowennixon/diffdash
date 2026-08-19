@@ -27,7 +27,7 @@ export function tui_number_plain({
 }
 
 export function tui_number_integer_commas(n: number): string {
-  // Pinned to en-GB so the comma grouping does not depend on the host's locale
+  // Pinned to en-GB so the comma grouping does not depend on the host’s locale
   return Math.round(n).toLocaleString("en-GB")
 }
 

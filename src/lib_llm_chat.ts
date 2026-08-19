@@ -214,7 +214,7 @@ export async function llm_chat_generate_object<T>({
     max_output_tokens = max_output_tokens_env
   }
 
-  // Clamp to the model's limit, matching llm_chat_generate_text
+  // Clamp to the model’s limit, matching llm_chat_generate_text
   max_output_tokens =
     max_output_tokens === undefined ? max_output_tokens_model : Math.min(max_output_tokens, max_output_tokens_model)
 

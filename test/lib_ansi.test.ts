@@ -41,8 +41,8 @@ describe("ansi_strip", () => {
   })
 
   test("keeps the visible text around a sequence that does not end in m", () => {
-    // A pattern that assumes every sequence ends in "m" runs from the clear-line code to the "m" of
-    // "more" and swallows the text in between, which then measures three columns short
+    // A pattern that assumes every sequence ends in ‘m’ runs from the clear-line code to the ‘m’ of
+    // ‘more’ and swallows the text in between, which then measures three columns short
     expect(ansi_strip(`${ESC}[2Ksome text more`)).toBe("some text more")
   })
 

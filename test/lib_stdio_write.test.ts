@@ -23,7 +23,7 @@ function write_script(body: string): string {
   return script
 }
 
-// Running through a child process is the only way to give the writer a real pipe rather than the test runner's stdout.
+// Running through a child process is the only way to give the writer a real pipe rather than the test runner’s stdout.
 function run_through_pipe(script: string): Buffer {
   return execFileSync(process.execPath, [script], {maxBuffer: LONG_LENGTH * 8})
 }

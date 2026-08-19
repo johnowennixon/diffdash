@@ -15,7 +15,7 @@ export function parse_int_or_undefined(input: string | undefined | null): number
 
   const value = parse_int(input)
 
-  // Unparseable input becomes undefined rather than NaN, which would defeat callers' undefined checks
+  // Unparseable input becomes undefined rather than NaN, which would defeat callers’ undefined checks
   return Number.isNaN(value) ? undefined : value
 }
 

@@ -25,8 +25,8 @@ The user does not want Conventional Commits - the summary line must be a normal 
 
 const portion_inputs =
   `
-The user will send you a <diffstat> block, the output of a 'git diff --staged --stat' command.
-The user will send you a <diff> block, the output of a 'git diff --staged' command.
+The user will send you a <diffstat> block, the output of a ‘git diff --staged --stat’ command.
+The user will send you a <diff> block, the output of a ‘git diff --staged’ command.
 `.trim() + LF_LF
 
 const portion_reminders =
@@ -66,8 +66,8 @@ Keep each sentence no longer than about twenty words.
 Focus on why things were changed, not how or what.
 Things that are being added are more relevant than things that are being deleted.
 Code changes are more important than documentation changes.
-Be humble - you don't really know why the change was made.
-Don't assume the change is always an improvement - it might be making things worse.
+Be humble - you don’t really know why the change was made.
+Don’t assume the change is always an improvement - it might be making things worse.
 The number of additional sentences should depend upon the complexity of the change.
 A simple change needs only two additional sentences scaling up to a complex change with five additional sentences.
 If there are a lot of changes, you will need to summarize even more.

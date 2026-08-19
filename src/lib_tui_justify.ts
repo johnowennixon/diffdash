@@ -4,7 +4,7 @@ import {SPACE} from "./lib_char_punctuation.js"
 import {tui_repeat_spaces} from "./lib_tui_repeat.js"
 import {tui_truncate_ellipsis, tui_truncate_plain} from "./lib_tui_truncate.js"
 
-// Colour codes take no columns on screen but do count towards a string's length, so padEnd on a
+// Colour codes take no columns on screen but do count towards a string’s length, so padEnd on a
 // coloured string pads by too little. Measuring the stripped text keeps columns lined up, and
 // matches how lib_tui_columns measures. Truncation still cuts by raw index, so truncating a
 // coloured string can split an escape sequence.

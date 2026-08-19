@@ -246,7 +246,7 @@ function cli_add_keys({
         parser_group.add_argument(key_amended, {...options, action: "store_true"})
         break
       case "list_space":
-        // An nargs already present in the options (e.g. "*" for an optional positional list) wins
+        // An nargs already present in the options (e.g. ‘*’ for an optional positional list) wins
         parser_group.add_argument(key_amended, {nargs: PLUS, ...options})
         break
       case "list_append":
