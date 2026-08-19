@@ -1,6 +1,7 @@
 import {EMPTY} from "./lib_char_empty.js"
 
 export const BS = "\b"
+export const COMBINING_ACUTE = "\u{0301}" // combining acute accent (places an acute accent on the preceding character)
 export const CR = "\r"
 export const ESC = "\u{001B}"
 export const FF = "\f"
