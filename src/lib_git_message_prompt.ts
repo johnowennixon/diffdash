@@ -63,6 +63,7 @@ Use the imperative mood and present tense.
 Please write in full sentences that start with a capital letter.
 Write prose rather than making lists.
 Keep each sentence no longer than about twenty words.
+Use smart quotes instead of straight quotes and apostrophes.
 Focus on why things were changed, not how or what.
 Things that are being added are more relevant than things that are being deleted.
 Code changes are more important than documentation changes.
