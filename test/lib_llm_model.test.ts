@@ -165,9 +165,9 @@ describe("the z.ai and Meta OpenRouter models", () => {
 
 describe("llm_model_get_details", () => {
   test("filters the canonical details to the requested names", () => {
-    const details = llm_model_get_details({llm_model_names: ["claude-opus-4.8-nonthinking", "gpt-5"]})
+    const details = llm_model_get_details({llm_model_names: ["claude-opus-5-nonthinking", "gpt-5"]})
     const names = details.map((detail) => detail.llm_model_name)
-    expect(names).toEqual(["claude-opus-4.8-nonthinking", "gpt-5"])
+    expect(names).toEqual(["claude-opus-5-nonthinking", "gpt-5"])
   })
 
   test("returns an empty array when no names are requested", () => {
@@ -176,14 +176,14 @@ describe("llm_model_get_details", () => {
 
   test("contains the pending models and reasoning variants", () => {
     const details = llm_model_get_details({
-      llm_model_names: ["claude-fable-5-high", "claude-sonnet-5-low", "gpt-5.6-sol-medium", "grok-4.5-high"],
+      llm_model_names: ["claude-fable-5-high", "claude-sonnet-5-low", "gpt-5.6-sol-medium", "grok-4.6-high"],
     })
 
     expect(details.map((detail) => detail.llm_model_name)).toEqual([
       "claude-fable-5-high",
       "claude-sonnet-5-low",
       "gpt-5.6-sol-medium",
-      "grok-4.5-high",
+      "grok-4.6-high",
     ])
   })
 })
