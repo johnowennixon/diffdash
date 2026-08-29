@@ -8,11 +8,13 @@ const model_name_options: Array<LlmModelName> = [
   "deepseek-v4-flash",
   "deepseek-v4-pro",
   "gemini-3.5-flash-lite",
+  "gemini-3.7-flash",
   "glm-5.3-flash@z-ai",
   "gpt-4.1-mini", // the best
   "gpt-4.1-mini@openai", // the best, via OpenRouter
   "gpt-5-mini-minimal", // fallback
   "gpt-5.6-luna-none",
+  "qwen3.8-flash@alibaba",
 ]
 
 export const diffdash_llm_model_details = llm_model_get_details({llm_model_names: model_name_options})
