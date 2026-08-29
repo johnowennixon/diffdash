@@ -190,21 +190,9 @@ export const LLM_MODEL_DETAILS = [
   {
     // Opus 5 rejects both the older thinking shapes: ‘enabled’ with a token budget, and leaving
     // thinking unset, which it reads as adaptive and reasons anyway. It takes the same
-    // adaptive-plus-effort form as Sonnet 5, so both variants steer it that way
-    llm_model_name: "claude-opus-5-nonthinking",
-    llm_model_code: "claude-opus-5",
-    llm_api_code: "anthropic",
-    context_window: 1_000_000,
-    max_output_tokens: 128_000,
-    cents_input: 500,
-    cents_output: 2500,
-    default_reasoning: false,
-    has_structured_json: true,
-    recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_anthropic_effort({effort: "none"}),
-  },
-  {
-    llm_model_name: "claude-opus-5-thinking",
+    // adaptive-plus-effort form as Sonnet 5, so both variants steer it that way and carry the
+    // effort-suffixed names the rest of the Anthropic families use
+    llm_model_name: "claude-opus-5-high",
     llm_model_code: "claude-opus-5",
     llm_api_code: "anthropic",
     context_window: 1_000_000,
@@ -215,6 +203,19 @@ export const LLM_MODEL_DETAILS = [
     has_structured_json: true,
     recommended_temperature: undefined,
     provider_options: llm_model_provider_options_anthropic_effort({effort: "high"}),
+  },
+  {
+    llm_model_name: "claude-opus-5-none",
+    llm_model_code: "claude-opus-5",
+    llm_api_code: "anthropic",
+    context_window: 1_000_000,
+    max_output_tokens: 128_000,
+    cents_input: 500,
+    cents_output: 2500,
+    default_reasoning: false,
+    has_structured_json: true,
+    recommended_temperature: undefined,
+    provider_options: llm_model_provider_options_anthropic_effort({effort: "none"}),
   },
   {
     llm_model_name: "claude-sonnet-5-high",
