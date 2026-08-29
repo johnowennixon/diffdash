@@ -147,6 +147,14 @@ export type LlmModelDetail = {
   provider_options: ProviderOptions | undefined
 }
 
+// The context and output figures below are deliberately rounded down from the numbers providers
+// publish, to metric values: 1,048,576 is recorded as 1,000,000 and 131,072 as 128,000. That
+// under-states every window, which is the safe direction, because a figure that is too small
+// only makes this side more conservative while one that is too large invites a request the
+// provider rejects. So do not ‘correct’ a value here upwards to match a published number, and
+// treat any source claiming a larger window as a reason to leave the entry alone rather than
+// raise it. The roundings are decided in the ‘AI chat models’ Notion table, which this list is
+// kept in step with; where the two disagree, the lower of the two figures wins.
 export const LLM_MODEL_DETAILS = [
   {
     llm_model_name: "claude-fable-5-high",
@@ -290,8 +298,8 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gemini-3.5-flash-lite",
     llm_model_code: "gemini-3.5-flash-lite",
     llm_api_code: "google",
-    context_window: 1_048_576,
-    max_output_tokens: 65_536,
+    context_window: 1_000_000,
+    max_output_tokens: 64_000,
     cents_input: 30,
     cents_output: 250,
     default_reasoning: false,
@@ -304,8 +312,8 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gemini-3.7-flash",
     llm_model_code: "gemini-3.7-flash",
     llm_api_code: "google",
-    context_window: 1_048_576,
-    max_output_tokens: 65_536,
+    context_window: 1_000_000,
+    max_output_tokens: 64_000,
     cents_input: 75,
     cents_output: 375,
     default_reasoning: true,
@@ -317,8 +325,8 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gemma-4-26b-a4b@deepinfra",
     llm_model_code: "google/gemma-4-26b-a4b-it",
     llm_api_code: "openrouter",
-    context_window: 262_144,
-    max_output_tokens: 131_072,
+    context_window: 256_000,
+    max_output_tokens: 128_000,
     cents_input: 8,
     cents_output: 35,
     default_reasoning: false,
@@ -330,8 +338,8 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gemma-4-31b@deepinfra",
     llm_model_code: "google/gemma-4-31b-it",
     llm_api_code: "openrouter",
-    context_window: 262_144,
-    max_output_tokens: 131_072,
+    context_window: 256_000,
+    max_output_tokens: 128_000,
     cents_input: 13,
     cents_output: 38,
     default_reasoning: false,
@@ -343,8 +351,8 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "glm-5.3@z-ai",
     llm_model_code: "z-ai/glm-5.3",
     llm_api_code: "openrouter",
-    context_window: 1_048_576,
-    max_output_tokens: 131_072,
+    context_window: 1_000_000,
+    max_output_tokens: 128_000,
     cents_input: 140,
     cents_output: 440,
     // Reasoning is always on and can not be disabled; the effort levels are ‘low’, ‘high’
@@ -358,8 +366,8 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "glm-5.3-flash@z-ai",
     llm_model_code: "z-ai/glm-5.3-flash",
     llm_api_code: "openrouter",
-    context_window: 1_048_576,
-    max_output_tokens: 131_072,
+    context_window: 1_000_000,
+    max_output_tokens: 128_000,
     cents_input: 15,
     cents_output: 50,
     default_reasoning: true,
@@ -371,8 +379,8 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-4.1-mini",
     llm_model_code: "gpt-4.1-mini",
     llm_api_code: "openai",
-    context_window: 1_047_576,
-    max_output_tokens: 32_768,
+    context_window: 1_000_000,
+    max_output_tokens: 32_000,
     cents_input: 40,
     cents_output: 160,
     default_reasoning: false,
@@ -384,8 +392,8 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-4.1-mini@openai",
     llm_model_code: "openai/gpt-4.1-mini",
     llm_api_code: "openrouter",
-    context_window: 1_047_576,
-    max_output_tokens: 32_768,
+    context_window: 1_000_000,
+    max_output_tokens: 32_000,
     cents_input: 40,
     cents_output: 160,
     default_reasoning: false,
@@ -488,7 +496,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-medium",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: 1_048_576, // intentionally lower than the published rounded figure
+    context_window: 1_000_000, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -501,7 +509,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-low",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: 1_048_576, // intentionally lower than the published rounded figure
+    context_window: 1_000_000, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -514,7 +522,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-max",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: 1_048_576, // intentionally lower than the published rounded figure
+    context_window: 1_000_000, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -527,7 +535,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-none",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: 1_048_576, // intentionally lower than the published rounded figure
+    context_window: 1_000_000, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -540,7 +548,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-medium",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: 1_048_576, // intentionally lower than the published rounded figure
+    context_window: 1_000_000, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 500,
     cents_output: 3000,
@@ -553,7 +561,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-low",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: 1_048_576, // intentionally lower than the published rounded figure
+    context_window: 1_000_000, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 500,
     cents_output: 3000,
@@ -566,7 +574,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-max",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: 1_048_576, // intentionally lower than the published rounded figure
+    context_window: 1_000_000, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 500,
     cents_output: 3000,
@@ -579,7 +587,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-none",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: 1_048_576, // intentionally lower than the published rounded figure
+    context_window: 1_000_000, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 500,
     cents_output: 3000,
@@ -592,7 +600,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-medium",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: 1_048_576, // intentionally lower than the published rounded figure
+    context_window: 1_000_000, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -605,7 +613,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-low",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: 1_048_576, // intentionally lower than the published rounded figure
+    context_window: 1_000_000, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -618,7 +626,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-max",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: 1_048_576, // intentionally lower than the published rounded figure
+    context_window: 1_000_000, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -631,7 +639,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-none",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: 1_048_576, // intentionally lower than the published rounded figure
+    context_window: 1_000_000, // intentionally lower than the published rounded figure
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -644,7 +652,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-oss-120b@cerebras",
     llm_model_code: "openai/gpt-oss-120b",
     llm_api_code: "openrouter",
-    context_window: 131_072,
+    context_window: 128_000,
     max_output_tokens: 40_960,
     cents_input: 35,
     cents_output: 75,
@@ -657,7 +665,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-oss-120b@groq",
     llm_model_code: "openai/gpt-oss-120b",
     llm_api_code: "openrouter",
-    context_window: 131_072,
+    context_window: 128_000,
     max_output_tokens: 65_536,
     cents_input: 15,
     cents_output: 60,
@@ -725,7 +733,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "hy3@tencent",
     llm_model_code: "tencent/hy3",
     llm_api_code: "openrouter",
-    context_window: 262_144,
+    context_window: 256_000,
     max_output_tokens: 131_072,
     cents_input: 13,
     cents_output: 52,
@@ -738,8 +746,8 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "kimi-k3@moonshot",
     llm_model_code: "moonshotai/kimi-k3",
     llm_api_code: "openrouter",
-    context_window: 1_048_576,
-    max_output_tokens: 131_072,
+    context_window: 1_000_000,
+    max_output_tokens: 128_000,
     cents_input: 95,
     cents_output: 400,
     default_reasoning: true,
@@ -803,7 +811,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "mimo-v2.5-pro",
     llm_model_code: "xiaomi/mimo-v2.5-pro",
     llm_api_code: "openrouter",
-    context_window: 1_048_576,
+    context_window: 1_000_000,
     max_output_tokens: 131_072,
     cents_input: 100,
     cents_output: 300,
@@ -816,7 +824,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "minimax-m3",
     llm_model_code: "minimax/minimax-m3",
     llm_api_code: "openrouter",
-    context_window: 1_000_000,
+    context_window: 512_000,
     max_output_tokens: 512_000,
     cents_input: 60,
     cents_output: 240,
@@ -832,7 +840,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "muse-spark-1.2-contributor",
     llm_model_code: "meta/muse-spark-1.2-contributor",
     llm_api_code: "openrouter",
-    context_window: 1_048_576,
+    context_window: 1_000_000,
     max_output_tokens: 131_072,
     cents_input: 10,
     cents_output: 20,
@@ -846,7 +854,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_code: "qwen/qwen3.7-plus",
     llm_api_code: "openrouter",
     context_window: 1_000_000,
-    max_output_tokens: 65_536,
+    max_output_tokens: 64_000,
     cents_input: 40, // for input tokens <= 256K; 120 above
     cents_output: 160, // for input tokens <= 256K; 480 above
     default_reasoning: true,
@@ -858,8 +866,8 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "qwen3.8-2.4t-a95b@deepinfra",
     llm_model_code: "qwen/qwen3.8-2.4t-a95b",
     llm_api_code: "openrouter",
-    context_window: 262_144,
-    max_output_tokens: 131_072,
+    context_window: 256_000,
+    max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 600,
     default_reasoning: true,
@@ -872,7 +880,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_code: "qwen/qwen3.8-flash",
     llm_api_code: "openrouter",
     context_window: 1_000_000,
-    max_output_tokens: 131_072,
+    max_output_tokens: 128_000,
     cents_input: 15,
     cents_output: 47,
     default_reasoning: true,
@@ -885,7 +893,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_code: "qwen/qwen3.8-max",
     llm_api_code: "openrouter",
     context_window: 1_000_000,
-    max_output_tokens: 131_072,
+    max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 600,
     default_reasoning: true,
