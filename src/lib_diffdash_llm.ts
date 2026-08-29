@@ -1,4 +1,5 @@
 import {env_get_substitute} from "./lib_env.js"
+import type {LlmListBlend} from "./lib_llm_list.js"
 import type {LlmModelName} from "./lib_llm_model.js"
 import {llm_model_get_choices, llm_model_get_details} from "./lib_llm_model.js"
 
@@ -16,6 +17,10 @@ const model_name_options: Array<LlmModelName> = [
   "gpt-5.6-luna-none",
   "qwen3.8-flash@alibaba",
 ]
+
+// Weighted from the last forty commits in jet: the diff DiffDash posts runs to around ten times
+// the commit message it gets back, once the footer this program adds itself is discounted.
+export const DIFFDASH_LLM_BLEND: LlmListBlend = {tokens_input: 10, tokens_output: 1}
 
 export const diffdash_llm_model_details = llm_model_get_details({llm_model_names: model_name_options})
 export const diffdash_llm_model_choices = llm_model_get_choices({llm_model_details: diffdash_llm_model_details})
