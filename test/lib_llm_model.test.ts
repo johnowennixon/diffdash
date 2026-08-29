@@ -131,6 +131,38 @@ describe("llm_model_find_detail", () => {
   })
 })
 
+describe("the z.ai and Meta OpenRouter models", () => {
+  test("resolve to their slugs, prices and provider pins", () => {
+    const details = llm_model_get_details({
+      llm_model_names: ["glm-5.3@z-ai", "glm-5.3-flash@z-ai", "muse-spark-1.2-contributor"],
+    })
+
+    expect(details.map((detail) => detail.llm_model_code)).toEqual([
+      "z-ai/glm-5.3",
+      "z-ai/glm-5.3-flash",
+      "meta/muse-spark-1.2-contributor",
+    ])
+
+    expect(details.map((detail) => [detail.cents_input, detail.cents_output])).toEqual([
+      [140, 440],
+      [15, 50],
+      [10, 20],
+    ])
+
+    for (const detail of details) {
+      expect(detail.llm_api_code).toBe("openrouter")
+      // Every one of these three reasons by default and can not be asked not to
+      expect(detail.default_reasoning).toBe(true)
+    }
+
+    expect(details.map((detail) => detail.provider_options)).toEqual([
+      {openrouter: {provider: {only: ["z-ai"]}}},
+      {openrouter: {provider: {only: ["z-ai"]}}},
+      {openrouter: {provider: {only: ["meta"]}}},
+    ])
+  })
+})
+
 describe("llm_model_get_details", () => {
   test("filters the canonical details to the requested names", () => {
     const details = llm_model_get_details({llm_model_names: ["claude-opus-4.8-nonthinking", "gpt-5"]})

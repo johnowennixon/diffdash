@@ -8,6 +8,7 @@ const model_name_options: Array<LlmModelName> = [
   "deepseek-v4-flash",
   "deepseek-v4-pro",
   "gemini-3.5-flash-lite",
+  "glm-5.3-flash@z-ai",
   "gpt-4.1-mini", // the best
   "gpt-4.1-mini@openai", // the best, via OpenRouter
   "gpt-5-mini-minimal", // fallback

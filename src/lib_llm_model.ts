@@ -466,6 +466,34 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_openrouter({only: "z-ai"}),
   },
   {
+    llm_model_name: "glm-5.3@z-ai",
+    llm_model_code: "z-ai/glm-5.3",
+    llm_api_code: "openrouter",
+    context_window: 1_048_576,
+    max_output_tokens: 131_072,
+    cents_input: 140,
+    cents_output: 440,
+    // Reasoning is always on and can not be disabled; the effort levels are ‘low’, ‘high’
+    // and ‘max’, and this entry leaves the provider to apply its own default
+    default_reasoning: true,
+    has_structured_json: false,
+    recommended_temperature: undefined,
+    provider_options: llm_model_provider_options_openrouter({only: "z-ai"}),
+  },
+  {
+    llm_model_name: "glm-5.3-flash@z-ai",
+    llm_model_code: "z-ai/glm-5.3-flash",
+    llm_api_code: "openrouter",
+    context_window: 1_048_576,
+    max_output_tokens: 131_072,
+    cents_input: 15,
+    cents_output: 50,
+    default_reasoning: true,
+    has_structured_json: false,
+    recommended_temperature: undefined,
+    provider_options: llm_model_provider_options_openrouter({only: "z-ai"}),
+  },
+  {
     llm_model_name: "gpt-4.1",
     llm_model_code: "gpt-4.1",
     llm_api_code: "openai",
@@ -1231,6 +1259,22 @@ export const LLM_MODEL_DETAILS = [
     has_structured_json: false,
     recommended_temperature: undefined,
     provider_options: llm_model_provider_options_openrouter({only: "minimax"}),
+  },
+  {
+    // The contributor tier of Muse Spark 1.2, priced far below the standard tier in exchange
+    // for Meta training future models on the prompts and completions sent to it. Keep that
+    // in mind before pointing anything carrying real content at this entry.
+    llm_model_name: "muse-spark-1.2-contributor",
+    llm_model_code: "meta/muse-spark-1.2-contributor",
+    llm_api_code: "openrouter",
+    context_window: 1_048_576,
+    max_output_tokens: 131_072,
+    cents_input: 10,
+    cents_output: 20,
+    default_reasoning: true,
+    has_structured_json: true,
+    recommended_temperature: undefined,
+    provider_options: llm_model_provider_options_openrouter({only: "meta"}),
   },
   {
     llm_model_name: "qwen3.7-max@alibaba",
