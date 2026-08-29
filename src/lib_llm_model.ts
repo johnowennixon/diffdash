@@ -155,6 +155,13 @@ export type LlmModelDetail = {
 // treat any source claiming a larger window as a reason to leave the entry alone rather than
 // raise it. The roundings are decided in the ‘AI chat models’ Notion table, which this list is
 // kept in step with; where the two disagree, the lower of the two figures wins.
+//
+// Prices are the standing rate of the provider each entry actually pins, not the model’s
+// headline or its cheapest provider, since those differ and only the pinned one gets billed.
+// A promotion running for months is effectively the price and is recorded as such, but one
+// expiring within days is not, because the entry would silently double in cost when it lapses.
+// OpenRouter’s endpoints API reports this directly: ‘/api/v1/models/<code>/endpoints’ gives a
+// per-provider ‘pricing.discount’, and that is the check to run when a figure looks wrong.
 export const LLM_MODEL_DETAILS = [
   {
     llm_model_name: "claude-fable-5-high",
@@ -326,9 +333,9 @@ export const LLM_MODEL_DETAILS = [
     llm_model_code: "google/gemma-4-26b-a4b-it",
     llm_api_code: "openrouter",
     context_window: 256_000,
-    max_output_tokens: 128_000,
-    cents_input: 8,
-    cents_output: 35,
+    max_output_tokens: 16_000,
+    cents_input: 7,
+    cents_output: 34,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -339,9 +346,9 @@ export const LLM_MODEL_DETAILS = [
     llm_model_code: "google/gemma-4-31b-it",
     llm_api_code: "openrouter",
     context_window: 256_000,
-    max_output_tokens: 128_000,
-    cents_input: 13,
-    cents_output: 38,
+    max_output_tokens: 16_000,
+    cents_input: 9,
+    cents_output: 34,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -363,6 +370,8 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_openrouter({only: "z-ai"}),
   },
   {
+    // Z.ai is running a 50% promotion until 2026-09-09, so OpenRouter currently bills 7.5/25.
+    // These are the list prices it reverts to, deliberately kept rather than tracked down
     llm_model_name: "glm-5.3-flash@z-ai",
     llm_model_code: "z-ai/glm-5.3-flash",
     llm_api_code: "openrouter",
@@ -735,8 +744,8 @@ export const LLM_MODEL_DETAILS = [
     llm_api_code: "openrouter",
     context_window: 256_000,
     max_output_tokens: 128_000,
-    cents_input: 13,
-    cents_output: 52,
+    cents_input: 8,
+    cents_output: 33,
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
@@ -748,8 +757,8 @@ export const LLM_MODEL_DETAILS = [
     llm_api_code: "openrouter",
     context_window: 1_000_000,
     max_output_tokens: 128_000,
-    cents_input: 95,
-    cents_output: 400,
+    cents_input: 300,
+    cents_output: 1500,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -800,8 +809,8 @@ export const LLM_MODEL_DETAILS = [
     llm_api_code: "openrouter",
     context_window: 1_000_000,
     max_output_tokens: 65_536,
-    cents_input: 40,
-    cents_output: 200,
+    cents_input: 14,
+    cents_output: 28,
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
@@ -813,8 +822,8 @@ export const LLM_MODEL_DETAILS = [
     llm_api_code: "openrouter",
     context_window: 1_000_000,
     max_output_tokens: 131_072,
-    cents_input: 100,
-    cents_output: 300,
+    cents_input: 44,
+    cents_output: 87,
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
@@ -826,8 +835,8 @@ export const LLM_MODEL_DETAILS = [
     llm_api_code: "openrouter",
     context_window: 512_000,
     max_output_tokens: 512_000,
-    cents_input: 60,
-    cents_output: 240,
+    cents_input: 30,
+    cents_output: 120,
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
@@ -855,8 +864,8 @@ export const LLM_MODEL_DETAILS = [
     llm_api_code: "openrouter",
     context_window: 1_000_000,
     max_output_tokens: 64_000,
-    cents_input: 40, // for input tokens <= 256K; 120 above
-    cents_output: 160, // for input tokens <= 256K; 480 above
+    cents_input: 32, // for input tokens <= 256K; 120 above
+    cents_output: 128, // for input tokens <= 256K; 480 above
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
