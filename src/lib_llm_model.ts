@@ -1105,6 +1105,22 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_openrouter({reasoning_effort: "xhigh"}),
   },
   {
+    // OpenRouter describes a no-think default with ‘low’ and ‘high’ modes on top, but a plain
+    // call returns reasoning tokens, so this is marked as reasoning by default. The endpoint
+    // does not accept ‘tools’, so this entry can not serve tool-calling work such as DocBot
+    llm_model_name: "hy3@tencent",
+    llm_model_code: "tencent/hy3",
+    llm_api_code: "openrouter",
+    context_window: 262_144,
+    max_output_tokens: 131_072,
+    cents_input: 13,
+    cents_output: 52,
+    default_reasoning: true,
+    has_structured_json: false,
+    recommended_temperature: undefined,
+    provider_options: llm_model_provider_options_openrouter({only: "tencent"}),
+  },
+  {
     llm_model_name: "kimi-k2.6@moonshot",
     llm_model_code: "moonshotai/kimi-k2.6",
     llm_api_code: "openrouter",
@@ -1314,6 +1330,19 @@ export const LLM_MODEL_DETAILS = [
     has_structured_json: true,
     recommended_temperature: undefined,
     provider_options: llm_model_provider_options_openrouter({only: "deepinfra"}),
+  },
+  {
+    llm_model_name: "qwen3.8-flash@alibaba",
+    llm_model_code: "qwen/qwen3.8-flash",
+    llm_api_code: "openrouter",
+    context_window: 1_000_000,
+    max_output_tokens: 131_072,
+    cents_input: 15,
+    cents_output: 47,
+    default_reasoning: true,
+    has_structured_json: true,
+    recommended_temperature: undefined,
+    provider_options: llm_model_provider_options_openrouter({only: "alibaba"}),
   },
   {
     llm_model_name: "qwen3.8-max@alibaba",
