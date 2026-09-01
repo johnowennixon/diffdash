@@ -29,11 +29,11 @@ export async function tui_confirm({
       const cleaned = text.trim().toLowerCase()
       return is_final ? (cleaned === "y" || cleaned === "yes" ? "Yes" : "No") : text
     },
+    // The style key is omitted rather than set to undefined, because inquirer calls
+    // whatever it finds there and a present-but-undefined message styler throws.
     theme: {
       prefix: {idle: undefined, done: undefined},
-      style: {
-        message: style_message,
-      },
+      ...(style_message === undefined ? {} : {style: {message: style_message}}),
     },
   })
 
