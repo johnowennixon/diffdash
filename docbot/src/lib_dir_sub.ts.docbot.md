@@ -1,0 +1,1 @@
+Lists names and paths of immediate items inside a directory. It returns all entry names or filters those entries to return only file names, file paths, directory names, or directory paths using the filesystem listing. Some entries that are symlinks may be included in the raw name list but are excluded from the typed file-or-directory lists.

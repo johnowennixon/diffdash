@@ -1,0 +1,1 @@
+Provides a way to work with user directories by joining paths relative to the home directory. Uses environment variables to determine the home directory location. Simplifies creating paths for user-specific files or folders.

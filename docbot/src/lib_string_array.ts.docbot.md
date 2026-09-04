@@ -1,0 +1,1 @@
+Provides tools for working with arrays of strings, including filtering, sorting, and transforming them. Handles common tasks like removing duplicates, excluding specific patterns, and comparing arrays. Focuses on simple operations without dependencies on other modules.

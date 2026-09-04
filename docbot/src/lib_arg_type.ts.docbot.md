@@ -1,0 +1,1 @@
+Defines types for command-line arguments, supporting single strings or arrays of strings. Allows combining both types into a union for flexible usage. Simplifies handling different argument formats in a consistent way.

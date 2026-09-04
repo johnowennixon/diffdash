@@ -1,0 +1,1 @@
+Handles running other programs and collecting their text results. Provides synchronous and promise-based ways to run a command, control input/output behavior, and report whether the child process failed or timed out. Returns simple result objects with captured stdout, stderr, exit and error details so callers can decide what to do next.

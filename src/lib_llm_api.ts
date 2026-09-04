@@ -7,7 +7,7 @@ import type {LanguageModel} from "ai"
 
 import {abort_with_error} from "./lib_abort.js"
 import {EMPTY} from "./lib_char_empty.js"
-import {env_get} from "./lib_env.js"
+import {credentials_get} from "./lib_credentials.js"
 
 // Disable AI SDK warning logs temporarily
 globalThis.AI_SDK_LOG_WARNINGS = false
@@ -34,7 +34,9 @@ export function llm_api_get_api_key_env(llm_api_code: LlmApiCode): string {
 export function llm_api_get_api_key(llm_api_code: LlmApiCode): string | null {
   const env = llm_api_get_api_key_env(llm_api_code)
 
-  const api_key = env_get(env)
+  // The environment is consulted first, so a user of the published tools who sets the
+  // conventional variable is served exactly as before; the store is only reached here.
+  const api_key = credentials_get(env)
 
   // A key that is set but empty counts as missing, matching the availability check in lib_llm_access
   return api_key === EMPTY ? null : api_key

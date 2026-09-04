@@ -29,11 +29,9 @@ describe("llm_api_get_api_key", () => {
     expect(llm_api_get_api_key("openai")).toBe("sk-test-value")
   })
 
-  test("returns null when the key is unset", () => {
-    delete process.env["OPENAI_API_KEY"]
-
-    expect(llm_api_get_api_key("openai")).toBeNull()
-  })
+  // An unset variable now falls through to the credential store, so whether it comes back
+  // null depends on the machine; that path is covered against a store-less name in
+  // lib_credentials.test.ts rather than here.
 
   test("returns null when the key is set but empty", () => {
     process.env["OPENAI_API_KEY"] = ""

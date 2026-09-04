@@ -1,0 +1,94 @@
+import {describe, expect, test} from "#test-harness"
+
+import {credentials_comment_editable, credentials_get, credentials_profile_names} from "../src/lib_credentials.js"
+
+describe("credentials_get", () => {
+  // A name no store will ever hold, so these tests read the environment path alone and
+  // fall through to a store miss rather than to a real credential.
+  const name = "LIB_CREDENTIALS_TEST_ONLY_NAME"
+
+  test("returns the environment value when the variable is set", () => {
+    process.env[name] = "from-the-environment"
+
+    try {
+      expect(credentials_get(name)).toBe("from-the-environment")
+    } finally {
+      delete process.env[name]
+    }
+  })
+
+  test("returns an empty environment value rather than falling through to the store", () => {
+    process.env[name] = ""
+
+    try {
+      expect(credentials_get(name)).toBe("")
+    } finally {
+      delete process.env[name]
+    }
+  })
+
+  test("returns null when the name is neither set nor in the store", () => {
+    delete process.env[name]
+
+    expect(credentials_get(name)).toBeNull()
+  })
+})
+
+describe("credentials_profile_names", () => {
+  test("reads the array-reference form the profile script uses", () => {
+    // Escaped so these stay shell text: the braces are the profile script's, not ours.
+    const text = [`  export ONE="\${_credentials[ONE]}"`, `  export TWO="\${_credentials[TWO]}"`].join("\n")
+
+    expect(credentials_profile_names(text)).toEqual(["ONE", "TWO"])
+  })
+
+  test("reads a literal assignment too, so an unconverted line is still seen", () => {
+    expect(credentials_profile_names("export KEY='value'")).toEqual(["KEY"])
+  })
+
+  test("ignores the guard, the loader and other shell lines", () => {
+    const text = [
+      "#!/bin/sh",
+      'if [ "$USER" = someone ]; then',
+      "  declare -A _credentials",
+      '  eval "$(jn_credentials.js --do-bash-array _credentials)"',
+      `  [ "\${#_credentials[@]}" -gt 0 ] || printf oops`,
+      "  unset _credentials",
+      "fi",
+    ].join("\n")
+
+    expect(credentials_profile_names(text)).toEqual([])
+  })
+
+  test("returns each name once and in order", () => {
+    const text = ["export B=1", "export A=2", "export B=3"].join("\n")
+
+    expect(credentials_profile_names(text)).toEqual(["A", "B"])
+  })
+
+  test("returns nothing for empty text", () => {
+    expect(credentials_profile_names("")).toEqual([])
+  })
+})
+
+describe("credentials_comment_editable", () => {
+  test("accepts a single-line comment", () => {
+    expect(credentials_comment_editable("expires 2029-12-31")).toBe(true)
+  })
+
+  test("accepts no comment at all, because there is nothing to lose", () => {
+    expect(credentials_comment_editable(null)).toBe(true)
+  })
+
+  test("accepts an empty comment", () => {
+    expect(credentials_comment_editable("")).toBe(true)
+  })
+
+  test("refuses a comment spanning two lines", () => {
+    expect(credentials_comment_editable("first line\nsecond line")).toBe(false)
+  })
+
+  test("refuses a comment with a trailing newline, which the reader would have trimmed", () => {
+    expect(credentials_comment_editable("one line\n")).toBe(false)
+  })
+})

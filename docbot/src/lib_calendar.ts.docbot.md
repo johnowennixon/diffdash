@@ -1,0 +1,1 @@
+Provides constants for time conversions like seconds in a minute or days in a year. Defines relationships between units such as hours to seconds or months to days. Uses floating-point math for accuracy in calculations involving leap years.

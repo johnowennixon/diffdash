@@ -1,0 +1,1 @@
+Provides small utilities for working with plain text. Converts non-printable characters and out-of-range code points to safer forms, matches simple wildcard patterns against text, and offers helpers to remove or replace parts of a string in several common ways. Also includes simple sorting helpers and a converter from a list of pairs into an object.

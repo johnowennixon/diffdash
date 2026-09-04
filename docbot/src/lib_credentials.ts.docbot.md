@@ -1,0 +1,1 @@
+Handles reading, writing, encrypting and decrypting credential values stored under a user directory. Validates names, chooses between encrypted and plaintext forms, and returns values from either the environment or the store. Exposes helpers for comments, listing names, and producing a shell-safe profile array of all credentials.
