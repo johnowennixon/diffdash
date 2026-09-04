@@ -36,14 +36,37 @@ const CREDENTIALS_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/
 
 // The profile script holds array references rather than values, so the verify sweep
 // compares its exported names against the store rather than parsing values out of it.
+// Two shapes count as an export: an explicit ‘export NAME=’ line, and a bare name inside
+// the ‘_names=( … )’ list the profile loops over, where comments and the closing bracket
+// are skipped.
 export function credentials_profile_names(text: string): Array<string> {
   const names: Array<string> = []
+  let in_list = false
 
   for (const line of text_split_lines(text)) {
-    const name = /^\s*export\s+([A-Za-z_][A-Za-z0-9_]*)=/.exec(line)?.[1]
+    const exported = /^\s*export\s+([A-Za-z_][A-Za-z0-9_]*)=/.exec(line)?.[1]
 
-    if (name !== undefined) {
-      names.push(name)
+    if (exported !== undefined) {
+      names.push(exported)
+      continue
+    }
+
+    if (/^\s*_names=\($/.test(line)) {
+      in_list = true
+      continue
+    }
+
+    if (in_list) {
+      if (/^\s*\)\s*$/.test(line)) {
+        in_list = false
+        continue
+      }
+
+      const listed = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*$/.exec(line)?.[1]
+
+      if (listed !== undefined) {
+        names.push(listed)
+      }
     }
   }
 
@@ -311,14 +334,20 @@ function credentials_bash_quote(value: string): string {
 
 // One invocation for the whole store: a per-value command substitution in a profile
 // script costs a process each, which measured over eleven seconds for every shell.
-export function credentials_bash_array(array_name: string): string {
+// Given names, only those are read, so a profile that exports a handful does not
+// decrypt every secret in the store to do it; a name that is not held aborts, because
+// an export line behind it would otherwise export an empty string silently.
+export function credentials_bash_array(array_name: string, names?: Array<string>): string {
   if (!CREDENTIALS_NAME_PATTERN.test(array_name)) {
     abort_with_error(`Not a valid array name: ${tui_quote_smart_single(array_name)}`)
   }
 
-  const lines = Object.entries(credentials_read()).map(
-    ([name, value]) => `${array_name}[${name}]=${credentials_bash_quote(value)}`,
-  )
+  const entries =
+    names === undefined
+      ? Object.entries(credentials_read())
+      : string_array_dedupe(names).map((name) => [name, credentials_value(name)] as const)
+
+  const lines = entries.map(([name, value]) => `${array_name}[${name}]=${credentials_bash_quote(value)}`)
 
   return [`declare -gA ${array_name}`, ...lines].join(LF)
 }

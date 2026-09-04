@@ -35,6 +35,28 @@ describe("credentials_get", () => {
 })
 
 describe("credentials_profile_names", () => {
+  test("reads the bare names inside the _names list the profile loops over", () => {
+    const text = [
+      'if [ "$USER" = someone ]; then',
+      "  _names=(",
+      "    # gog unlocks its file keyring with this",
+      "    GOG_KEYRING_PASSWORD",
+      "",
+      "    # npm reads these",
+      "    NPM_TOKEN",
+      "    NPM_TOKEN_PERSONAL_WRITE",
+      "  )",
+      "  declare -A _credentials",
+      // Escaped so these stay shell text: the braces are the profile script's, not ours.
+      `  for _name in "\${_names[@]}"; do`,
+      `    export "$_name=\${_credentials[$_name]}"`,
+      "  done",
+      "fi",
+    ].join("\n")
+
+    expect(credentials_profile_names(text)).toEqual(["GOG_KEYRING_PASSWORD", "NPM_TOKEN", "NPM_TOKEN_PERSONAL_WRITE"])
+  })
+
   test("reads the array-reference form the profile script uses", () => {
     // Escaped so these stay shell text: the braces are the profile script's, not ours.
     const text = [`  export ONE="\${_credentials[ONE]}"`, `  export TWO="\${_credentials[TWO]}"`].join("\n")
