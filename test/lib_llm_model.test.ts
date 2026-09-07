@@ -134,30 +134,38 @@ describe("llm_model_find_detail", () => {
 describe("the z.ai and Meta OpenRouter models", () => {
   test("resolve to their slugs, prices and provider pins", () => {
     const details = llm_model_get_details({
-      llm_model_names: ["glm-5.3@z-ai", "glm-5.3-flash@z-ai", "muse-spark-1.2-contributor"],
+      llm_model_names: [
+        "glm-5.3@z-ai",
+        "glm-5.3-flash@z-ai",
+        "muse-spark-1.2-contributor",
+        "muse-spark-1.3-contributor",
+      ],
     })
 
     expect(details.map((detail) => detail.llm_model_code)).toEqual([
       "z-ai/glm-5.3",
       "z-ai/glm-5.3-flash",
       "meta/muse-spark-1.2-contributor",
+      "meta/muse-spark-1.3-contributor",
     ])
 
     expect(details.map((detail) => [detail.cents_input, detail.cents_output])).toEqual([
       [140, 440],
       [15, 50],
       [10, 20],
+      [10, 20],
     ])
 
     for (const detail of details) {
       expect(detail.llm_api_code).toBe("openrouter")
-      // Every one of these three reasons by default and can not be asked not to
+      // Every one of these four reasons by default and can not be asked not to
       expect(detail.default_reasoning).toBe(true)
     }
 
     expect(details.map((detail) => detail.provider_options)).toEqual([
       {openrouter: {provider: {only: ["z-ai"]}}},
       {openrouter: {provider: {only: ["z-ai"]}}},
+      {openrouter: {provider: {only: ["meta"]}}},
       {openrouter: {provider: {only: ["meta"]}}},
     ])
   })
@@ -185,5 +193,39 @@ describe("llm_model_get_details", () => {
       "gpt-5.6-sol-medium",
       "grok-4.6-high",
     ])
+  })
+
+  test("contains the flagship successors at their vendors’ list prices", () => {
+    const details = llm_model_get_details({
+      llm_model_names: ["claude-fable-5.1-high", "claude-fable-5.1-low", "gemini-3.8-flash", "gpt-6-astra-medium"],
+    })
+
+    expect(details.map((detail) => [detail.llm_model_code, detail.llm_api_code])).toEqual([
+      ["claude-fable-5-1", "anthropic"],
+      ["claude-fable-5-1", "anthropic"],
+      ["gemini-3.8-flash", "google"],
+      ["gpt-6-astra", "openai"],
+    ])
+
+    expect(details.map((detail) => [detail.cents_input, detail.cents_output])).toEqual([
+      [1000, 5000],
+      [1000, 5000],
+      [75, 375],
+      [1000, 5000],
+    ])
+
+    // Astra’s published window is 1,050,000; the catalogue rounds down rather than up
+    for (const detail of details) {
+      expect(detail.context_window).toBe(1_000_000)
+      expect(detail.default_reasoning).toBe(true)
+    }
+  })
+
+  test("prices GPT-5.6 Sol at OpenAI’s list rate", () => {
+    const details = llm_model_get_details({llm_model_names: ["gpt-5.6-sol-medium", "gpt-5.6-sol-none"]})
+
+    for (const detail of details) {
+      expect([detail.cents_input, detail.cents_output]).toEqual([400, 2000])
+    }
   })
 })
