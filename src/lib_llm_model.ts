@@ -164,32 +164,6 @@ export type LlmModelDetail = {
 // per-provider ‘pricing.discount’, and that is the check to run when a figure looks wrong.
 export const LLM_MODEL_DETAILS = [
   {
-    llm_model_name: "claude-fable-5-high",
-    llm_model_code: "claude-fable-5",
-    llm_api_code: "anthropic",
-    context_window: 1_000_000,
-    max_output_tokens: 128_000,
-    cents_input: 1000,
-    cents_output: 5000,
-    default_reasoning: true,
-    has_structured_json: true,
-    recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_anthropic_effort({effort: "high"}),
-  },
-  {
-    llm_model_name: "claude-fable-5-low",
-    llm_model_code: "claude-fable-5",
-    llm_api_code: "anthropic",
-    context_window: 1_000_000,
-    max_output_tokens: 128_000,
-    cents_input: 1000,
-    cents_output: 5000,
-    default_reasoning: true,
-    has_structured_json: true,
-    recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_anthropic_effort({effort: "low"}),
-  },
-  {
     // Fable 5.1 can not have thinking turned off at all (an explicit ‘disabled’ is a 400), so
     // unlike Opus 5 and Sonnet 5 there is no ‘none’ variant to offer; effort is the one lever
     llm_model_name: "claude-fable-5.1-high",
@@ -344,21 +318,6 @@ export const LLM_MODEL_DETAILS = [
   },
   {
     // Introductory pricing until 2026-12-31; standard pricing is 150/750 from 2027-01-01
-    llm_model_name: "gemini-3.7-flash",
-    llm_model_code: "gemini-3.7-flash",
-    llm_api_code: "google",
-    context_window: 1_000_000,
-    max_output_tokens: 64_000,
-    cents_input: 75,
-    cents_output: 375,
-    default_reasoning: true,
-    has_structured_json: true,
-    recommended_temperature: undefined,
-    provider_options: undefined,
-  },
-  {
-    // Introductory pricing until 2026-12-31, the same as 3.7 Flash; standard pricing is 150/750
-    // from 2027-01-01
     llm_model_name: "gemini-3.8-flash",
     llm_model_code: "gemini-3.8-flash",
     llm_api_code: "google",
@@ -928,25 +887,10 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_openrouter({only: "minimax"}),
   },
   {
-    // The contributor tier of Muse Spark 1.2, priced far below the standard tier in exchange
-    // for Meta training future models on the prompts and completions sent to it. Keep that
-    // in mind before pointing anything carrying real content at this entry.
-    llm_model_name: "muse-spark-1.2-contributor",
-    llm_model_code: "meta/muse-spark-1.2-contributor",
-    llm_api_code: "openrouter",
-    context_window: 1_000_000,
-    max_output_tokens: 131_072,
-    cents_input: 10,
-    cents_output: 20,
-    default_reasoning: true,
-    has_structured_json: true,
-    recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "meta"}),
-  },
-  {
-    // The contributor tier of Muse Spark 1.3, on the same bargain as the 1.2 entry above: Meta
-    // trains on what is sent to it, so keep real content off this entry. The standard tier is
-    // ‘meta/muse-spark-1.3’ at 125/425 and is not catalogued
+    // The contributor tier of Muse Spark 1.3, priced far below the standard tier in exchange
+    // for Meta training future models on the prompts and completions sent to it, so keep real
+    // content off this entry. The standard tier is ‘meta/muse-spark-1.3’ at 125/425 and is not
+    // catalogued
     llm_model_name: "muse-spark-1.3-contributor",
     llm_model_code: "meta/muse-spark-1.3-contributor",
     llm_api_code: "openrouter",
