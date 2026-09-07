@@ -252,15 +252,11 @@ export function child_run_output_promise(
   return new Promise((resolve, _) => {
     const argv = arg_convert_to_vector(argu)
 
-    // The timeout has to be execFile's own rather than a kill from a timer here: execFile also tears
-    // down its pipes, so the close event still arrives when the child has left a grandchild holding
-    // them open, which is exactly the shape of a git that has spawned a stuck ssh. A plain kill on
-    // the child leaves the promise pending for as long as that grandchild lives.
+    // The timeout is deliberately not handed to execFile; see the timer below.
     const exec_file_options: ExecFileOptionsWithStringEncoding = {
       cwd,
       env,
       maxBuffer: max_buffer,
-      timeout,
     }
 
     if (child_is_debug_input(options)) {
@@ -278,13 +274,26 @@ export function child_run_output_promise(
     let resolved = false
     let timed_out = false
 
-    // execFile kills the child on timeout without emitting anything that distinguishes that kill
-    // from any other signal, so note it here rather than inferring it from the signal afterwards.
+    // This timer both records the timeout and performs the kill. execFile's own timeout kills the
+    // child without emitting anything that distinguishes that kill from any other signal, and a
+    // separate marker timer of the same length races it: under load execFile's timer fires a turn
+    // earlier, the close event arrives, and the result resolves with the marker still unset.
+    // Owning the timer means the mark and the kill can not be separated.
+    //
+    // The teardown copies what execFile does on its timeout. Destroying the pipes as well as
+    // signalling the child is what makes the close event arrive when the child has left a
+    // grandchild holding them open, which is exactly the shape of a git that has spawned a stuck
+    // ssh. A plain kill on the child alone leaves the promise pending for as long as that
+    // grandchild lives.
+    //
     // The timer is cleared on close, or it would hold the event loop open until it expired.
     const timeout_timer =
       timeout !== undefined && timeout > 0
         ? setTimeout(() => {
             timed_out = true
+            child.stdout?.destroy()
+            child.stderr?.destroy()
+            child.kill()
           }, timeout)
         : undefined
 
