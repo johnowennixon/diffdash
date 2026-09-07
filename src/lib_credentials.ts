@@ -32,7 +32,7 @@ const CREDENTIALS_SUFFIX_TEXT = ".text"
 const CREDENTIALS_SUFFIX_COMMENT = ".comment"
 
 // Anchored so a name can never contain a path separator and escape the store.
-const CREDENTIALS_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/
+const CREDENTIALS_NAME_PATTERN = /^[A-Za-z_]\w*$/
 
 // The profile script holds array references rather than values, so the verify sweep
 // compares its exported names against the store rather than parsing values out of it.
@@ -44,7 +44,7 @@ export function credentials_profile_names(text: string): Array<string> {
   let in_list = false
 
   for (const line of text_split_lines(text)) {
-    const exported = /^\s*export\s+([A-Za-z_][A-Za-z0-9_]*)=/.exec(line)?.[1]
+    const exported = /^\s*export\s+([A-Za-z_]\w*)=/.exec(line)?.[1]
 
     if (exported !== undefined) {
       names.push(exported)
@@ -62,7 +62,7 @@ export function credentials_profile_names(text: string): Array<string> {
         continue
       }
 
-      const listed = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*$/.exec(line)?.[1]
+      const listed = /^\s*([A-Za-z_]\w*)\s*$/.exec(line)?.[1]
 
       if (listed !== undefined) {
         names.push(listed)
@@ -329,7 +329,7 @@ export function credentials_read(): StringObject {
 // Single quotes make the shell take the value literally, so the only character
 // needing care is the single quote itself, which is closed, escaped and reopened.
 function credentials_bash_quote(value: string): string {
-  return `'${value.replaceAll(QUOTE_SINGLE, `'\\''`)}'`
+  return `'${value.replaceAll(QUOTE_SINGLE, String.raw`'\''`)}'`
 }
 
 // One invocation for the whole store: a per-value command substitution in a profile

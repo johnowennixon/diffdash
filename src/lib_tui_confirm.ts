@@ -33,7 +33,7 @@ export async function tui_confirm({
     // whatever it finds there and a present-but-undefined message styler throws.
     theme: {
       prefix: {idle: undefined, done: undefined},
-      ...(style_message === undefined ? {} : {style: {message: style_message}}),
+      ...(style_message !== undefined && {style: {message: style_message}}),
     },
   })
 

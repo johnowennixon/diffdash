@@ -48,7 +48,9 @@ describe("credentials_profile_names", () => {
       "  )",
       "  declare -A _credentials",
       // Escaped so these stay shell text: the braces are the profile script's, not ours.
+      // eslint-disable-next-line @stylistic/quotes
       `  for _name in "\${_names[@]}"; do`,
+      // eslint-disable-next-line @stylistic/quotes
       `    export "$_name=\${_credentials[$_name]}"`,
       "  done",
       "fi",
@@ -59,6 +61,7 @@ describe("credentials_profile_names", () => {
 
   test("reads the array-reference form the profile script uses", () => {
     // Escaped so these stay shell text: the braces are the profile script's, not ours.
+    // eslint-disable-next-line @stylistic/quotes
     const text = [`  export ONE="\${_credentials[ONE]}"`, `  export TWO="\${_credentials[TWO]}"`].join("\n")
 
     expect(credentials_profile_names(text)).toEqual(["ONE", "TWO"])
@@ -74,6 +77,7 @@ describe("credentials_profile_names", () => {
       'if [ "$USER" = someone ]; then',
       "  declare -A _credentials",
       '  eval "$(jn_credentials.js --do-bash-array _credentials)"',
+      // eslint-disable-next-line @stylistic/quotes
       `  [ "\${#_credentials[@]}" -gt 0 ] || printf oops`,
       "  unset _credentials",
       "fi",
