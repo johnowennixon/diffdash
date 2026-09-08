@@ -7,6 +7,7 @@ export const ESC = "\u{001B}"
 export const FF = "\f"
 export const LF = "\n"
 export const NUL = "\0"
+export const RS = "\u{001E}" // record separator
 export const TAB = "\t"
 export const VS16 = "\u{FE0F}" // variation selector 16 (requests emoji presentation of the preceding character)
 export const VT = "\v"
