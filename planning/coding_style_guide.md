@@ -41,7 +41,7 @@ Many of these coding style rules are enforced using linters and other tools.
 * Use double quotes for string literals
 * Use single quotes for string literals that contain double quotes
 * Use template literals (with backticks) for string interpolation
-* Never put a non-printing character (a control character, zero-width character, or other invisible codepoint) directly in a string literal. Name it as a constant in `lib_char_control` using its `\u{…}` escape with a comment saying what it is. A raw invisible character can not be seen in a diff or an editor, and one was silently lost in a file rewrite, turning a record separator into the empty string. A test fails the build if any source file contains one.
+* Never put a non-printing character (a control character, zero-width character, or other invisible codepoint) directly in a string literal. Name it as a constant in `lib_char_control` using its `\u{…}` escape with a comment saying what it is. A raw invisible character can not be seen in a diff or an editor, and one was silently lost in a file rewrite, turning a record separator into the empty string. The `lib_char_control_scan` test fails the build if any source or test file contains one.
 
 ## Naming Conventions
 
