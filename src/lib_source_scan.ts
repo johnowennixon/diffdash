@@ -38,13 +38,13 @@ const HANGUL_FILLERS = new Set([4447, 4448, 12_644, 65_440]) // U+115F, U+1160, 
 
 const INVISIBLE_CATEGORY = /^[\p{Cc}\p{Cf}\p{Zs}\p{Zl}\p{Zp}]$/u
 
-export type CharControlScanHit = {
+export type SourceScanHit = {
   column: number // one-based
   name: string // U+XXXX
 }
 
 // A C0 control character or DEL, other than tab, line feed and carriage return
-export function char_control_scan_is_raw(codepoint: number): boolean {
+export function source_scan_is_raw(codepoint: number): boolean {
   if (ALLOWED.has(codepoint)) {
     return false
   }
@@ -53,12 +53,12 @@ export function char_control_scan_is_raw(codepoint: number): boolean {
 }
 
 // Any character that renders as nothing, or as blank space other than the ordinary space
-export function char_control_scan_is_invisible(codepoint: number): boolean {
+export function source_scan_is_invisible(codepoint: number): boolean {
   if (ALLOWED.has(codepoint)) {
     return false
   }
 
-  if (char_control_scan_is_raw(codepoint) || HANGUL_FILLERS.has(codepoint)) {
+  if (source_scan_is_raw(codepoint) || HANGUL_FILLERS.has(codepoint)) {
     return true
   }
 
@@ -66,7 +66,7 @@ export function char_control_scan_is_invisible(codepoint: number): boolean {
 }
 
 // The first invisible character on a line, if any
-export function char_control_scan_line(line: string): CharControlScanHit | undefined {
+export function source_scan_line(line: string): SourceScanHit | undefined {
   let column = 0
 
   for (const char of line) {
@@ -74,7 +74,7 @@ export function char_control_scan_line(line: string): CharControlScanHit | undef
 
     const codepoint = char.codePointAt(0) ?? 0
 
-    if (char_control_scan_is_invisible(codepoint)) {
+    if (source_scan_is_invisible(codepoint)) {
       const hex = codepoint.toString(HEX).toUpperCase().padStart(CODEPOINT_DIGITS, "0")
 
       return {column, name: `U+${hex}`}
@@ -85,7 +85,7 @@ export function char_control_scan_line(line: string): CharControlScanHit | undef
 }
 
 // Every file with the extension under the named directories, as paths relative to the root
-export function char_control_scan_files({
+export function source_scan_files({
   root,
   dirs,
   extension,
@@ -109,7 +109,7 @@ export function char_control_scan_files({
 
 // One finding per offending line, as ‘file:line:column contains U+XXXX’ with the file relative to
 // the root, so the list reads as compiler-style locators
-export function char_control_scan_findings({
+export function source_scan_findings({
   root,
   dirs,
   extension,
@@ -120,11 +120,11 @@ export function char_control_scan_findings({
 }): Array<string> {
   const findings: Array<string> = []
 
-  for (const file of char_control_scan_files({root, dirs, extension})) {
+  for (const file of source_scan_files({root, dirs, extension})) {
     const lines = readFileSync(join(root, file), "utf8").split(LF)
 
     for (const [index, line] of lines.entries()) {
-      const hit = char_control_scan_line(line)
+      const hit = source_scan_line(line)
 
       if (hit !== undefined) {
         findings.push(`${file}:${index + 1}:${hit.column} contains ${hit.name}`)
