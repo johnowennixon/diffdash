@@ -1,6 +1,11 @@
 import {describe, expect, test} from "#test-harness"
 
-import {child_result_timed_out, child_run_output_promise, child_timeout_seconds} from "../src/lib_child.js"
+import {
+  child_result_timed_out,
+  child_run_output_promise,
+  child_run_output_result,
+  child_timeout_seconds,
+} from "../src/lib_child.js"
 
 describe("child_run_output_promise", () => {
   test("runs to completion when no timeout is given", async () => {
@@ -47,5 +52,19 @@ describe("child_run_output_promise", () => {
 
     expect(child_result_timed_out(result)).toBe(true)
     expect(elapsed).toBeLessThan(5000)
+  })
+})
+
+describe("child_run_output_result", () => {
+  // lib_version shows this partial output when a version probe hangs, so it must survive the kill
+  test("keeps what the child wrote before a timeout killed it", () => {
+    const result = child_run_output_result(["bash", "-c", "echo partial-out; echo partial-err >&2; sleep 30"], {
+      errors: true,
+      non_zero: true,
+      timeout: 500,
+    })
+
+    expect(child_result_timed_out(result)).toBe(true)
+    expect(result.output).toBe("partial-out\npartial-err\n")
   })
 })
