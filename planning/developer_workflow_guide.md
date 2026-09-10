@@ -18,6 +18,22 @@
 * To fix formatting issues in source code, execute `bun run fix:biome`.
 * To fix formatting issues in markdown documents, execute `bun run fix:markdownlint`.
 
+## Unit tests
+
+* Tests live under `test/`, one file per module, named after the module with a `.test.ts` suffix, and import the runner from `#test-harness` rather than from `bun:test` directly.
+* A test run must print nothing but the runner’s own summary. Any line that reaches the terminal during the run is a leak to be fixed, not noise to be tolerated, because a passing run has to be visibly a passing run.
+* Code under test that reports through `lib_tell` will print unless the test silences it. Silence exactly the functions the code triggers by spying on the module namespace with `tell_nowhere` as the implementation, set up in `beforeAll` and restored in `afterAll`:
+
+  ```ts
+  import * as tell from "../src/lib_tell.js"
+
+  const warn = spyOn(tell, "tell_warning").mockImplementation(tell.tell_nowhere)
+  ```
+
+  `lib_docbot_clean.test.ts` is the worked example. Spy on the namespace import, not on a named import, because a named import is a binding the spy can not replace.
+* A test that wants to assert on a message uses the same spy and reads its recorded calls, rather than letting the line reach the terminal and checking it by eye.
+* A library that reports through `lib_tell` is the caller’s business to silence; do not add a quiet flag to the library for the sake of its tests.
+
 ## Docbot documentation
 
 We automatically maintain a paragraph of Markdown documentation about each source file in the `docbot/src` directory.
