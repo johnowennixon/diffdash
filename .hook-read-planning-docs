@@ -1,0 +1,12 @@
+Marker read by John Nixon's PreToolUse agent hook, which fires when an AI
+coding agent is about to edit a file in this repo. Its presence asks the agent
+to read this repo's planning documents, unless it has already read the
+assembled CLAUDE.md, before working.
+
+planning/source_files.md is deliberately left out of what the hook asks for.
+It is a generated catalogue and the bulk of CLAUDE.md by size; consult it for a
+specific file rather than reading it whole.
+
+The file's contents are not parsed; only its existence matters. Delete it to
+opt this repo out. This follows the same convention as the
+.hook-install-node-modules marker used by the node-install hook.
