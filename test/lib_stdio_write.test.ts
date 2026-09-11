@@ -1,12 +1,17 @@
-import {execFileSync} from "node:child_process"
+import {execFileSync, spawnSync} from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 
 import {afterAll, beforeAll, describe, expect, test} from "#test-harness"
 
+import {EMPTY} from "../src/lib_char_empty.js"
+
 // A pipe buffer holds 64 KB, so anything larger exercises the partial writes that a single writeSync reports.
 const PIPE_BUFFER_BYTES = 65_536
+
+// What a program killed by SIGPIPE reports, which the writer emulates because Node suppresses the signal
+const SIGPIPE_EXIT_STATUS = 141
 
 const LONG_LENGTH = PIPE_BUFFER_BYTES * 4
 
@@ -26,6 +31,16 @@ function write_script(body: string): string {
 // Running through a child process is the only way to give the writer a real pipe rather than the test runner’s stdout.
 function run_through_pipe(script: string): Buffer {
   return execFileSync(process.execPath, [script], {maxBuffer: LONG_LENGTH * 8})
+}
+
+// A reader that stops early has to be a real one, so the shell builds the pipeline and reports the
+// writer’s own status from PIPESTATUS rather than the reader’s.
+function run_through_closing_reader(script: string): {status: number; stderr: string} {
+  const command = `${process.execPath} ${JSON.stringify(script)} | head -c 10 > /dev/null; exit "\${PIPESTATUS[0]}"`
+
+  const result = spawnSync("bash", ["-c", command], {encoding: "utf8"})
+
+  return {status: result.status ?? -1, stderr: result.stderr}
 }
 
 describe("stdio_write_stdout", () => {
@@ -63,5 +78,14 @@ describe("stdio_write_stdout", () => {
     const script = write_script('stdio_write_stdout("")')
 
     expect(run_through_pipe(script).length).toBe(0)
+  })
+
+  test("dies as SIGPIPE would when the reader closes early, without a stack trace", () => {
+    const script = write_script(`stdio_write_stdout("x".repeat(${LONG_LENGTH}))`)
+
+    const {status, stderr} = run_through_closing_reader(script)
+
+    expect(status).toBe(SIGPIPE_EXIT_STATUS)
+    expect(stderr).toBe(EMPTY)
   })
 })

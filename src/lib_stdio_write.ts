@@ -15,6 +15,9 @@ function stdio_write_error_code(error: unknown): string | undefined {
 
 const STDIO_WRITE_RETRY_PAUSE_MS = 1
 
+// 128 plus SIGPIPE’s number, the status a program killed by that signal reports
+const STDIO_WRITE_EXIT_SIGPIPE = 141
+
 const stdio_write_pause_array = new Int32Array(new SharedArrayBuffer(4))
 
 // Atomics.wait always times out here (nothing ever notifies), giving a synchronous pause with
@@ -35,13 +38,24 @@ function stdio_write_descriptor(descriptor: number, message: string): void {
     try {
       offset += writeSync(descriptor, data, offset)
     } catch (error) {
+      const code = stdio_write_error_code(error)
+
       // A full pipe with no reader ready reports EAGAIN; the write has to be retried, not abandoned.
-      if (stdio_write_error_code(error) !== "EAGAIN") {
-        throw error
+      if (code === "EAGAIN") {
+        // Pause briefly before retrying, or a persistently full pipe would spin at 100% CPU
+        stdio_write_pause()
+        continue
       }
 
-      // Pause briefly before retrying, or a persistently full pipe would spin at 100% CPU
-      stdio_write_pause()
+      // The reader has closed the pipe, as ‘program | head’ does. A program written in C dies of
+      // SIGPIPE here, which Node suppresses in favour of this exception, so emulate that death.
+      // There is nowhere left to report anything, and returning instead would let the caller run on
+      // and exit successfully, making a truncated run look like a complete one.
+      if (code === "EPIPE") {
+        process.exit(STDIO_WRITE_EXIT_SIGPIPE)
+      }
+
+      throw error
     }
   }
 }
