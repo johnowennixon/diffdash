@@ -213,6 +213,20 @@ describe("llm_model_get_details", () => {
     }
   })
 
+  test("pins the single-provider OpenRouter additions at their standing rates", () => {
+    const details = llm_model_get_details({llm_model_names: ["ling-3.0-flash@deepinfra", "mercury-2.5"]})
+
+    expect(details.map((detail) => [detail.llm_model_code, detail.cents_input, detail.cents_output])).toEqual([
+      ["inclusionai/ling-3.0-flash", 6, 18],
+      ["inception/mercury-2.5", 20, 75],
+    ])
+
+    expect(details.map((detail) => detail.provider_options)).toEqual([
+      {openrouter: {provider: {only: ["deepinfra"]}}},
+      {openrouter: {provider: {only: ["inception"]}}},
+    ])
+  })
+
   test("prices GPT-5.6 Sol at OpenAI’s list rate", () => {
     const details = llm_model_get_details({llm_model_names: ["gpt-5.6-sol-medium", "gpt-5.6-sol-none"]})
 

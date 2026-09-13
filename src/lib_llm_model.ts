@@ -797,6 +797,22 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_openrouter({only: "moonshotai"}),
   },
   {
+    // Ant Group’s 124B MoE with 5.1B active. DeepInfra serves it at the standard rate with a
+    // 128K window; Novita offers the full 256K at a third of the price, but that is a 65%
+    // promotion (‘pricing.discount’ 0.65) with no stated end, so the pin stays here
+    llm_model_name: "ling-3.0-flash@deepinfra",
+    llm_model_code: "inclusionai/ling-3.0-flash",
+    llm_api_code: "openrouter",
+    context_window: 128_000,
+    max_output_tokens: 32_000,
+    cents_input: 6,
+    cents_output: 18,
+    default_reasoning: true,
+    has_structured_json: true,
+    recommended_temperature: undefined,
+    provider_options: llm_model_provider_options_openrouter({only: "deepinfra"}),
+  },
+  {
     llm_model_name: "llama-4-maverick@parasail",
     llm_model_code: "meta-llama/llama-4-maverick",
     llm_api_code: "openrouter",
@@ -834,6 +850,22 @@ export const LLM_MODEL_DETAILS = [
     has_structured_json: false,
     recommended_temperature: undefined,
     provider_options: undefined,
+  },
+  {
+    // Inception’s diffusion model, served only by Inception itself. These are the list prices;
+    // OpenRouter reports an 80% launch discount (‘pricing.discount’ 0.8, so $0.04 and $0.15)
+    // with no stated end, and a launch offer days old is not the standing rate
+    llm_model_name: "mercury-2.5",
+    llm_model_code: "inception/mercury-2.5",
+    llm_api_code: "openrouter",
+    context_window: 260_000,
+    max_output_tokens: 64_000,
+    cents_input: 20,
+    cents_output: 75,
+    default_reasoning: true,
+    has_structured_json: true,
+    recommended_temperature: undefined,
+    provider_options: llm_model_provider_options_openrouter({only: "inception"}),
   },
   {
     llm_model_name: "mimo-v2.5",
