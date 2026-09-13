@@ -19,6 +19,7 @@ const detail: LlmModelDetail = {
   cents_output: 400,
   cents_cache_read: 100,
   cents_cache_write: undefined,
+  aaii_4_3: 30,
   default_reasoning: false,
   has_structured_json: true,
   recommended_temperature: undefined,

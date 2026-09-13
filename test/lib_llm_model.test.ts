@@ -95,6 +95,7 @@ const fake_details: Array<LlmModelDetail> = [
     cents_output: 10,
     cents_cache_read: 0.5,
     cents_cache_write: undefined,
+    aaii_4_3: undefined,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -110,6 +111,7 @@ const fake_details: Array<LlmModelDetail> = [
     cents_output: 20,
     cents_cache_read: 1.5,
     cents_cache_write: 30,
+    aaii_4_3: 40,
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: 0.5,
@@ -229,6 +231,14 @@ describe("llm_model_get_details", () => {
       {openrouter: {provider: {only: ["deepinfra"]}}},
       {openrouter: {provider: {only: ["inception"]}}},
     ])
+  })
+
+  test("carries the v4.3 intelligence index the Notion table holds", () => {
+    const details = llm_model_get_details({
+      llm_model_names: ["claude-fable-5.1-high", "claude-opus-5-high", "gpt-6-astra-medium", "mercury-2.5"],
+    })
+
+    expect(details.map((detail) => detail.aaii_4_3)).toEqual([53, 51, 53, undefined])
   })
 
   test("prices GPT-5.6 Sol at OpenAI’s list rate", () => {
