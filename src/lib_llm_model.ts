@@ -274,30 +274,18 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_anthropic_effort({effort: "none"}),
   },
   {
-    // DeepSeek bills peak/off-peak (peak 01:00-04:00 and 06:00-10:00 UTC, double these rates).
-    // These are the off-peak rates, which cover the UK working day.
-    llm_model_name: "deepseek-v4-flash",
-    llm_model_code: "deepseek-v4-flash",
+    // ‘deepseek-flash’ is DeepSeek’s id for V4.1 Flash; the retired ‘deepseek-v4-flash’ name
+    // is still accepted but routes here and is billed at this price. DeepSeek bills peak and
+    // off-peak (peak 01:00-04:00 and 06:00-10:00 UTC on weekdays, double these rates), and
+    // these are the off-peak rates, which cover the UK working day. V4 Pro is superseded: it
+    // is less capable than this model and several times the price, so it is not catalogued
+    llm_model_name: "deepseek-v4.1-flash",
+    llm_model_code: "deepseek-flash",
     llm_api_code: "deepseek",
     context_window: 1_000_000,
     max_output_tokens: 384_000,
-    cents_input: 22,
-    cents_output: 66,
-    default_reasoning: true,
-    has_structured_json: false,
-    recommended_temperature: undefined,
-    provider_options: undefined,
-  },
-  {
-    // DeepSeek bills peak/off-peak (peak 01:00-04:00 and 06:00-10:00 UTC, double these rates).
-    // These are the off-peak rates, which cover the UK working day.
-    llm_model_name: "deepseek-v4-pro",
-    llm_model_code: "deepseek-v4-pro",
-    llm_api_code: "deepseek",
-    context_window: 1_000_000,
-    max_output_tokens: 384_000,
-    cents_input: 66,
-    cents_output: 198,
+    cents_input: 15,
+    cents_output: 60,
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,

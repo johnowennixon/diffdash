@@ -6,8 +6,7 @@ import {llm_model_get_choices, llm_model_get_details} from "./lib_llm_model.js"
 const model_name_default: LlmModelName = "gpt-4.1-mini"
 const model_name_options: Array<LlmModelName> = [
   "claude-haiku-4.5", // fallback
-  "deepseek-v4-flash",
-  "deepseek-v4-pro",
+  "deepseek-v4.1-flash",
   "gemini-3.5-flash-lite",
   "gemini-3.8-flash",
   "glm-5.3-flash@z-ai",
