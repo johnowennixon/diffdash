@@ -12,6 +12,8 @@ const llm_model_details: Array<LlmModelDetail> = [
     max_output_tokens: 16_384,
     cents_input: 100,
     cents_output: 400,
+    cents_cache_read: 10,
+    cents_cache_write: undefined,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,

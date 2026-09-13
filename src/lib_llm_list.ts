@@ -1,5 +1,5 @@
 import {abort_with_error} from "./lib_abort.js"
-import {DASH, DOLLAR} from "./lib_char_punctuation.js"
+import {DOLLAR} from "./lib_char_punctuation.js"
 import type {LlmModelDetail} from "./lib_llm_model.js"
 import {stdio_write_stdout_linefeed} from "./lib_stdio_write.js"
 import {tell_info, tell_warning} from "./lib_tell.js"
@@ -40,16 +40,14 @@ export function llm_list_blend_cents({
 // models’ Notion table so the two agree to the cent. The weights are the shape of such a
 // session: nearly every token is a cached prefix read back, a little is written to the cache,
 // and fresh input and output are a rounding error beside them. Where a provider publishes no
-// cache price the read costs the input price and the write costs the input price, which is
-// what a provider without a cache actually charges
+// cache write price the write costs the input price, as the Notion formula also assumes
 const LLM_LIST_TOKEN_WEIGHT_CACHE_READ = 0.98
 const LLM_LIST_TOKEN_WEIGHT_CACHE_WRITE = 0.016
 const LLM_LIST_TOKEN_WEIGHT_OUTPUT = 0.003
 const LLM_LIST_TOKEN_WEIGHT_INPUT = 0.001
 
 export function llm_list_token_cents(detail: LlmModelDetail): number {
-  const {cents_input, cents_output} = detail
-  const cents_cache_read = detail.cents_cache_read ?? cents_input
+  const {cents_input, cents_output, cents_cache_read} = detail
   const cents_cache_write = detail.cents_cache_write ?? cents_input
 
   return (
@@ -103,7 +101,7 @@ export function llm_list_models({
     const tui_context = context_window.toString()
     const tui_input = llm_list_dollars_text(cents_input)
     const tui_output = llm_list_dollars_text(cents_output)
-    const tui_read = detail.cents_cache_read === undefined ? DASH : llm_list_dollars_text(detail.cents_cache_read)
+    const tui_read = llm_list_dollars_text(detail.cents_cache_read)
     const tui_blend = llm_list_dollars_text(cents_blend)
     const tui_token = llm_list_dollars_text_fine(cents_token)
     const tui_reasoning = default_reasoning ? "True" : "False"

@@ -17,6 +17,8 @@ const detail: LlmModelDetail = {
   max_output_tokens: 16_000,
   cents_input: 100,
   cents_output: 400,
+  cents_cache_read: 100,
+  cents_cache_write: undefined,
   default_reasoning: false,
   has_structured_json: true,
   recommended_temperature: undefined,
@@ -37,7 +39,7 @@ describe("llm_list_token_cents", () => {
     expect(llm_list_token_cents(opus)).toBeCloseTo(73, 6)
   })
 
-  test("falls back to the input price for a missing cache write, as the formula does", () => {
+  test("falls back to the input price for an undefined cache write, as the formula does", () => {
     // 100 × 0.98 (read) + 100 × 0.016 (write falls back to input) + 400 × 0.003 + 100 × 0.001
     expect(llm_list_token_cents(detail)).toBeCloseTo(100.9, 6)
     expect(llm_list_token_cents({...detail, cents_cache_read: 10})).toBeCloseTo(12.7, 6)

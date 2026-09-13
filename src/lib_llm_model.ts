@@ -140,11 +140,12 @@ export type LlmModelDetail = {
   max_output_tokens: number
   cents_input: number
   cents_output: number
-  // Prompt-cache prices, where the provider publishes them: a read is what a cached prefix costs
-  // in place of the input price, a write is what storing it costs, again in cents per million.
-  // Both are absent where the provider has no cache or prices it identically to input
-  cents_cache_read?: number
-  cents_cache_write?: number
+  // Prompt-cache prices in cents per million: a read is what a cached prefix costs in place of
+  // the input price, a write is what storing it costs. Every provider publishes a read price;
+  // the write is undefined where the provider charges nothing beyond the input price to store,
+  // and the token blend then uses the input price in its place
+  cents_cache_read: number
+  cents_cache_write: number | undefined
   chars_per_token?: number
   default_reasoning: boolean
   has_structured_json: boolean
@@ -179,6 +180,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 1000,
     cents_output: 5000,
     cents_cache_read: 25,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -193,6 +195,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 1000,
     cents_output: 5000,
     cents_cache_read: 25,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -306,6 +309,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 15,
     cents_output: 60,
     cents_cache_read: 0.3,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
@@ -336,6 +340,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 75,
     cents_output: 375,
     cents_cache_read: 7.5,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -350,6 +355,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 10,
     cents_output: 40,
     cents_cache_read: 5,
+    cents_cache_write: undefined,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -364,6 +370,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 9,
     cents_output: 34,
     cents_cache_read: 5,
+    cents_cache_write: undefined,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -378,6 +385,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 140,
     cents_output: 440,
     cents_cache_read: 26,
+    cents_cache_write: undefined,
     // Reasoning is always on and can not be disabled; the effort levels are ‘low’, ‘high’
     // and ‘max’, and this entry leaves the provider to apply its own default
     default_reasoning: true,
@@ -396,6 +404,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 15,
     cents_output: 50,
     cents_cache_read: 3,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
@@ -410,6 +419,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 40,
     cents_output: 160,
     cents_cache_read: 10,
+    cents_cache_write: undefined,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: 0.6,
@@ -424,6 +434,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 40,
     cents_output: 160,
     cents_cache_read: 10,
+    cents_cache_write: undefined,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: 0.6,
@@ -438,6 +449,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 125,
     cents_output: 1000,
     cents_cache_read: 12.5,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -452,6 +464,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 125,
     cents_output: 1000,
     cents_cache_read: 12.5,
+    cents_cache_write: undefined,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -466,6 +479,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 25,
     cents_output: 200,
     cents_cache_read: 2.5,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -480,6 +494,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 25,
     cents_output: 200,
     cents_cache_read: 2.5,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -494,6 +509,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 25,
     cents_output: 200,
     cents_cache_read: 2.5,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -508,6 +524,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 25,
     cents_output: 200,
     cents_cache_read: 2.5,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -522,6 +539,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 25,
     cents_output: 200,
     cents_cache_read: 2.5,
+    cents_cache_write: undefined,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -719,6 +737,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 1000,
     cents_output: 5000,
     cents_cache_read: 100,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -733,6 +752,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 1000,
     cents_output: 5000,
     cents_cache_read: 100,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -747,6 +767,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 1000,
     cents_output: 5000,
     cents_cache_read: 100,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -761,6 +782,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 35,
     cents_output: 75,
     cents_cache_read: 35,
+    cents_cache_write: undefined,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -775,6 +797,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 15,
     cents_output: 60,
     cents_cache_read: 7.5,
+    cents_cache_write: undefined,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -789,6 +812,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 200, // for input tokens < 200K; 400 above
     cents_output: 600, // for input tokens < 200K; 1200 above
     cents_cache_read: 50,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -803,6 +827,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 200, // for input tokens < 200K; 400 above
     cents_output: 600, // for input tokens < 200K; 1200 above
     cents_cache_read: 50,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -817,6 +842,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 200, // for input tokens < 200K; 400 above
     cents_output: 600, // for input tokens < 200K; 1200 above
     cents_cache_read: 50,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -831,6 +857,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 200, // for input tokens < 200K; 400 above
     cents_output: 600, // for input tokens < 200K; 1200 above
     cents_cache_read: 50,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -848,6 +875,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 8,
     cents_output: 33,
     cents_cache_read: 2,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
@@ -862,6 +890,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 300,
     cents_output: 1500,
     cents_cache_read: 30,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -879,6 +908,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 6,
     cents_output: 18,
     cents_cache_read: 1.2,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -893,6 +923,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 35,
     cents_output: 100,
     cents_cache_read: 17,
+    cents_cache_write: undefined,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -907,6 +938,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 11,
     cents_output: 34,
     cents_cache_read: 5.5,
+    cents_cache_write: undefined,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -921,6 +953,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 25,
     cents_output: 75,
     cents_cache_read: 2.5,
+    cents_cache_write: undefined,
     default_reasoning: false,
     has_structured_json: false,
     recommended_temperature: undefined,
@@ -938,6 +971,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 20,
     cents_output: 75,
     cents_cache_read: 2,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -952,6 +986,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 14,
     cents_output: 28,
     cents_cache_read: 0.28,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
@@ -966,6 +1001,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 44,
     cents_output: 87,
     cents_cache_read: 0.36,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
@@ -980,6 +1016,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 30,
     cents_output: 120,
     cents_cache_read: 6,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
@@ -998,6 +1035,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 10,
     cents_output: 20,
     cents_cache_read: 0.2,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -1027,6 +1065,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 200,
     cents_output: 600,
     cents_cache_read: 20,
+    cents_cache_write: undefined,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
