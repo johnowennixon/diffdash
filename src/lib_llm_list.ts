@@ -38,14 +38,16 @@ export function llm_list_blend_cents({
 }
 
 // The per-token price of a coding-agent session, mirroring the ‘Token $’ formula in the ‘AI chat
-// models’ Notion table so the two agree to the cent. The weights are the shape of such a
-// session: nearly every token is a cached prefix read back, a little is written to the cache,
-// and fresh input and output are a rounding error beside them. Where a provider publishes no
-// cache write price the write costs the input price, as the Notion formula also assumes
-const LLM_LIST_TOKEN_WEIGHT_CACHE_READ = 0.98
-const LLM_LIST_TOKEN_WEIGHT_CACHE_WRITE = 0.016
-const LLM_LIST_TOKEN_WEIGHT_OUTPUT = 0.003
-const LLM_LIST_TOKEN_WEIGHT_INPUT = 0.001
+// models’ Notion table so the two agree to the cent. The weights are a measured token mix from
+// real sessions: nearly every token is a cached prefix read back, a little is written to the
+// cache, and fresh input and output are a rounding error beside them. Reasoning tokens are
+// counted in the output weight, because every provider here bills them at the output rate.
+// Where a provider publishes no cache write price the write costs the input price, as the
+// Notion formula also assumes. The four weights sum to 1
+const LLM_LIST_TOKEN_WEIGHT_CACHE_READ = 0.9685
+const LLM_LIST_TOKEN_WEIGHT_CACHE_WRITE = 0.0152
+const LLM_LIST_TOKEN_WEIGHT_OUTPUT = 0.0029
+const LLM_LIST_TOKEN_WEIGHT_INPUT = 0.0134
 
 export function llm_list_token_cents(detail: LlmModelDetail): number {
   const {cents_input, cents_output, cents_cache_read} = detail

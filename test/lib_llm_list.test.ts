@@ -28,7 +28,7 @@ const detail: LlmModelDetail = {
 
 describe("llm_list_token_cents", () => {
   test("matches the Notion Token $ formula when both cache prices are known", () => {
-    // Opus 5 in dollars: 0.5 × 0.98 + 10 × 0.016 + 25 × 0.003 + 5 × 0.001 = 0.73
+    // Opus 5 in dollars: 0.5 × 0.9685 + 10 × 0.0152 + 25 × 0.0029 + 5 × 0.0134 = 0.77575
     const opus: LlmModelDetail = {
       ...detail,
       cents_input: 500,
@@ -37,13 +37,28 @@ describe("llm_list_token_cents", () => {
       cents_cache_write: 1000,
     }
 
-    expect(llm_list_token_cents(opus)).toBeCloseTo(73, 6)
+    expect(llm_list_token_cents(opus)).toBeCloseTo(77.575, 6)
   })
 
   test("falls back to the input price for an undefined cache write, as the formula does", () => {
-    // 100 × 0.98 (read) + 100 × 0.016 (write falls back to input) + 400 × 0.003 + 100 × 0.001
-    expect(llm_list_token_cents(detail)).toBeCloseTo(100.9, 6)
-    expect(llm_list_token_cents({...detail, cents_cache_read: 10})).toBeCloseTo(12.7, 6)
+    // 100 × 0.9685 (read) + 100 × 0.0152 (write falls back to input) + 400 × 0.0029 + 100 × 0.0134
+    expect(llm_list_token_cents(detail)).toBeCloseTo(100.87, 6)
+    expect(llm_list_token_cents({...detail, cents_cache_read: 10})).toBeCloseTo(13.705, 6)
+  })
+
+  test("weights the token mix so the four shares sum to one", () => {
+    // A model charging the same for all four token kinds must price at that figure, which it
+    // only does while the weights are a distribution. This catches a mistyped weight that the
+    // worked examples above would still accept
+    const flat: LlmModelDetail = {
+      ...detail,
+      cents_input: 300,
+      cents_output: 300,
+      cents_cache_read: 300,
+      cents_cache_write: 300,
+    }
+
+    expect(llm_list_token_cents(flat)).toBeCloseTo(300, 6)
   })
 })
 
