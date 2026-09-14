@@ -93,6 +93,12 @@ export function datetime_format_utc_iso_ymd_hms_offset(date: Date): string {
   return datetime_format_utc_iso_ymd_hms(date) + UTC_SUFFIX
 }
 
+// The full RFC 3339 form, keeping the fractional seconds and the ‘Z’ designator. For a timestamp
+// written into a file another program parses, rather than one shown to a reader.
+export function datetime_format_utc_rfc3339(date: Date): string {
+  return date.toISOString()
+}
+
 export function datetime_format_utc_iso_hms(date: Date): string {
   return date.toISOString().slice(11, 19)
 }
