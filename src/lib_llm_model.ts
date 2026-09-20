@@ -591,6 +591,22 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_openai({reasoning_effort: "medium"}),
   },
   {
+    llm_model_name: "gpt-5.6-luna-high",
+    llm_model_code: "gpt-5.6-luna",
+    llm_api_code: "openai",
+    context_window: 1_000_000, // intentionally lower than the published rounded figure
+    max_output_tokens: 128_000,
+    cents_input: 20,
+    cents_output: 120,
+    cents_cache_read: 2,
+    cents_cache_write: 25,
+    aaii_4_3: 38,
+    default_reasoning: true,
+    has_structured_json: true,
+    recommended_temperature: undefined,
+    provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
+  },
+  {
     llm_model_name: "gpt-5.6-luna-low",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
