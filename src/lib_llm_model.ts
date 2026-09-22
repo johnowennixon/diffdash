@@ -1169,22 +1169,6 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_openrouter({only: "meta"}),
   },
   {
-    llm_model_name: "qwen3.7-plus@alibaba",
-    llm_model_code: "qwen/qwen3.7-plus",
-    llm_api_code: "openrouter",
-    context_window: 1_000_000,
-    max_output_tokens: 64_000,
-    cents_input: 32, // for input tokens <= 256K; 120 above
-    cents_output: 128, // for input tokens <= 256K; 480 above
-    cents_cache_read: 6.4,
-    cents_cache_write: 40,
-    aaii_4_3_2: 25,
-    default_reasoning: true,
-    has_structured_json: true,
-    recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "alibaba"}),
-  },
-  {
     llm_model_name: "qwen3.8-2.4t-a95b@deepinfra",
     llm_model_code: "qwen/qwen3.8-2.4t-a95b",
     llm_api_code: "openrouter",
