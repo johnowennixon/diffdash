@@ -182,14 +182,14 @@ describe("llm_model_get_details", () => {
 
   test("contains the pending models and reasoning variants", () => {
     const details = llm_model_get_details({
-      llm_model_names: ["claude-fable-5.1-high", "claude-sonnet-5-low", "gpt-5.6-sol-medium", "grok-4.6-high"],
+      llm_model_names: ["claude-fable-5.1-high", "claude-sonnet-5-low", "gpt-5.6-sol-medium", "grok-4.7-high"],
     })
 
     expect(details.map((detail) => detail.llm_model_name)).toEqual([
       "claude-fable-5.1-high",
       "claude-sonnet-5-low",
       "gpt-5.6-sol-medium",
-      "grok-4.6-high",
+      "grok-4.7-high",
     ])
   })
 
