@@ -107,7 +107,7 @@ export function llm_list_models({
     const tui_read = llm_list_dollars_text(detail.cents_cache_read)
     const tui_blend = llm_list_dollars_text(cents_blend)
     const tui_token = llm_list_dollars_text_fine(cents_token)
-    const tui_aaii = tui_none_dash(detail.aaii_4_3)
+    const tui_aaii = tui_none_dash(detail.aaii_4_3_2)
     const tui_reasoning = default_reasoning ? "True" : "False"
 
     const row = [
@@ -134,6 +134,6 @@ export function llm_list_models({
   tell_info("Prices are per million tokens; READ is the prompt-cache read price.")
   tell_info(`The blend mixes the input and output prices in the ratio ${tokens_input} to ${tokens_output}.`)
   tell_info("TOKEN weights the prices as a coding-agent session spends them, mostly on cache reads.")
-  tell_info("AAII is the Artificial Analysis Intelligence Index, version 4.3.")
+  tell_info("AAII is the Artificial Analysis Intelligence Index, version 4.3.2.")
   tell_warning("Prices are best effort and are liable to change - always double-check with your LLM API provider.")
 }
