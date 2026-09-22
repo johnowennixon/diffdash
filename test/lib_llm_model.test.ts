@@ -171,9 +171,9 @@ describe("the z.ai and Meta OpenRouter models", () => {
 
 describe("llm_model_get_details", () => {
   test("filters the canonical details to the requested names", () => {
-    const details = llm_model_get_details({llm_model_names: ["claude-opus-5-none", "gpt-5"]})
+    const details = llm_model_get_details({llm_model_names: ["claude-opus-5.5-low", "gpt-5"]})
     const names = details.map((detail) => detail.llm_model_name)
-    expect(names).toEqual(["claude-opus-5-none", "gpt-5"])
+    expect(names).toEqual(["claude-opus-5.5-low", "gpt-5"])
   })
 
   test("returns an empty array when no names are requested", () => {
@@ -237,7 +237,7 @@ describe("llm_model_get_details", () => {
     const details = llm_model_get_details({
       llm_model_names: [
         "claude-fable-5.1-high",
-        "claude-opus-5-high",
+        "claude-opus-5.5-high",
         "gpt-6-astra-medium",
         "mercury-2.5",
         "qwen3.8-max@alibaba",
@@ -245,7 +245,7 @@ describe("llm_model_get_details", () => {
     })
 
     // The details come back in catalogue order rather than the order requested
-    expect(details.map((detail) => detail.aaii_4_3_2)).toEqual([53, 51, 53, undefined, 45])
+    expect(details.map((detail) => detail.aaii_4_3_2)).toEqual([53, 58, 53, undefined, 45])
   })
 
   test("prices GPT-5.6 Sol at OpenAI’s list rate", () => {

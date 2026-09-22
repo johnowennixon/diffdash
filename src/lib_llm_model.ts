@@ -176,7 +176,7 @@ export type LlmModelDetail = {
 export const LLM_MODEL_DETAILS = [
   {
     // Fable 5.1 can not have thinking turned off at all (an explicit ‘disabled’ is a 400), so
-    // unlike Opus 5 and Sonnet 5 there is no ‘none’ variant to offer; effort is the one lever
+    // unlike Sonnet 5 there is no ‘none’ variant to offer; effort is the one lever
     llm_model_name: "claude-fable-5.1-high",
     llm_model_code: "claude-fable-5-1",
     llm_api_code: "anthropic",
@@ -225,40 +225,40 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_anthropic({thinking: false}),
   },
   {
-    // Opus 5 rejects both the older thinking shapes: ‘enabled’ with a token budget, and leaving
-    // thinking unset, which it reads as adaptive and reasons anyway. It takes the same
-    // adaptive-plus-effort form as Sonnet 5, so both variants steer it that way and carry the
-    // effort-suffixed names the rest of the Anthropic families use
-    llm_model_name: "claude-opus-5-high",
-    llm_model_code: "claude-opus-5",
+    // Opus 5.5 can not have thinking turned off at any effort level (an explicit ‘disabled’ is a
+    // 400), so like Fable 5.1 it offers a low variant where Opus 5 offered a ‘none’ one. Its API
+    // default effort is ‘medium’ rather than ‘high’, which is why both variants name their level
+    // explicitly. The cache write is the one-hour rate, twice the input price
+    llm_model_name: "claude-opus-5.5-high",
+    llm_model_code: "claude-opus-5-5",
     llm_api_code: "anthropic",
     context_window: 1_000_000,
     max_output_tokens: 128_000,
-    cents_input: 500,
-    cents_output: 2500,
-    cents_cache_read: 50,
-    cents_cache_write: 1000,
-    aaii_4_3_2: 51,
+    cents_input: 400,
+    cents_output: 2000,
+    cents_cache_read: 20,
+    cents_cache_write: 800,
+    aaii_4_3_2: 58,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
     provider_options: llm_model_provider_options_anthropic_effort({effort: "high"}),
   },
   {
-    llm_model_name: "claude-opus-5-none",
-    llm_model_code: "claude-opus-5",
+    llm_model_name: "claude-opus-5.5-low",
+    llm_model_code: "claude-opus-5-5",
     llm_api_code: "anthropic",
     context_window: 1_000_000,
     max_output_tokens: 128_000,
-    cents_input: 500,
-    cents_output: 2500,
-    cents_cache_read: 50,
-    cents_cache_write: 1000,
-    aaii_4_3_2: 51,
-    default_reasoning: false,
+    cents_input: 400,
+    cents_output: 2000,
+    cents_cache_read: 20,
+    cents_cache_write: 800,
+    aaii_4_3_2: 58,
+    default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_anthropic_effort({effort: "none"}),
+    provider_options: llm_model_provider_options_anthropic_effort({effort: "low"}),
   },
   {
     llm_model_name: "claude-sonnet-5-high",
