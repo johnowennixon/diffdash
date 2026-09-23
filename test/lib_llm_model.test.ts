@@ -248,6 +248,27 @@ describe("llm_model_get_details", () => {
     expect(details.map((detail) => detail.aaii_4_3_2)).toEqual([53, 58, 53, undefined, 45])
   })
 
+  test("prices GPT-6 Sol and Luna at OpenAI’s permanent rates", () => {
+    const details = llm_model_get_details({llm_model_names: ["gpt-6-luna-none", "gpt-6-sol-medium"]})
+
+    expect(
+      details.map((detail) => [
+        detail.llm_model_code,
+        detail.cents_input,
+        detail.cents_output,
+        detail.cents_cache_read,
+        detail.cents_cache_write,
+        detail.aaii_4_3_2,
+      ]),
+    ).toEqual([
+      ["gpt-6-luna", 10, 50, 1, 12.5, 37],
+      ["gpt-6-sol", 200, 1000, 20, 250, 48],
+    ])
+
+    // Unlike Astra, both accept ‘none’, so each has a non-reasoning variant
+    expect(details.map((detail) => detail.default_reasoning)).toEqual([false, true])
+  })
+
   test("prices GPT-5.6 Sol at OpenAI’s list rate", () => {
     const details = llm_model_get_details({llm_model_names: ["gpt-5.6-sol-medium", "gpt-5.6-sol-none"]})
 
