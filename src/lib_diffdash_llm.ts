@@ -13,7 +13,7 @@ const model_name_options: Array<LlmModelName> = [
   "gpt-4.1-mini", // the best
   "gpt-4.1-mini@openai", // the best, via OpenRouter
   "gpt-5-mini-minimal", // fallback
-  "gpt-5.6-luna-none",
+  "gpt-6-luna-none",
   "qwen3.8-flash@alibaba",
 ]
 
