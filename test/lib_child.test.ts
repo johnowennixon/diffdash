@@ -38,6 +38,22 @@ describe("child_run_output_promise", () => {
     expect(result.exit_code).toBe(null)
   })
 
+  // ‘cat’ reads stdin until end-of-file, so it only finishes inside the timeout if stdin is closed
+  test("gives the child end-of-file on stdin when there is no input", async () => {
+    const result = await child_run_output_promise(["cat"], {non_zero: true, timeout: child_timeout_seconds(5)})
+
+    expect(child_result_timed_out(result)).toBe(false)
+    expect(result.exit_code).toBe(0)
+    expect(result.stdout).toBe("")
+  })
+
+  test("writes the input to the child’s stdin", async () => {
+    const result = await child_run_output_promise(["cat"], {input: "given", timeout: child_timeout_seconds(5)})
+
+    expect(child_result_timed_out(result)).toBe(false)
+    expect(result.stdout).toBe("given")
+  })
+
   // execFile tears its pipes down on a timeout, so the close event still arrives. A kill from a
   // plain timer does not, and this is the case that would leave the promise pending forever.
   test("resolves on timeout even when a grandchild still holds the pipes open", async () => {

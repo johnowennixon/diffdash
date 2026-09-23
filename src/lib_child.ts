@@ -247,7 +247,7 @@ export function child_run_output_promise(
   options: ChildOptions,
   teller?: TellSync,
 ): Promise<ChildResult> {
-  const {cwd, env, max_buffer, no_accumulate, timeout} = options
+  const {cwd, env, input, max_buffer, no_accumulate, timeout} = options
 
   return new Promise((resolve, _) => {
     const argv = arg_convert_to_vector(argu)
@@ -266,6 +266,11 @@ export function child_run_output_promise(
 
     const file = assert_type_string(argv[0])
     const child = execFile(file, argv.slice(1), exec_file_options)
+
+    // execFile hands the child a stdin pipe, and a pipe nobody writes to or closes leaves a child
+    // that reads stdin waiting for ever. Ending it at once gives the child end-of-file, as the
+    // synchronous runner’s ignored stdin does, after writing any input it was given.
+    child.stdin?.end(input)
 
     let cumulative_err: Error | undefined
     let cumulative_stdout: string = EMPTY
