@@ -97,7 +97,9 @@ export function source_scan_files({
   const files: Array<string> = []
 
   for (const dir of dirs) {
-    for (const entry of readdirSync(join(root, dir), {recursive: true, withFileTypes: true})) {
+    const entries = readdirSync(join(root, dir), {recursive: true, withFileTypes: true})
+
+    for (const entry of entries) {
       if (entry.isFile() && entry.name.endsWith(extension)) {
         files.push(relative(root, join(entry.parentPath, entry.name)))
       }
@@ -120,7 +122,9 @@ export function source_scan_findings({
 }): Array<string> {
   const findings: Array<string> = []
 
-  for (const file of source_scan_files({root, dirs, extension})) {
+  const files = source_scan_files({root, dirs, extension})
+
+  for (const file of files) {
     const lines = readFileSync(join(root, file), "utf8").split(LF)
 
     for (const [index, line] of lines.entries()) {
