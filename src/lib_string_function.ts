@@ -38,7 +38,8 @@ export function string_to_substituted(str: string): string {
 
 const SNAKE_COMBINING_MARK_PATTERN = /\p{M}/gu
 const SNAKE_SEPARATOR_PATTERN = /[^\da-z]+/g
-const SNAKE_EDGE_PATTERN = /^_+|_+$/g
+// The separator pass has already collapsed every run of underscores, so each edge holds at most one
+const SNAKE_EDGE_PATTERN = /^_|_$/g
 
 // A title reduced to lowercase ASCII letters and digits joined by single underscores, for use as a
 // file name. Accents are dropped rather than the letters they sit on, so ‘Café’ gives ‘cafe’. Different
