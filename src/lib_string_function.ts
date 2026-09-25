@@ -1,6 +1,6 @@
 import {abort_with_error} from "./lib_abort.js"
 import {EMPTY} from "./lib_char_empty.js"
-import {ASTERISK, BACKSLASH, DOLLAR, DOT, HAT, QUESTION, SPACE} from "./lib_char_punctuation.js"
+import {ASTERISK, BACKSLASH, DOLLAR, DOT, HAT, QUESTION, SPACE, UNDERSCORE} from "./lib_char_punctuation.js"
 import type {StringMap, StringObject, StringReplacer} from "./lib_string_types.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 
@@ -34,6 +34,23 @@ export function string_to_substituted(str: string): string {
 
     return code >= SUBSTITUTE_LOWEST && code <= SUBSTITUTE_HIGHEST ? c : QUESTION
   }).join(EMPTY)
+}
+
+const SNAKE_COMBINING_MARK_PATTERN = /\p{M}/gu
+const SNAKE_SEPARATOR_PATTERN = /[^\da-z]+/g
+const SNAKE_EDGE_PATTERN = /^_+|_+$/g
+
+// A title reduced to lowercase ASCII letters and digits joined by single underscores, for use as a
+// file name. Accents are dropped rather than the letters they sit on, so ‘Café’ gives ‘cafe’. Different
+// titles can give the same result, and a title of nothing but punctuation gives the empty string, so a
+// caller naming files this way has to check for both.
+export function string_to_snake_slug(str: string): string {
+  return str
+    .normalize("NFKD")
+    .replaceAll(SNAKE_COMBINING_MARK_PATTERN, EMPTY)
+    .toLowerCase()
+    .replaceAll(SNAKE_SEPARATOR_PATTERN, UNDERSCORE)
+    .replaceAll(SNAKE_EDGE_PATTERN, EMPTY)
 }
 
 export function string_matches_prefix_filter({

@@ -15,6 +15,7 @@ import {
   string_sorter_codepoint,
   string_sorter_locale,
   string_to_printable,
+  string_to_snake_slug,
   string_to_substituted,
   string_wildcard_match,
 } from "../src/lib_string_function.js"
@@ -219,5 +220,33 @@ describe("string_to_substituted", () => {
 
   test("replaces an astral character with a single question mark", () => {
     expect(string_to_substituted("a\u{1F600}b")).toBe("a?b")
+  })
+})
+
+describe("string_to_snake_slug", () => {
+  test("lowercases and joins words with underscores", () => {
+    expect(string_to_snake_slug("Candide Cloud Run")).toBe("candide_cloud_run")
+  })
+
+  test("collapses a run of punctuation and spaces into one underscore", () => {
+    expect(string_to_snake_slug("CI/CD systems")).toBe("ci_cd_systems")
+    expect(string_to_snake_slug("B&Q products")).toBe("b_q_products")
+  })
+
+  test("drops leading and trailing separators", () => {
+    expect(string_to_snake_slug("Candide buckets (estates)")).toBe("candide_buckets_estates")
+    expect(string_to_snake_slug("  What is constraining me? ")).toBe("what_is_constraining_me")
+  })
+
+  test("keeps the letter under an accent", () => {
+    expect(string_to_snake_slug("Café Adrián")).toBe("cafe_adrian")
+  })
+
+  test("gives the same result for titles differing only in case and punctuation", () => {
+    expect(string_to_snake_slug("Ci Cd Systems")).toBe(string_to_snake_slug("CI/CD systems"))
+  })
+
+  test("gives the empty string for a title of nothing but punctuation", () => {
+    expect(string_to_snake_slug("?!")).toBe("")
   })
 })
