@@ -578,7 +578,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-medium",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -594,7 +594,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-high",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -610,7 +610,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-low",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -626,7 +626,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-max",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -642,7 +642,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-none",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -658,7 +658,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-medium",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 400,
     cents_output: 2000,
@@ -674,7 +674,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-high",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 400,
     cents_output: 2000,
@@ -690,7 +690,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-low",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 400,
     cents_output: 2000,
@@ -706,7 +706,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-max",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 400,
     cents_output: 2000,
@@ -722,7 +722,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-none",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 400,
     cents_output: 2000,
@@ -738,7 +738,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-medium",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -754,7 +754,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-high",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -770,7 +770,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-low",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -786,7 +786,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-max",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -802,7 +802,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-none",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -815,15 +815,17 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_openai({reasoning_effort: "none"}),
   },
   {
-    // OpenAI publishes a 1,050,000 window for the GPT-5.6 and GPT-6 families, but prompts
-    // above 922,000 input tokens were rejected when probed through the Codex backend, which
-    // is 1,050,000 less the 128,000 output reserve, so that is the figure recorded for each.
+    // OpenAI publishes a 1,050,000 window for the GPT-5.6 and GPT-6 families. Probing GPT-6
+    // Luna through the Codex backend found 921,858 input tokens the largest prompt accepted and
+    // 921,859 rejected, each confirmed twice; why the limit sits there is not known, and the
+    // other models were not probed. 922,000 is recorded for every entry of both families as a
+    // round figure just above that limit, because callers clamp input with leeway of their own.
     // Astra’s documented efforts are ‘low’ through ‘max’ with no ‘none’, so unlike the
     // GPT-5.6 family there is no non-reasoning variant to offer
     llm_model_name: "gpt-6-astra-medium",
     llm_model_code: "gpt-6-astra",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 1000,
     cents_output: 5000,
@@ -839,7 +841,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-astra-high",
     llm_model_code: "gpt-6-astra",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 1000,
     cents_output: 5000,
@@ -855,7 +857,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-astra-low",
     llm_model_code: "gpt-6-astra",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 1000,
     cents_output: 5000,
@@ -871,7 +873,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-astra-max",
     llm_model_code: "gpt-6-astra",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 1000,
     cents_output: 5000,
@@ -887,7 +889,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-luna-medium",
     llm_model_code: "gpt-6-luna",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 10,
     cents_output: 50,
@@ -903,7 +905,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-luna-high",
     llm_model_code: "gpt-6-luna",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 10,
     cents_output: 50,
@@ -919,7 +921,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-luna-low",
     llm_model_code: "gpt-6-luna",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 10,
     cents_output: 50,
@@ -935,7 +937,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-luna-max",
     llm_model_code: "gpt-6-luna",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 10,
     cents_output: 50,
@@ -951,7 +953,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-luna-none",
     llm_model_code: "gpt-6-luna",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 10,
     cents_output: 50,
@@ -967,7 +969,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-sol-medium",
     llm_model_code: "gpt-6-sol",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1000,
@@ -983,7 +985,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-sol-high",
     llm_model_code: "gpt-6-sol",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1000,
@@ -999,7 +1001,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-sol-low",
     llm_model_code: "gpt-6-sol",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1000,
@@ -1015,7 +1017,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-sol-max",
     llm_model_code: "gpt-6-sol",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1000,
@@ -1031,7 +1033,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-sol-none",
     llm_model_code: "gpt-6-sol",
     llm_api_code: "openai",
-    context_window: 922_000, // the measured input ceiling, not the published 1,050,000
+    context_window: 922_000, // just above the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1000,
