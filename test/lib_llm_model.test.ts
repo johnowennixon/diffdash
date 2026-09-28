@@ -212,9 +212,11 @@ describe("llm_model_get_details", () => {
       [1000, 5000],
     ])
 
-    // Astra’s published window is 1,050,000; the catalogue rounds down rather than up
+    // Astra’s published window is 1,050,000, but the catalogue records the 922,000 input ceiling
+    // measured through the Codex backend rather than the published figure
+    expect(details.map((detail) => detail.context_window)).toEqual([1_000_000, 1_000_000, 1_000_000, 922_000])
+
     for (const detail of details) {
-      expect(detail.context_window).toBe(1_000_000)
       expect(detail.default_reasoning).toBe(true)
     }
   })
