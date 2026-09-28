@@ -212,9 +212,9 @@ describe("llm_model_get_details", () => {
       [1000, 5000],
     ])
 
-    // Astra’s published window is 1,050,000, but the catalogue records 922,000, just above the
+    // Astra’s published window is 1,050,000, but the catalogue records 920,000, just below the
     // 921,858 input limit measured on Luna through the Codex backend
-    expect(details.map((detail) => detail.context_window)).toEqual([1_000_000, 1_000_000, 1_000_000, 922_000])
+    expect(details.map((detail) => detail.context_window)).toEqual([1_000_000, 1_000_000, 1_000_000, 920_000])
 
     for (const detail of details) {
       expect(detail.default_reasoning).toBe(true)
