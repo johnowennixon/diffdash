@@ -3,14 +3,15 @@ import type {LlmListBlend} from "./lib_llm_list.js"
 import type {LlmModelName} from "./lib_llm_model.js"
 import {llm_model_get_choices, llm_model_get_details} from "./lib_llm_model.js"
 
-const model_name_default: LlmModelName = "gpt-6-luna-none"
+const model_name_default: LlmModelName = "gpt-4.1-mini"
 const model_name_options: Array<LlmModelName> = [
   "claude-haiku-4.5",
-  "deepseek-v4.1-flash", // fallback
+  "deepseek-v4.1-flash", // the next best
   "gemini-3.5-flash-lite",
-  "gpt-4.1-mini",
+  "gpt-4.1-mini", // the default
+  "gpt-4.1-mini@openai", // the default, via OpenRouter
   "gpt-5-mini-minimal",
-  "gpt-6-luna-none", // the best
+  "gpt-6-luna-none",
 ]
 
 // Weighted from the last forty commits in jet: the diff DiffDash posts runs to around ten times
