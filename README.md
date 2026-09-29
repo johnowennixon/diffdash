@@ -120,7 +120,7 @@ diffdash --language af  # Afrikaans
 diffdash --llm-compare
 
 # Specify the LLM model by name
-diffdash --llm-model claude-3.5-haiku
+diffdash --llm-model claude-haiku-4.5
 
 # Just output the commit message for use in scripts
 diffdash --just-output
@@ -152,7 +152,7 @@ All command-line arguments are optional.
 | `--language CODE` | choose the language for commit messages (defaults to 'en' for English) |
 | `--llm-list` | display a list of available Large Language Models and exit |
 | `--llm-compare` | compare the generated messages from all models - but do not commit |
-| `--llm-model MODEL` | choose the LLM model by name (the default is normally best) |
+| `--llm-model MODEL` | choose the Large Language Model by name (defaults to ‘gpt-4.1-mini’) |
 | `--llm-excludes MODELS` | models to exclude from comparison (comma separated) |
 | `--approve-secrets` | request approval before committing suspected secrets |
 | `--no-redact-secrets` | bypass redacting suspected secrets in diffs sent to the LLM |
