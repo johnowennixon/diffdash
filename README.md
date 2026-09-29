@@ -36,7 +36,7 @@ The default LLM model is **gpt-4.1-mini** from OpenAI.
 It is a deliberately conservative choice: it is fast and inexpensive, and in testing it always produced a correctly formatted message.
 Its weakness is accuracy on larger changes, where it sometimes describes moved or restructured code as new.
 
-The recommended next best model is **deepseek-v4.1-flash** from DeepSeek.
+The best model so far appears to be **deepseek-v4.1-flash** from DeepSeek, though it has not yet been fully tested.
 In a September 2026 comparison on sixteen real commits it was one of the most accurate models, and it often explained more about why a change was made, though on small changes it tends to hedge.
 It reasons by default and does not use structured JSON, and DeepSeek charges double its normal rate at weekday peak times.
 Select it for a single run with `--llm-model deepseek-v4.1-flash`, in a configuration file with the `llm_model` key (see below), or for your environment by setting `DIFFDASH_LLM_MODEL`, and supply a `DEEPSEEK_API_KEY`.
