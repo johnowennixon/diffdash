@@ -32,10 +32,11 @@ npm install -g @johnowennixon/diffdash
 
 ## LLM Models
 
-Currently, for this application, the best LLM model is **gpt-4.1-mini** from OpenAI.
+Currently, for this application, the best LLM model is **gpt-6-luna-none** from OpenAI, which is GPT-6 Luna with its reasoning effort set to none.
 It is set as the default model.
-I can only presume they have done a ton of training on diffs.
-I have tested later GPT models but they don't seem to be as good.
+In September 2026 it was compared with other models on sixteen real commits, and it was the most reliable of them: fast, always well formed, and never misleading.
+In particular it did not describe moved or restructured code as new, which the previous default, **gpt-4.1-mini**, often did.
+Its messages can be terse.
 
 ## API Keys
 

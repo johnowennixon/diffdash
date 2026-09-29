@@ -3,17 +3,17 @@ import type {LlmListBlend} from "./lib_llm_list.js"
 import type {LlmModelName} from "./lib_llm_model.js"
 import {llm_model_get_choices, llm_model_get_details} from "./lib_llm_model.js"
 
-const model_name_default: LlmModelName = "gpt-4.1-mini"
+const model_name_default: LlmModelName = "gpt-6-luna-none"
 const model_name_options: Array<LlmModelName> = [
   "claude-haiku-4.5", // fallback
   "deepseek-v4.1-flash",
   "gemini-3.5-flash-lite",
   "gemini-3.8-flash",
   "glm-5.3-flash@z-ai",
-  "gpt-4.1-mini", // the best
-  "gpt-4.1-mini@openai", // the best, via OpenRouter
+  "gpt-4.1-mini",
+  "gpt-4.1-mini@openai", // via OpenRouter
   "gpt-5-mini-minimal", // fallback
-  "gpt-6-luna-none",
+  "gpt-6-luna-none", // the best
   "qwen3.8-flash@alibaba",
 ]
 
