@@ -3,7 +3,7 @@ import {z} from "zod"
 import {ABORT_EXIT_SUCCESS, abort_exit, abort_with_error} from "./lib_abort.js"
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
 import {diffdash_cli_parsed_args} from "./lib_diffdash_cli.js"
-import {DIFFDASH_LLM_BLEND, diffdash_llm_model_details} from "./lib_diffdash_llm.js"
+import {DIFFDASH_LLM_BLEND, diffdash_llm_model_default, diffdash_llm_model_details} from "./lib_diffdash_llm.js"
 import {env_set} from "./lib_env.js"
 import {file_io_read_text} from "./lib_file_io.js"
 import {file_is_file} from "./lib_file_is.js"
@@ -20,6 +20,7 @@ import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 const diffdash_config_file_schema = z
   .object({
     env: z.record(z.string(), z.string()).optional(),
+    llm_model: z.string().optional(),
     extra_prompts: z.string().array().optional(),
   })
   .strict()
@@ -89,6 +90,7 @@ function diffdash_config_files_read_merged(): DiffDashConfigFile {
 
   return {
     env: {...user_config.env, ...project_config.env},
+    llm_model: project_config.llm_model ?? user_config.llm_model,
     extra_prompts: [...(user_config.extra_prompts ?? []), ...(project_config.extra_prompts ?? [])],
   }
 }
@@ -149,7 +151,10 @@ export function diffdash_config_get(): DiffDashConfig {
 
   const language_name = language_get_name_from_code(language)
 
-  const llm_config = llm_config_get({llm_model_details: diffdash_llm_model_details, llm_model_name: llm_model})
+  // Precedence: CLI flag, then config file, then the default (which itself honours DIFFDASH_LLM_MODEL)
+  const llm_model_name = llm_model ?? config_file.llm_model ?? diffdash_llm_model_default
+
+  const llm_config = llm_config_get({llm_model_details: diffdash_llm_model_details, llm_model_name})
   const all_llm_configs = llm_config_get_all({llm_model_details: diffdash_llm_model_details, llm_excludes})
 
   debug_channels.llm_prompts = debug_llm_prompts

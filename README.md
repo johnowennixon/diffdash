@@ -39,7 +39,7 @@ Its weakness is accuracy on larger changes, where it sometimes describes moved o
 The recommended next best model is **deepseek-v4.1-flash** from DeepSeek.
 In a September 2026 comparison on sixteen real commits it was one of the two most accurate models, and it often explained more about why a change was made, though on small changes it tends to hedge.
 It reasons by default and does not use structured JSON, and DeepSeek charges double its normal rate at weekday peak times.
-Select it for a single run with `--llm-model deepseek-v4.1-flash`, or for your environment by setting `DIFFDASH_LLM_MODEL`, and supply a `DEEPSEEK_API_KEY`.
+Select it for a single run with `--llm-model deepseek-v4.1-flash`, in a configuration file with the `llm_model` key (see below), or for your environment by setting `DIFFDASH_LLM_MODEL`, and supply a `DEEPSEEK_API_KEY`.
 
 The other of the two, **gpt-6-luna-none**, is not recommended.
 On a fifth to a third of the commits in two repositories, mostly small ones, it wrote only a summary line and left out the explanation, so its message failed validation.
@@ -175,6 +175,7 @@ DiffDash reads two optional `.diffdash.json5` files: a user-level file in your h
 | Key | Description |
 | --- | ----------- |
 | `env` | environment variables to set (such as an LLM API key) |
+| `llm_model` | the LLM model to use when `--llm-model` is not given |
 | `extra_prompts` | extra instruction lines added to the LLM prompts |
 
 For example:
@@ -184,6 +185,7 @@ For example:
   env: {
     OPENAI_API_KEY: "sk-...",
   },
+  llm_model: "deepseek-v4.1-flash",
   extra_prompts: [
     "Mention the Jira ticket number if one appears in the diff.",
   ],
@@ -193,9 +195,12 @@ For example:
 When both files exist they are merged:
 
 * `env` entries merge per variable name, with the project file overriding the user file. Variables only set in the user file still apply.
+* `llm_model` from the project file overrides the one from the user file.
 * `extra_prompts` lines are concatenated, user-level lines first, then project-level lines.
 
 `env` entries from either file always take precedence over values already present in the real environment.
+
+The model is chosen from `--llm-model` first, then `llm_model` from the configuration files, then `DIFFDASH_LLM_MODEL` from the real environment, and finally the built-in default. Setting `DIFFDASH_LLM_MODEL` inside `env` has no effect, because the command line is read before the configuration files are applied, so use `llm_model` instead.
 
 An API key is best kept in the user-level `~/.diffdash.json5`, where it can never be committed. If you put an API key in a project-level `.diffdash.json5`, add the file to your `.gitignore`.
 
