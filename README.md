@@ -38,6 +38,12 @@ In September 2026 it was compared with other models on sixteen real commits, and
 In particular it did not describe moved or restructured code as new, which the previous default, **gpt-4.1-mini**, often did.
 Its messages can be terse.
 
+If OpenAI can not be used, the recommended fallback is **deepseek-v4.1-flash** from DeepSeek.
+In the same comparison it was about as accurate as the default, it was fast, and it often explained more about why a change was made, though on small changes it tends to hedge.
+It reasons by default and does not use structured JSON, and DeepSeek charges double its normal rate at weekday peak times.
+Select it for a single run with `--llm-model deepseek-v4.1-flash`, or for your environment by setting `DIFFDASH_LLM_MODEL`, and supply a `DEEPSEEK_API_KEY`.
+This is separate from the `--fallback` option, which supplies a commit message to use when the LLM fails.
+
 ## API Keys
 
 DiffDash requires at least one API key for an LLM provider. These must be provided as environment variables.
