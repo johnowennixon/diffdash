@@ -5,6 +5,9 @@ import {EMPTY} from "./lib_char_empty.js"
 
 export const git_message_schema = z.object({
   summary_line: z.string().describe("A single sentence giving a concise summary of the changes."),
+  // Deliberately no minimum length. A ‘.min(2)’ was tried in September 2026 to stop GPT-6 Luna leaving the list
+  // empty, but it padded the list with empty and junk lines instead, and Anthropic’s structured output does not
+  // enforce the minimum, so its shorter replies failed this schema outright.
   extra_lines: z
     .array(z.string().describe("Another sentence giving more information about the changes."))
     .describe("More information about the changes."),
