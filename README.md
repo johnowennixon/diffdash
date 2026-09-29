@@ -37,12 +37,9 @@ It is a deliberately conservative choice: it is fast and inexpensive, and in tes
 Its weakness is accuracy on larger changes, where it sometimes describes moved or restructured code as new.
 
 The recommended next best model is **deepseek-v4.1-flash** from DeepSeek.
-In a September 2026 comparison on sixteen real commits it was one of the two most accurate models, and it often explained more about why a change was made, though on small changes it tends to hedge.
+In a September 2026 comparison on sixteen real commits it was one of the most accurate models, and it often explained more about why a change was made, though on small changes it tends to hedge.
 It reasons by default and does not use structured JSON, and DeepSeek charges double its normal rate at weekday peak times.
 Select it for a single run with `--llm-model deepseek-v4.1-flash`, in a configuration file with the `llm_model` key (see below), or for your environment by setting `DIFFDASH_LLM_MODEL`, and supply a `DEEPSEEK_API_KEY`.
-
-The other of the two, **gpt-6-luna-none**, is not recommended.
-On a fifth to a third of the commits in two repositories, mostly small ones, it wrote only a summary line and left out the explanation, so its message failed validation.
 
 ## API Keys
 

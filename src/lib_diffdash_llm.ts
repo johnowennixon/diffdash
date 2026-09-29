@@ -11,6 +11,13 @@ const model_name_options: Array<LlmModelName> = [
   "gpt-4.1-mini", // the default
   "gpt-4.1-mini@openai", // the default, via OpenRouter
   "gpt-5-mini-minimal",
+  // Promising but not fully tested. In September 2026 it wrote a well-formed message for all 22 commits of one
+  // small repository, and was nearly as accurate as the best models on sixteen harder commits, though its messages
+  // sometimes leave out a change a reader would want to know about. It has not yet been run across a larger history.
+  "gpt-5.6-luna-none",
+  // Not recommended. It was among the most accurate models in the September 2026 comparison, but on a fifth to a
+  // third of the commits in two repositories, mostly small ones, it wrote only a summary line with no explanation,
+  // so the message failed validation. Requiring two extra lines in the schema made it pad with empty or junk lines.
   "gpt-6-luna-none",
 ]
 
