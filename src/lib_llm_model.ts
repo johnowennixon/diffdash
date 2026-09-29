@@ -312,7 +312,7 @@ export const LLM_MODEL_DETAILS = [
     // ‘deepseek-flash’ is DeepSeek’s id for V4.1 Flash; the retired ‘deepseek-v4-flash’ name
     // is still accepted but routes here and is billed at this price. DeepSeek bills peak and
     // off-peak (peak 01:00-04:00 and 06:00-10:00 UTC on weekdays, double these rates), and
-    // these are the off-peak rates, which cover the UK working day. V4 Pro is superseded: it
+    // these are the off-peak rates, so a UK weekday morning costs double. V4 Pro is superseded: it
     // is less capable than this model and several times the price, so it is not catalogued
     llm_model_name: "deepseek-v4.1-flash",
     llm_model_code: "deepseek-flash",
@@ -413,8 +413,6 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_openrouter({only: "z-ai"}),
   },
   {
-    // Z.ai is running a 50% promotion until 2026-09-09, so OpenRouter currently bills 7.5/25.
-    // These are the list prices it reverts to, deliberately kept rather than tracked down
     llm_model_name: "glm-5.3-flash@z-ai",
     llm_model_code: "z-ai/glm-5.3-flash",
     llm_api_code: "openrouter",
