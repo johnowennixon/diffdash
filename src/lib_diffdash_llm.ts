@@ -8,7 +8,6 @@ const model_name_options: Array<LlmModelName> = [
   "claude-haiku-4.5",
   "deepseek-v4.1-flash", // fallback
   "gemini-3.5-flash-lite",
-  "gemini-3.8-flash",
   "gpt-4.1-mini",
   "gpt-5-mini-minimal",
   "gpt-6-luna-none", // the best
