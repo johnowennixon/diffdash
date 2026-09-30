@@ -183,12 +183,12 @@ describe("llm_model_get_details", () => {
 
   test("contains the pending models and reasoning variants", () => {
     const details = llm_model_get_details({
-      llm_model_names: ["claude-fable-5.1-high", "claude-sonnet-5-low", "gpt-5.6-sol-medium", "grok-4.7-high"],
+      llm_model_names: ["claude-fable-5.1-high", "claude-sonnet-5.5-low", "gpt-5.6-sol-medium", "grok-4.7-high"],
     })
 
     expect(details.map((detail) => detail.llm_model_name)).toEqual([
       "claude-fable-5.1-high",
-      "claude-sonnet-5-low",
+      "claude-sonnet-5.5-low",
       "gpt-5.6-sol-medium",
       "grok-4.7-high",
     ])
@@ -285,8 +285,8 @@ describe("llm_model_get_details", () => {
     ])
   })
 
-  test("prices GPT-6 Sol and Luna at OpenAI’s permanent rates", () => {
-    const details = llm_model_get_details({llm_model_names: ["gpt-6-luna-none", "gpt-6-sol-medium"]})
+  test("prices GPT-6 Luna at OpenAI’s permanent rate", () => {
+    const details = llm_model_get_details({llm_model_names: ["gpt-6-luna-none"]})
 
     expect(
       details.map((detail) => [
@@ -297,13 +297,10 @@ describe("llm_model_get_details", () => {
         detail.cents_cache_write,
         detail.aaii_4_3_2,
       ]),
-    ).toEqual([
-      ["gpt-6-luna", 10, 50, 1, 12.5, 37],
-      ["gpt-6-sol", 200, 1000, 20, 250, 48],
-    ])
+    ).toEqual([["gpt-6-luna", 10, 50, 1, 12.5, 37]])
 
-    // Unlike Astra, both accept ‘none’, so each has a non-reasoning variant
-    expect(details.map((detail) => detail.default_reasoning)).toEqual([false, true])
+    // Unlike Astra and GPT-6.1 Sol, Luna accepts ‘none’, so it has a non-reasoning variant
+    expect(details.map((detail) => detail.default_reasoning)).toEqual([false])
   })
 
   test("prices GPT-5.6 Sol at OpenAI’s list rate", () => {
