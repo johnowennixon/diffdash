@@ -2,6 +2,7 @@ import {describe, expect, test} from "#test-harness"
 
 import type {LlmModelDetail} from "../src/lib_llm_model.js"
 import {
+  LLM_MODEL_DETAILS,
   llm_model_find_detail,
   llm_model_get_choices,
   llm_model_get_details,
@@ -249,6 +250,39 @@ describe("llm_model_get_details", () => {
 
     // The details come back in catalogue order rather than the order requested
     expect(details.map((detail) => detail.aaii_4_3_2)).toEqual([53, 58, 53, undefined, 38, 45])
+  })
+
+  test("prices Sonnet 5.5 and GPT-6.1 Sol at their vendors’ list rates", () => {
+    const details = llm_model_get_details({llm_model_names: ["claude-sonnet-5.5-high", "gpt-6.1-sol-medium"]})
+
+    expect(
+      details.map((detail) => [
+        detail.llm_model_code,
+        detail.cents_input,
+        detail.cents_output,
+        detail.cents_cache_read,
+        detail.cents_cache_write,
+        detail.aaii_4_3_2,
+      ]),
+    ).toEqual([
+      ["claude-sonnet-5-5", 200, 1000, 20, 400, 56],
+      ["gpt-6.1-sol", 200, 1000, 10, 250, 52],
+    ])
+  })
+
+  test("offers no non-reasoning variant of Sonnet 5.5 or GPT-6.1 Sol", () => {
+    const names = LLM_MODEL_DETAILS.map((detail) => detail.llm_model_name)
+
+    expect(names.filter((name) => name.startsWith("claude-sonnet-5.5-"))).toEqual([
+      "claude-sonnet-5.5-high",
+      "claude-sonnet-5.5-low",
+    ])
+    expect(names.filter((name) => name.startsWith("gpt-6.1-sol-"))).toEqual([
+      "gpt-6.1-sol-medium",
+      "gpt-6.1-sol-high",
+      "gpt-6.1-sol-low",
+      "gpt-6.1-sol-max",
+    ])
   })
 
   test("prices GPT-6 Sol and Luna at OpenAI’s permanent rates", () => {
