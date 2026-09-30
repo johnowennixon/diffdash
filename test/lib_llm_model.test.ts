@@ -242,12 +242,13 @@ describe("llm_model_get_details", () => {
         "claude-opus-5.5-high",
         "gpt-6-astra-medium",
         "mercury-2.5",
+        "mimo-v2.6-flash",
         "qwen3.8-max@alibaba",
       ],
     })
 
     // The details come back in catalogue order rather than the order requested
-    expect(details.map((detail) => detail.aaii_4_3_2)).toEqual([53, 58, 53, undefined, 45])
+    expect(details.map((detail) => detail.aaii_4_3_2)).toEqual([53, 58, 53, undefined, 38, 45])
   })
 
   test("prices GPT-6 Sol and Luna at OpenAI’s permanent rates", () => {

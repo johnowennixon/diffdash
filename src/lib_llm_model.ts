@@ -1261,8 +1261,6 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_openrouter({only: "inception"}),
   },
   {
-    // Artificial Analysis has scored Pro but not Flash, so the index figure is absent rather
-    // than inherited from its sibling
     llm_model_name: "mimo-v2.6-flash",
     llm_model_code: "xiaomi/mimo-v2.6-flash",
     llm_api_code: "openrouter",
@@ -1272,7 +1270,7 @@ export const LLM_MODEL_DETAILS = [
     cents_output: 28,
     cents_cache_read: 0.28,
     cents_cache_write: undefined,
-    aaii_4_3_2: undefined,
+    aaii_4_3_2: 38,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
