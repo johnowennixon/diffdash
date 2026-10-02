@@ -1,4 +1,6 @@
 import {afterAll, beforeAll, describe, expect, spyOn, test} from "#test-harness"
+import {LF} from "../src/lib_char_control.js"
+import {EMPTY} from "../src/lib_char_empty.js"
 import type {LlmListLoaded} from "../src/lib_llm_list.js"
 import {
   llm_list_coding_cents,
@@ -130,6 +132,16 @@ describe("llm_list_models", () => {
     expect(table).not.toContain("BLEND")
     expect(table).not.toContain("TOKEN")
     expect(notes()).toContain("WORKLOAD is the cost of a million input tokens")
+  })
+
+  test("puts reasoning and the score after the context, and the loaded column last", () => {
+    const table = render({model: detail, loaded: workload})
+    const heading_line = table.split(LF).find((line) => line.includes("NAME")) ?? EMPTY
+    const order = ["NAME", "API", "CONTEXT", "REASONING", "AAII", "INPUT", "OUTPUT", "READ", "CODING", "WORKLOAD"]
+    const positions = order.map((heading) => heading_line.indexOf(heading))
+
+    expect(positions.every((position) => position >= 0)).toBe(true)
+    expect(positions).toEqual(positions.toSorted((a, b) => a - b))
   })
 
   test("leaves out the loaded column and its note when there is no workload", () => {
