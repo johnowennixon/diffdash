@@ -1,9 +1,12 @@
-import {describe, expect, test} from "#test-harness"
+import {ArgumentParser} from "argparse"
+
+import {afterAll, beforeAll, describe, expect, test} from "#test-harness"
 
 import {ansi_strip} from "../src/lib_ansi.js"
 import {
   cli_boolean_always,
   cli_boolean_default,
+  cli_fill_paragraphs,
   cli_integer_default,
   cli_list_append_optional,
   cli_list_positional,
@@ -227,5 +230,99 @@ describe("cli_make_argument_parser", () => {
     expect(() => cli_make_argument_parser({cli_schema: nested_schema, description: "Test"})).toThrow(
       "Cannot nest a mutually exclusive group inside another",
     )
+  })
+})
+
+function fill_prose(prose: string): string {
+  return `<${prose}>`
+}
+
+describe("cli_fill_paragraphs", () => {
+  test("joins a run of prose lines and fills it as one paragraph", () => {
+    expect(cli_fill_paragraphs({text: "one\ntwo", indent: "", fill_prose})).toBe("<one two>")
+  })
+
+  test("separates paragraphs with a single blank line, however many were written", () => {
+    expect(cli_fill_paragraphs({text: "one\n\n\n\ntwo", indent: "", fill_prose})).toBe("<one>\n\n<two>")
+  })
+
+  test("keeps indented lines as written, behind the section indent", () => {
+    const text = "Examples:\n  prog --alpha\n  prog --beta"
+    expect(cli_fill_paragraphs({text, indent: "  ", fill_prose})).toBe("<Examples:>\n    prog --alpha\n    prog --beta")
+  })
+
+  test("drops blank lines at either end", () => {
+    expect(cli_fill_paragraphs({text: "\n\none\n\n", indent: "", fill_prose})).toBe("<one>")
+  })
+})
+
+// argparse reads the help width from this, so pinning it makes the wrapping the same on every terminal
+const COLUMNS = "COLUMNS"
+
+describe("cli_make_argument_parser with an epilog", () => {
+  let columns_saved: string | undefined
+
+  beforeAll(() => {
+    columns_saved = process.env[COLUMNS]
+    process.env[COLUMNS] = "52"
+  })
+
+  afterAll(() => {
+    if (columns_saved === undefined) {
+      delete process.env[COLUMNS]
+    } else {
+      process.env[COLUMNS] = columns_saved
+    }
+  })
+
+  const cli_schema = {
+    commands: cli_meg_required(
+      {do_alpha: cli_boolean_always({help: "run alpha"})},
+      {description: "This must be given, as it is the only command so far, and this sentence is long enough to wrap."},
+    ),
+  }
+
+  const epilog = `The first paragraph is long enough that it has to be wrapped onto more than one line at this width.
+
+The second paragraph stands apart.
+
+Examples:
+  demo --do-alpha --with-a-very-long-option-that-must-never-be-wrapped`
+
+  function make_help(): string {
+    const parser = cli_make_argument_parser({cli_schema, description: "Test - parser", epilog})
+    parser.color = false
+    return parser.format_help()
+  }
+
+  test("wraps each epilog paragraph to the width and keeps the blank lines between them", () => {
+    const help = make_help()
+    expect(help).toContain(
+      "The first paragraph is long enough that it has to\nbe wrapped onto more than one line at this width.\n\nThe second paragraph stands apart.\n\nExamples:\n",
+    )
+  })
+
+  test("keeps an indented example line whole, however long", () => {
+    expect(make_help()).toContain("\n  demo --do-alpha --with-a-very-long-option-that-must-never-be-wrapped\n")
+  })
+
+  test("puts the epilog after the group sections", () => {
+    const help = make_help()
+    expect(help.indexOf("commands:")).toBeLessThan(help.indexOf("The first paragraph"))
+  })
+
+  test("still wraps a group description within its section indent", () => {
+    expect(make_help()).toContain(
+      "commands:\n  This must be given, as it is the only command\n  so far, and this sentence is long enough to\n  wrap.\n",
+    )
+  })
+
+  test("renders a one-line description exactly as argparse’s own formatter does", () => {
+    const description = "A one-line description that is long enough to need wrapping at this width."
+    const ours = cli_make_argument_parser({cli_schema: {}, description})
+    const theirs = new ArgumentParser({prog: ours.prog, description, allow_abbrev: false})
+    ours.color = false
+    theirs.color = false
+    expect(ours.format_help()).toBe(theirs.format_help())
   })
 })

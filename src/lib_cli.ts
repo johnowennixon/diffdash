@@ -1,6 +1,7 @@
 import type {ArgumentGroup, ArgumentOptions, ArgumentParserOptions, MutuallyExclusiveGroup, Namespace} from "argparse"
-import {ArgumentParser} from "argparse"
+import {ArgumentParser, HelpFormatter} from "argparse"
 
+import {LF} from "./lib_char_control.js"
 import {EMPTY} from "./lib_char_empty.js"
 import {ASTERISK, DASH, PLUS, QUESTION, SPACE, UNDERSCORE} from "./lib_char_punctuation.js"
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
@@ -339,14 +340,78 @@ function cli_recursive_parse<U extends CliSchema>({
   return result as CliParsedArgs<U>
 }
 
+type CliFillText = (text: string, width: number, indent: string) => string
+
+// argparse publishes no hook for reflowing paragraphs, so this borrows its own filler, the method that
+// its RawDescriptionHelpFormatter overrides in the same way, to keep the width and indent it chooses
+const cli_fill_text_base = (HelpFormatter.prototype as unknown as {_fill_text: CliFillText})._fill_text
+
+export function cli_fill_paragraphs({
+  text,
+  indent,
+  fill_prose,
+}: {
+  text: string
+  indent: string
+  fill_prose: (prose: string) => string
+}): string {
+  // Blank lines separate paragraphs, and a line starting with whitespace (such as an example) is kept as
+  // written. Every other run of lines is joined and wrapped.
+  const parts: Array<string> = []
+  let prose: Array<string> = []
+
+  function cli_fill_paragraphs_flush(): void {
+    if (prose.length > 0) {
+      parts.push(fill_prose(prose.join(SPACE)))
+      prose = []
+    }
+  }
+
+  for (const line of text.split(LF)) {
+    if (line.trim() === EMPTY) {
+      cli_fill_paragraphs_flush()
+      if (parts.length > 0 && parts.at(-1) !== EMPTY) {
+        parts.push(EMPTY)
+      }
+    } else if (/^\s/.test(line)) {
+      cli_fill_paragraphs_flush()
+      parts.push(indent + line.trimEnd())
+    } else {
+      prose.push(line.trim())
+    }
+  }
+
+  cli_fill_paragraphs_flush()
+
+  if (parts.at(-1) === EMPTY) {
+    parts.pop()
+  }
+
+  return parts.join(LF)
+}
+
+class CliHelpFormatter extends HelpFormatter {
+  _fill_text(text: string, width: number, indent: string): string {
+    const fill_prose = (prose: string): string => cli_fill_text_base.call(this, prose, width, indent)
+    return cli_fill_paragraphs({text, indent, fill_prose})
+  }
+}
+
 export function cli_make_argument_parser({
   cli_schema,
   description,
+  epilog,
 }: {
   cli_schema: CliSchema
   description: string
+  epilog?: string
 }): ArgumentParser {
-  const argument_parser_options = {description, allow_abbrev: false} as unknown as ArgumentParserOptions
+  const argument_parser_options = {
+    description,
+    epilog,
+    formatter_class: CliHelpFormatter,
+    allow_abbrev: false,
+  } as unknown as ArgumentParserOptions
 
   const parser = new ArgumentParser(argument_parser_options)
 
@@ -358,13 +423,15 @@ export function cli_make_argument_parser({
 export function cli_make_parser<T extends CliSchema>({
   cli_schema,
   description,
+  epilog,
 }: {
   cli_schema: T
   description: string
+  epilog?: string
 }): {
   parsed_args: CliParsedArgs<T>
 } {
-  const parser = cli_make_argument_parser({cli_schema, description})
+  const parser = cli_make_argument_parser({cli_schema, description, epilog})
 
   const namespace = parser.parse_args()
 
