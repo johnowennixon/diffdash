@@ -2,7 +2,7 @@ import type {ArgumentGroup, ArgumentOptions, ArgumentParserOptions, MutuallyExcl
 import {ArgumentParser} from "argparse"
 
 import {EMPTY} from "./lib_char_empty.js"
-import {ASTERISK, DASH, PLUS, QUESTION, UNDERSCORE} from "./lib_char_punctuation.js"
+import {ASTERISK, DASH, PLUS, QUESTION, SPACE, UNDERSCORE} from "./lib_char_punctuation.js"
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
 import type {TypeInferExpand} from "./lib_type_infer.js"
 
@@ -30,6 +30,13 @@ type CliMeg<V extends CliSchema> = {
   kind: "meg"
   options: CliOptions
   value: V
+  title?: string
+  description?: string
+}
+
+type CliParamsMeg = {
+  title?: string
+  description: string
 }
 
 type CliParamsHelp = {
@@ -158,12 +165,12 @@ export function cli_list_append_optional(params: CliParamsMetavar): CliList {
   return {kind: "list_append", options, value: []}
 }
 
-export function cli_meg_optional<T extends CliSchema>(meg_schema: T): CliMeg<T> {
-  return {kind: "meg", options: {required: false}, value: meg_schema}
+export function cli_meg_optional<T extends CliSchema>(meg_schema: T, params?: CliParamsMeg): CliMeg<T> {
+  return {kind: "meg", options: {required: false}, value: meg_schema, ...params}
 }
 
-export function cli_meg_required<T extends CliSchema>(meg_schema: T): CliMeg<T> {
-  return {kind: "meg", options: {required: true}, value: meg_schema}
+export function cli_meg_required<T extends CliSchema>(meg_schema: T, params?: CliParamsMeg): CliMeg<T> {
+  return {kind: "meg", options: {required: true}, value: meg_schema, ...params}
 }
 
 type CliParsedArgsOld<T extends CliSchema> = {
@@ -213,13 +220,74 @@ function cli_omit<T, K extends keyof T>(obj: T, key_to_omit: K): Omit<T, K> {
   return rest
 }
 
-function cli_add_keys({
-  cli_schema,
-  parser_group,
+function cli_add_argument({
+  key,
+  cli,
+  container,
 }: {
-  cli_schema: CliSchema
-  parser_group: ArgumentGroup | MutuallyExclusiveGroup
+  key: string
+  cli: CliGeneric<unknown>
+  container: ArgumentGroup | MutuallyExclusiveGroup
 }): void {
+  const key_amended = cli.options.positional === true ? key : `--${key.replaceAll(UNDERSCORE, DASH)}`
+
+  const options = cli_omit(cli.options, "positional")
+
+  switch (cli.kind) {
+    case "string":
+    case "choice":
+      container.add_argument(key_amended, {...options})
+      break
+    case "integer":
+      container.add_argument(key_amended, {...options, type: "int"})
+      break
+    case "boolean":
+      container.add_argument(key_amended, {...options, action: "store_true"})
+      break
+    case "list_space":
+      // An nargs already present in the options (e.g. ‘*’ for an optional positional list) wins
+      container.add_argument(key_amended, {nargs: PLUS, ...options})
+      break
+    case "list_append":
+      container.add_argument(key_amended, {...options, action: "append"})
+      break
+    case "meg":
+      // argparse forbids nesting a mutually exclusive group inside another
+      throw new Error("Cannot nest a mutually exclusive group inside another")
+    default:
+      throw new Error("Unknown argument kind")
+  }
+}
+
+function cli_add_meg({key, cli, parser}: {key: string; cli: CliMeg<CliSchema>; parser: ArgumentParser}): void {
+  // Each group gets a help section of its own, headed by its title or else by its schema key.
+  // The usage line is built from the arguments alone, so the section has no effect on it.
+  const argument_group = parser.add_argument_group({
+    title: cli.title ?? key.replaceAll(UNDERSCORE, SPACE),
+    description: cli.description,
+  })
+
+  const mutually_exclusive_group = argument_group.add_mutually_exclusive_group({
+    required: cli.options.required === true,
+  })
+
+  const meg_schema = cli.value
+
+  for (const meg_key in meg_schema) {
+    if (!Object.hasOwn(meg_schema, meg_key)) {
+      continue
+    }
+
+    const meg_cli = meg_schema[meg_key]
+    if (!meg_cli) {
+      continue
+    }
+
+    cli_add_argument({key: meg_key, cli: meg_cli, container: mutually_exclusive_group})
+  }
+}
+
+function cli_add_keys({cli_schema, parser}: {cli_schema: CliSchema; parser: ArgumentParser}): void {
   for (const key in cli_schema) {
     if (!Object.hasOwn(cli_schema, key)) {
       continue
@@ -230,45 +298,10 @@ function cli_add_keys({
       continue
     }
 
-    const key_amended = cli.options.positional === true ? key : `--${key.replaceAll(UNDERSCORE, DASH)}`
-
-    const options = cli_omit(cli.options, "positional")
-
-    switch (cli.kind) {
-      case "string":
-      case "choice":
-        parser_group.add_argument(key_amended, {...options})
-        break
-      case "integer":
-        parser_group.add_argument(key_amended, {...options, type: "int"})
-        break
-      case "boolean":
-        parser_group.add_argument(key_amended, {...options, action: "store_true"})
-        break
-      case "list_space":
-        // An nargs already present in the options (e.g. ‘*’ for an optional positional list) wins
-        parser_group.add_argument(key_amended, {nargs: PLUS, ...options})
-        break
-      case "list_append":
-        parser_group.add_argument(key_amended, {...options, action: "append"})
-        break
-      case "meg": {
-        // argparse forbids nesting a mutually exclusive group inside another, so only a
-        // full ArgumentGroup (never a MutuallyExclusiveGroup) can open one.
-        if (!("add_mutually_exclusive_group" in parser_group)) {
-          throw new Error("Cannot nest a mutually exclusive group inside another")
-        }
-        const mutually_exclusive_group = parser_group.add_mutually_exclusive_group({
-          required: cli.options.required === true,
-        })
-        cli_add_keys({
-          cli_schema: cli.value as CliSchema,
-          parser_group: mutually_exclusive_group,
-        })
-        break
-      }
-      default:
-        throw new Error("Unknown argument kind")
+    if (cli.kind === "meg") {
+      cli_add_meg({key, cli: cli as CliMeg<CliSchema>, parser})
+    } else {
+      cli_add_argument({key, cli, container: parser})
     }
   }
 }
@@ -306,6 +339,22 @@ function cli_recursive_parse<U extends CliSchema>({
   return result as CliParsedArgs<U>
 }
 
+export function cli_make_argument_parser({
+  cli_schema,
+  description,
+}: {
+  cli_schema: CliSchema
+  description: string
+}): ArgumentParser {
+  const argument_parser_options = {description, allow_abbrev: false} as unknown as ArgumentParserOptions
+
+  const parser = new ArgumentParser(argument_parser_options)
+
+  cli_add_keys({cli_schema, parser})
+
+  return parser
+}
+
 export function cli_make_parser<T extends CliSchema>({
   cli_schema,
   description,
@@ -315,11 +364,7 @@ export function cli_make_parser<T extends CliSchema>({
 }): {
   parsed_args: CliParsedArgs<T>
 } {
-  const argument_parser_options = {description, allow_abbrev: false} as unknown as ArgumentParserOptions
-
-  const parser = new ArgumentParser(argument_parser_options)
-
-  cli_add_keys({cli_schema, parser_group: parser})
+  const parser = cli_make_argument_parser({cli_schema, description})
 
   const namespace = parser.parse_args()
 
