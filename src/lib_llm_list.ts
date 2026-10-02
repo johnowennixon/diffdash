@@ -75,8 +75,8 @@ export function llm_list_dollars_text(cents: number): string {
   return DOLLAR + (cents / 100).toFixed(2)
 }
 
-// The token price is mostly cache reads at a fraction of a cent, so two places would show the
-// cheapest models as nothing at all
+// Cache reads, and the token price that is mostly cache reads, run at a fraction of a cent, so two
+// places would show the cheapest models as nothing at all
 export function llm_list_dollars_text_fine(cents: number): string {
   return DOLLAR + (cents / 100).toFixed(3)
 }
@@ -104,7 +104,7 @@ export function llm_list_models({
     const tui_context = context_window.toString()
     const tui_input = llm_list_dollars_text(cents_input)
     const tui_output = llm_list_dollars_text(cents_output)
-    const tui_read = llm_list_dollars_text(detail.cents_cache_read)
+    const tui_read = llm_list_dollars_text_fine(detail.cents_cache_read)
     const tui_blend = llm_list_dollars_text(cents_blend)
     const tui_token = llm_list_dollars_text_fine(cents_token)
     const tui_aaii = tui_none_dash(detail.aaii_4_3_2)

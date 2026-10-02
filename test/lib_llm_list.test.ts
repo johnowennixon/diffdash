@@ -1,13 +1,16 @@
-import {describe, expect, test} from "#test-harness"
+import {afterAll, beforeAll, describe, expect, spyOn, test} from "#test-harness"
 
 import {
   llm_list_blend_cents,
   llm_list_context_text,
   llm_list_dollars_text,
   llm_list_dollars_text_fine,
+  llm_list_models,
   llm_list_token_cents,
 } from "../src/lib_llm_list.js"
 import type {LlmModelDetail} from "../src/lib_llm_model.js"
+import * as stdio from "../src/lib_stdio_write.js"
+import * as tell from "../src/lib_tell.js"
 
 const detail: LlmModelDetail = {
   llm_model_name: "test-model",
@@ -78,6 +81,36 @@ describe("llm_list_dollars_text", () => {
     expect(llm_list_dollars_text(0.3)).toBe("$0.00")
     expect(llm_list_dollars_text_fine(0.3)).toBe("$0.003")
     expect(llm_list_dollars_text_fine(73)).toBe("$0.730")
+  })
+})
+
+describe("llm_list_models", () => {
+  let write: ReturnType<typeof spyOn>
+  let info: ReturnType<typeof spyOn>
+  let warning: ReturnType<typeof spyOn>
+
+  beforeAll(() => {
+    write = spyOn(stdio, "stdio_write_stdout_linefeed").mockImplementation(tell.tell_nowhere)
+    info = spyOn(tell, "tell_info").mockImplementation(tell.tell_nowhere)
+    warning = spyOn(tell, "tell_warning").mockImplementation(tell.tell_nowhere)
+  })
+
+  afterAll(() => {
+    write.mockRestore()
+    info.mockRestore()
+    warning.mockRestore()
+  })
+
+  test("shows the cache read price in tenths of a cent", () => {
+    write.mockClear()
+    llm_list_models({
+      llm_model_details: [{...detail, cents_cache_read: 0.7}],
+      llm_list_blend: {tokens_input: 1, tokens_output: 1},
+    })
+
+    const table = String(write.mock.calls[0]?.[0])
+    expect(table).toContain("$0.007")
+    expect(table).not.toContain("$0.01 ")
   })
 })
 
