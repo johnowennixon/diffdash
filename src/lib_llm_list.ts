@@ -53,6 +53,17 @@ export function llm_list_coding_cents(detail: LlmModelDetail): number {
   )
 }
 
+// Cheapest first. The sort is stable, so models at the same price keep their catalogue order
+export function llm_list_sort_coding(llm_model_details: Array<LlmModelDetail>): Array<LlmModelDetail> {
+  return llm_model_details.toSorted((a, b) => llm_list_coding_cents(a) - llm_list_coding_cents(b))
+}
+
+// Highest score first. A model Artificial Analysis has not scored counts as below every score, so
+// it goes to the end, and the stable sort keeps equal scores in catalogue order
+export function llm_list_sort_aaii(llm_model_details: Array<LlmModelDetail>): Array<LlmModelDetail> {
+  return llm_model_details.toSorted((a, b) => (b.aaii_4_3_2 ?? -1) - (a.aaii_4_3_2 ?? -1))
+}
+
 // A context window as people say it: ‘1M’, ‘500K’, ‘128K’. The catalogue already holds metric
 // figures, so this is division rather than rounding
 export function llm_list_context_text(context_window: number): string {

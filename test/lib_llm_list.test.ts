@@ -7,6 +7,8 @@ import {
   llm_list_dollars_text_fine,
   llm_list_loaded_cents,
   llm_list_models,
+  llm_list_sort_aaii,
+  llm_list_sort_coding,
 } from "../src/lib_llm_list.js"
 import type {LlmModelDetail} from "../src/lib_llm_model.js"
 import * as stdio from "../src/lib_stdio_write.js"
@@ -148,5 +150,42 @@ describe("llm_list_loaded_cents", () => {
 
   test("gives the input price when nothing comes back", () => {
     expect(llm_list_loaded_cents({detail, output_per_input: 0})).toBe(100)
+  })
+})
+
+function named(llm_model_name: string, overrides: Partial<LlmModelDetail>): LlmModelDetail {
+  return {...detail, llm_model_name, ...overrides}
+}
+
+function names(llm_model_details: Array<LlmModelDetail>): Array<string> {
+  return llm_model_details.map((model) => model.llm_model_name)
+}
+
+describe("llm_list_sort_coding", () => {
+  test("puts the cheapest coding price first and keeps ties in their original order", () => {
+    const models = [
+      named("dear", {cents_cache_read: 300}),
+      named("cheap-a", {cents_cache_read: 10}),
+      named("middling", {cents_cache_read: 100}),
+      named("cheap-b", {cents_cache_read: 10}),
+    ]
+
+    expect(names(llm_list_sort_coding(models))).toEqual(["cheap-a", "cheap-b", "middling", "dear"])
+    expect(names(models)).toEqual(["dear", "cheap-a", "middling", "cheap-b"])
+  })
+})
+
+describe("llm_list_sort_aaii", () => {
+  test("puts the highest score first, unscored models last, and keeps ties in their original order", () => {
+    const models = [
+      named("unscored", {aaii_4_3_2: undefined}),
+      named("low", {aaii_4_3_2: 10}),
+      named("high-a", {aaii_4_3_2: 50}),
+      named("zero", {aaii_4_3_2: 0}),
+      named("high-b", {aaii_4_3_2: 50}),
+    ]
+
+    expect(names(llm_list_sort_aaii(models))).toEqual(["high-a", "high-b", "low", "zero", "unscored"])
+    expect(names(models)).toEqual(["unscored", "low", "high-a", "zero", "high-b"])
   })
 })
