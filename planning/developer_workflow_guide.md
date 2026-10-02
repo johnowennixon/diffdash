@@ -42,6 +42,8 @@ After adding/deleting any program or library file in `src`, run `docbot` to see 
 You can then execute `docbot` with other options to generate missing documentation or to prune unneeded documentation.
 If you significantly alter a program or library file in `src`, delete the markdown file and re-generate with Docbot.
 Do not just delete and re-generate the markdown after every edit - only if you assess the current documentation as stale.
+Read a newly generated paragraph against the source file before committing it.
+If it is wrong, delete it and regenerate it with a different `--llm-model`, rather than editing it.
 These paragraphs of documentation will be assembled into `planning/source_files.md` and then on to `CLAUDE.md` and `AGENTS.md` etc. by running `jn_agent_repo.js --do-build-memory` - do not update these files yourself.
 If you alter any documentation, please mention this in your summary.
 
