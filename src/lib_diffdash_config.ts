@@ -3,7 +3,12 @@ import {z} from "zod"
 import {ABORT_EXIT_SUCCESS, abort_exit, abort_with_error} from "./lib_abort.js"
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
 import {diffdash_cli_parsed_args} from "./lib_diffdash_cli.js"
-import {DIFFDASH_LLM_BLEND, diffdash_llm_model_default, diffdash_llm_model_details} from "./lib_diffdash_llm.js"
+import {
+  DIFFDASH_LLM_LOADED_HEADING,
+  diffdash_llm_loaded_cents,
+  diffdash_llm_model_default,
+  diffdash_llm_model_details,
+} from "./lib_diffdash_llm.js"
 import {env_set} from "./lib_env.js"
 import {file_io_read_text} from "./lib_file_io.js"
 import {file_is_file} from "./lib_file_is.js"
@@ -136,7 +141,11 @@ export function diffdash_config_get(): DiffDashConfig {
   }
 
   if (llm_list) {
-    llm_list_models({llm_model_details: diffdash_llm_model_details, llm_list_blend: DIFFDASH_LLM_BLEND})
+    llm_list_models({
+      llm_model_details: diffdash_llm_model_details,
+      loaded_heading: DIFFDASH_LLM_LOADED_HEADING,
+      loaded_cents: diffdash_llm_loaded_cents,
+    })
     abort_exit(ABORT_EXIT_SUCCESS)
   }
 

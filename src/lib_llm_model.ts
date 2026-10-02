@@ -143,7 +143,7 @@ export type LlmModelDetail = {
   // Prompt-cache prices in cents per million: a read is what a cached prefix costs in place of
   // the input price, a write is what storing it costs. Every provider publishes a read price;
   // the write is undefined where the provider charges nothing beyond the input price to store,
-  // and the token blend then uses the input price in its place
+  // and the coding price then uses the input price in its place
   cents_cache_read: number
   cents_cache_write: number | undefined
   // The Artificial Analysis Intelligence Index, mirroring the Notion ‘AAII 4.3.2’ column. Scores

@@ -1,12 +1,12 @@
 import {afterAll, beforeAll, describe, expect, spyOn, test} from "#test-harness"
 
 import {
-  llm_list_blend_cents,
+  llm_list_coding_cents,
   llm_list_context_text,
   llm_list_dollars_text,
   llm_list_dollars_text_fine,
+  llm_list_loaded_cents,
   llm_list_models,
-  llm_list_token_cents,
 } from "../src/lib_llm_list.js"
 import type {LlmModelDetail} from "../src/lib_llm_model.js"
 import * as stdio from "../src/lib_stdio_write.js"
@@ -29,7 +29,7 @@ const detail: LlmModelDetail = {
   provider_options: undefined,
 }
 
-describe("llm_list_token_cents", () => {
+describe("llm_list_coding_cents", () => {
   test("matches the Notion Token $ formula when both cache prices are known", () => {
     // Opus 5 in dollars: 0.5 × 0.9685 + 10 × 0.0152 + 25 × 0.0029 + 5 × 0.0134 = 0.77575
     const opus: LlmModelDetail = {
@@ -40,13 +40,13 @@ describe("llm_list_token_cents", () => {
       cents_cache_write: 1000,
     }
 
-    expect(llm_list_token_cents(opus)).toBeCloseTo(77.575, 6)
+    expect(llm_list_coding_cents(opus)).toBeCloseTo(77.575, 6)
   })
 
   test("falls back to the input price for an undefined cache write, as the formula does", () => {
     // 100 × 0.9685 (read) + 100 × 0.0152 (write falls back to input) + 400 × 0.0029 + 100 × 0.0134
-    expect(llm_list_token_cents(detail)).toBeCloseTo(100.87, 6)
-    expect(llm_list_token_cents({...detail, cents_cache_read: 10})).toBeCloseTo(13.705, 6)
+    expect(llm_list_coding_cents(detail)).toBeCloseTo(100.87, 6)
+    expect(llm_list_coding_cents({...detail, cents_cache_read: 10})).toBeCloseTo(13.705, 6)
   })
 
   test("weights the token mix so the four shares sum to one", () => {
@@ -61,7 +61,7 @@ describe("llm_list_token_cents", () => {
       cents_cache_write: 300,
     }
 
-    expect(llm_list_token_cents(flat)).toBeCloseTo(300, 6)
+    expect(llm_list_coding_cents(flat)).toBeCloseTo(300, 6)
   })
 })
 
@@ -101,36 +101,35 @@ describe("llm_list_models", () => {
     warning.mockRestore()
   })
 
-  test("shows the cache read price in tenths of a cent", () => {
+  function render(loaded_cents: (model: LlmModelDetail) => number, model: LlmModelDetail = detail): string {
     write.mockClear()
-    llm_list_models({
-      llm_model_details: [{...detail, cents_cache_read: 0.7}],
-      llm_list_blend: {tokens_input: 1, tokens_output: 1},
-    })
+    llm_list_models({llm_model_details: [model], loaded_heading: "WORKLOAD", loaded_cents})
+    return String(write.mock.calls[0]?.[0])
+  }
 
-    const table = String(write.mock.calls[0]?.[0])
+  test("shows the cache read price in tenths of a cent", () => {
+    const table = render(() => 0, {...detail, cents_cache_read: 0.7})
     expect(table).toContain("$0.007")
     expect(table).not.toContain("$0.01 ")
   })
+
+  test("heads the loaded column with the caller’s name and fills it from the caller’s function", () => {
+    const table = render(() => 1234)
+    expect(table).toContain("WORKLOAD")
+    expect(table).toContain("$12.34")
+    expect(table).toContain("CODING")
+    expect(table).not.toContain("BLEND")
+    expect(table).not.toContain("TOKEN")
+  })
 })
 
-describe("llm_list_blend_cents", () => {
-  test("weights the two prices by the token counts", () => {
-    expect(llm_list_blend_cents({detail, llm_list_blend: {tokens_input: 3, tokens_output: 1}})).toBe(175)
+describe("llm_list_loaded_cents", () => {
+  test("adds the output price scaled by the output tokens per input token, with no divisor", () => {
+    expect(llm_list_loaded_cents({detail, output_per_input: 1 / 4})).toBe(200)
+    expect(llm_list_loaded_cents({detail, output_per_input: 5})).toBe(2100)
   })
 
-  test("gives the input price when nothing is sent back", () => {
-    expect(llm_list_blend_cents({detail, llm_list_blend: {tokens_input: 1, tokens_output: 0}})).toBe(100)
-  })
-
-  test("gives the output price when nothing is sent in", () => {
-    expect(llm_list_blend_cents({detail, llm_list_blend: {tokens_input: 0, tokens_output: 1}})).toBe(400)
-  })
-
-  test("an output-heavy blend costs more than an input-heavy one", () => {
-    const input_heavy = llm_list_blend_cents({detail, llm_list_blend: {tokens_input: 10, tokens_output: 1}})
-    const output_heavy = llm_list_blend_cents({detail, llm_list_blend: {tokens_input: 1, tokens_output: 10}})
-
-    expect(output_heavy).toBeGreaterThan(input_heavy)
+  test("gives the input price when nothing comes back", () => {
+    expect(llm_list_loaded_cents({detail, output_per_input: 0})).toBe(100)
   })
 })
