@@ -1,5 +1,5 @@
 import {afterAll, beforeAll, describe, expect, spyOn, test} from "#test-harness"
-
+import type {LlmListLoaded} from "../src/lib_llm_list.js"
 import {
   llm_list_coding_cents,
   llm_list_context_text,
@@ -101,25 +101,42 @@ describe("llm_list_models", () => {
     warning.mockRestore()
   })
 
-  function render(loaded_cents: (model: LlmModelDetail) => number, model: LlmModelDetail = detail): string {
+  const workload: LlmListLoaded = {heading: "WORKLOAD", cents: () => 1234}
+
+  function render({model, loaded}: {model: LlmModelDetail; loaded: LlmListLoaded | undefined}): string {
     write.mockClear()
-    llm_list_models({llm_model_details: [model], loaded_heading: "WORKLOAD", loaded_cents})
+    info.mockClear()
+    llm_list_models({llm_model_details: [model], loaded})
     return String(write.mock.calls[0]?.[0])
   }
 
+  function notes(): string {
+    return info.mock.calls.map((call: Array<unknown>) => String(call[0])).join(" ")
+  }
+
   test("shows the cache read price in tenths of a cent", () => {
-    const table = render(() => 0, {...detail, cents_cache_read: 0.7})
+    const table = render({model: {...detail, cents_cache_read: 0.7}, loaded: undefined})
     expect(table).toContain("$0.007")
     expect(table).not.toContain("$0.01 ")
   })
 
   test("heads the loaded column with the caller’s name and fills it from the caller’s function", () => {
-    const table = render(() => 1234)
+    const table = render({model: detail, loaded: workload})
     expect(table).toContain("WORKLOAD")
     expect(table).toContain("$12.34")
     expect(table).toContain("CODING")
     expect(table).not.toContain("BLEND")
     expect(table).not.toContain("TOKEN")
+    expect(notes()).toContain("WORKLOAD is the cost of a million input tokens")
+  })
+
+  test("leaves out the loaded column and its note when there is no workload", () => {
+    const table = render({model: detail, loaded: undefined})
+    expect(table).not.toContain("WORKLOAD")
+    expect(table).not.toContain("$12.34")
+    expect(table).toContain("CODING")
+    expect(notes()).not.toContain("is the cost of a million input tokens")
+    expect(notes()).toContain("CODING weights the prices")
   })
 })
 

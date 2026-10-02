@@ -13,6 +13,12 @@ import {LEFT, RIGHT, TuiTable} from "./lib_tui_table.js"
 // for one consumer can be the expensive choice for another
 export type LlmListLoadedCents = (detail: LlmModelDetail) => number
 
+// The loaded column is headed by the name of the consumer whose work it prices
+export type LlmListLoaded = {
+  heading: string
+  cents: LlmListLoadedCents
+}
+
 export function llm_list_loaded_cents({
   detail,
   output_per_input,
@@ -67,27 +73,30 @@ export function llm_list_dollars_text_fine(cents: number): string {
   return DOLLAR + (cents / 100).toFixed(3)
 }
 
-// The loaded column is headed by the name of the consumer whose work it prices, beside the
-// CODING column that prices a coding agent’s work
+// A caller with no particular workload of its own passes no loaded column, leaving the CODING
+// column, which prices a coding agent’s work, as the only computed price
 export function llm_list_models({
   llm_model_details,
-  loaded_heading,
-  loaded_cents,
+  loaded,
 }: {
   llm_model_details: Array<LlmModelDetail>
-  loaded_heading: string
-  loaded_cents: LlmListLoadedCents
+  loaded: LlmListLoaded | undefined
 }): void {
-  const headings = ["NAME", "API", "CONTEXT", "INPUT", "OUTPUT", "READ", loaded_heading, "CODING", "AAII", "REASONING"]
-  const alignments: Array<HorizontalAlignment> = [LEFT, LEFT, RIGHT, RIGHT, RIGHT, RIGHT, RIGHT, RIGHT, RIGHT, LEFT]
+  const headings = ["NAME", "API", "CONTEXT", "INPUT", "OUTPUT", "READ"]
+  const alignments: Array<HorizontalAlignment> = [LEFT, LEFT, RIGHT, RIGHT, RIGHT, RIGHT]
+
+  if (loaded !== undefined) {
+    headings.push(loaded.heading)
+    alignments.push(RIGHT)
+  }
+
+  headings.push("CODING", "AAII", "REASONING")
+  alignments.push(RIGHT, RIGHT, LEFT)
 
   const table = new TuiTable({headings, alignments, compact: true})
 
   for (const detail of llm_model_details) {
     const {llm_model_name, llm_api_code, context_window, cents_input, cents_output, default_reasoning} = detail
-
-    const cents_loaded = loaded_cents(detail)
-    const cents_coding = llm_list_coding_cents(detail)
 
     const tui_name = llm_model_name
     const tui_api = llm_api_code
@@ -95,23 +104,17 @@ export function llm_list_models({
     const tui_input = llm_list_dollars_text(cents_input)
     const tui_output = llm_list_dollars_text(cents_output)
     const tui_read = llm_list_dollars_text_fine(detail.cents_cache_read)
-    const tui_loaded = llm_list_dollars_text(cents_loaded)
-    const tui_coding = llm_list_dollars_text_fine(cents_coding)
+    const tui_coding = llm_list_dollars_text_fine(llm_list_coding_cents(detail))
     const tui_aaii = tui_none_dash(detail.aaii_4_3_2)
     const tui_reasoning = default_reasoning ? "True" : "False"
 
-    const row = [
-      tui_name,
-      tui_api,
-      tui_context,
-      tui_input,
-      tui_output,
-      tui_read,
-      tui_loaded,
-      tui_coding,
-      tui_aaii,
-      tui_reasoning,
-    ]
+    const row = [tui_name, tui_api, tui_context, tui_input, tui_output, tui_read]
+
+    if (loaded !== undefined) {
+      row.push(llm_list_dollars_text(loaded.cents(detail)))
+    }
+
+    row.push(tui_coding, tui_aaii, tui_reasoning)
 
     table.push(row)
   }
@@ -120,7 +123,13 @@ export function llm_list_models({
 
   tell_info(`This is a total of ${llm_model_details.length} models.`)
   tell_info("Prices are per million tokens; READ is the prompt-cache read price.")
-  tell_info(`${loaded_heading} is the cost of a million input tokens loaded with the output they typically bring back.`)
+
+  if (loaded !== undefined) {
+    tell_info(
+      `${loaded.heading} is the cost of a million input tokens loaded with the output they typically bring back.`,
+    )
+  }
+
   tell_info("CODING weights the prices as a coding-agent session spends them, mostly on cache reads.")
   tell_info("AAII is the Artificial Analysis Intelligence Index, version 4.3.2.")
   tell_warning("Prices are best effort and are liable to change - always double-check with your LLM API provider.")
