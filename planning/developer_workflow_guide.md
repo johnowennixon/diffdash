@@ -44,6 +44,10 @@ If you significantly alter a program or library file in `src`, delete the markdo
 Do not just delete and re-generate the markdown after every edit - only if you assess the current documentation as stale.
 Read a newly generated paragraph against the source file before committing it.
 If it is wrong, delete it and regenerate it with a different `--llm-model`, rather than editing it.
+Docbot does not read the source file alone: its prompt has the model read up to four of the files it imports, and tells the model not to document what they provide, but models do not always obey.
+So a claim that the source file does not support may describe a feature of one of its imports rather than being invented.
+For example, a program’s paragraph once said it “reports success unless that note is turned off”, which is true only because `lib_tell` lets `TELL_OKAY` suppress the final “Okay”.
+Before judging such a claim wrong, check the imports, and add `--debug-llm-tools` when generating to see which files the model read.
 These paragraphs of documentation will be assembled into `planning/source_files.md` and then on to `CLAUDE.md` and `AGENTS.md` etc. by running `jn_agent_repo.js --do-build-memory` - do not update these files yourself.
 If you alter any documentation, please mention this in your summary.
 
