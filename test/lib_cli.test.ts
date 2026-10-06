@@ -255,6 +255,35 @@ describe("cli_make_argument_parser", () => {
     expect(parser.parse_args(["a", "b"])).toEqual({paths: ["a", "b"]})
   })
 
+  test("refuses a space-separated list option alongside a positional argument", () => {
+    const schema = {
+      names: cli_list_space_optional({help: "h", metavar: "NAME"}),
+      path: cli_string_positional_required({help: "h", metavar: "PATH"}),
+    }
+    expect(() => cli_make_argument_parser({cli_schema: schema, description: "Test"})).toThrow(
+      "The space-separated list option ‘--names’ would consume the positional arguments ‘path’",
+    )
+  })
+
+  test("refuses a space-separated list option inside a group alongside a positional list", () => {
+    const schema = {
+      choice: cli_meg_optional({names: cli_list_space_optional({help: "h", metavar: "NAME"})}),
+      paths: cli_list_positional({help: "h"}),
+    }
+    expect(() => cli_make_argument_parser({cli_schema: schema, description: "Test"})).toThrow(
+      "The space-separated list option ‘--names’ would consume the positional arguments ‘paths’",
+    )
+  })
+
+  test("accepts a repeatable list option alongside a positional argument", () => {
+    const schema = {
+      names: cli_list_append_optional({help: "h", metavar: "NAME"}),
+      path: cli_string_positional_required({help: "h", metavar: "PATH"}),
+    }
+    const parser = cli_make_argument_parser({cli_schema: schema, description: "Test"})
+    expect(parser.parse_args(["--names", "a", "p", "--names", "b"])).toEqual({names: ["a", "b"], path: "p"})
+  })
+
   test("refuses a group nested inside another", () => {
     const nested_schema = {
       outer: cli_meg_optional({inner: cli_meg_optional({flag: cli_boolean_always({help: "h"})})}),

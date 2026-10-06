@@ -3,8 +3,9 @@ import {ArgumentParser, HelpFormatter} from "argparse"
 
 import {LF} from "./lib_char_control.js"
 import {EMPTY} from "./lib_char_empty.js"
-import {ASTERISK, DASH, PLUS, QUESTION, SPACE, UNDERSCORE} from "./lib_char_punctuation.js"
+import {ASTERISK, COMMA, DASH, PLUS, QUESTION, SPACE, UNDERSCORE} from "./lib_char_punctuation.js"
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
+import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 import type {TypeInferExpand} from "./lib_type_infer.js"
 
 type CliKind = "string" | "integer" | "boolean" | "choice" | "list_space" | "list_append" | "meg"
@@ -293,6 +294,41 @@ function cli_add_meg({key, cli, parser}: {key: string; cli: CliMeg<CliSchema>; p
   }
 }
 
+function cli_flatten_entries(cli_schema: CliSchema): Array<[string, CliGeneric<unknown>]> {
+  const entries: Array<[string, CliGeneric<unknown>]> = []
+
+  for (const [key, cli] of Object.entries(cli_schema)) {
+    if (cli.kind === "meg") {
+      entries.push(...cli_flatten_entries((cli as CliMeg<CliSchema>).value))
+    } else {
+      entries.push([key, cli])
+    }
+  }
+
+  return entries
+}
+
+// A space-separated list takes every following argument up to the next option, so the positional arguments
+// would end up inside it unless they came first or followed a ‘--’
+function cli_check_list_space_positional(cli_schema: CliSchema): void {
+  const entries = cli_flatten_entries(cli_schema)
+
+  const positionals = entries.filter(([, cli]) => cli.options.positional === true).map(([key]) => qss(key))
+
+  if (positionals.length === 0) {
+    return
+  }
+
+  for (const [key, cli] of entries) {
+    if (cli.kind === "list_space" && cli.options.positional !== true) {
+      const option = `--${key.replaceAll(UNDERSCORE, DASH)}`
+      throw new Error(
+        `The space-separated list option ${qss(option)} would consume the positional arguments ${positionals.join(COMMA + SPACE)} - use cli_list_append_optional`,
+      )
+    }
+  }
+}
+
 function cli_add_keys({cli_schema, parser}: {cli_schema: CliSchema; parser: ArgumentParser}): void {
   for (const key in cli_schema) {
     if (!Object.hasOwn(cli_schema, key)) {
@@ -417,6 +453,8 @@ export function cli_make_argument_parser({
     formatter_class: CliHelpFormatter,
     allow_abbrev: false,
   } as unknown as ArgumentParserOptions
+
+  cli_check_list_space_positional(cli_schema)
 
   const parser = new ArgumentParser(argument_parser_options)
 
