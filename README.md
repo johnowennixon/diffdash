@@ -150,7 +150,7 @@ All command-line arguments are optional.
 | `--llm-list` | display a list of available Large Language Models and exit |
 | `--llm-compare` | compare the generated messages from all models - but do not commit |
 | `--llm-model MODEL` | choose the Large Language Model by name (defaults to ‘gpt-4.1-mini’) |
-| `--llm-excludes MODELS` | models to exclude from comparison (comma separated) |
+| `--llm-excludes MODELS` | models to exclude from comparison (space separated) |
 | `--approve-secrets` | request approval before committing suspected secrets |
 | `--no-redact-secrets` | bypass redacting suspected secrets in diffs sent to the LLM |
 | `--show-redacted` | list each redacted secret as well as reporting how many there were |

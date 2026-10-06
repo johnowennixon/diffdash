@@ -51,9 +51,9 @@ describe("llm_access_available", () => {
   })
 
   test("excludes match the API code as well as the model name", () => {
-    expect(llm_access_available({llm_model_details, llm_model_name, llm_excludes: "openai"})).toBe(false)
-    expect(llm_access_available({llm_model_details, llm_model_name, llm_excludes: "gpt"})).toBe(false)
-    expect(llm_access_available({llm_model_details, llm_model_name, llm_excludes: "claude"})).toBe(true)
-    expect(llm_access_available({llm_model_details, llm_model_name, llm_excludes: "claude, openai"})).toBe(false)
+    expect(llm_access_available({llm_model_details, llm_model_name, llm_excludes: ["openai"]})).toBe(false)
+    expect(llm_access_available({llm_model_details, llm_model_name, llm_excludes: ["gpt"]})).toBe(false)
+    expect(llm_access_available({llm_model_details, llm_model_name, llm_excludes: ["claude"]})).toBe(true)
+    expect(llm_access_available({llm_model_details, llm_model_name, llm_excludes: ["claude", "openai"]})).toBe(false)
   })
 })

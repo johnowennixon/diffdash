@@ -1,5 +1,4 @@
 import {abort_with_error} from "./lib_abort.js"
-import {COMMA} from "./lib_char_punctuation.js"
 import type {LlmApiCode} from "./lib_llm_api.js"
 import {llm_api_get_api_key, llm_api_get_api_key_env} from "./lib_llm_api.js"
 import type {LlmModelDetail} from "./lib_llm_model.js"
@@ -21,7 +20,7 @@ export function llm_access_available({
   llm_model_details: Array<LlmModelDetail>
   llm_model_name: string
   llm_include?: string
-  llm_excludes?: string
+  llm_excludes?: Array<string>
 }): boolean {
   const detail = llm_model_find_detail({llm_model_details, llm_model_name})
 
@@ -38,9 +37,7 @@ export function llm_access_available({
   }
 
   if (llm_excludes) {
-    const llm_excludes_array = llm_excludes.split(COMMA).map((exclude) => exclude.trim())
-
-    for (const llm_exclude of llm_excludes_array) {
+    for (const llm_exclude of llm_excludes) {
       if (llm_exclude === llm_api_code || llm_model_name.includes(llm_exclude)) {
         return false
       }

@@ -2,6 +2,7 @@ import {
   cli_boolean_always,
   cli_choice_default,
   cli_choice_optional,
+  cli_list_space_optional,
   cli_make_parser,
   cli_string_optional,
 } from "./lib_cli.js"
@@ -42,7 +43,7 @@ const diffdash_cli_schema = {
     help: `choose the Large Language Model by name (defaults to ${qss(diffdash_llm_model_default)})`,
     choices: diffdash_llm_model_choices,
   }),
-  llm_excludes: cli_string_optional({help: "models to exclude from comparison (comma separated)", metavar: "MODELS"}),
+  llm_excludes: cli_list_space_optional({help: "models to exclude from comparison", metavar: "MODELS"}),
 
   approve_secrets: cli_boolean_always({help: "request approval before committing suspected secrets"}),
   no_redact_secrets: cli_boolean_always({help: "bypass redacting suspected secrets in diffs sent to the LLM"}),
