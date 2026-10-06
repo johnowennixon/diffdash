@@ -247,7 +247,12 @@ function cli_add_argument({
       break
     case "list_space":
       // An nargs already present in the options (e.g. ‘*’ for an optional positional list) wins
-      container.add_argument(key_amended, {nargs: PLUS, ...options})
+      if (cli.options.positional === true) {
+        container.add_argument(key_amended, {nargs: PLUS, ...options})
+      } else {
+        // The default ‘store’ action would let a repeated option silently replace the earlier occurrences
+        container.add_argument(key_amended, {nargs: PLUS, ...options, action: "extend"})
+      }
       break
     case "list_append":
       container.add_argument(key_amended, {...options, action: "append"})

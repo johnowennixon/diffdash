@@ -223,6 +223,38 @@ describe("cli_make_argument_parser", () => {
     expect(parser.parse_args(["--do-alpha", "--json"])).toMatchObject({do_alpha: true, json: true})
   })
 
+  test("merges repeated occurrences of a space-separated list option in the order given", () => {
+    const parser = cli_make_argument_parser({
+      cli_schema: {names: cli_list_space_optional({help: "h", metavar: "NAME"})},
+      description: "Test",
+    })
+    expect(parser.parse_args(["--names", "a", "b", "--names", "c"])).toEqual({names: ["a", "b", "c"]})
+  })
+
+  test("keeps a space-separated list option that is not given as an empty list", () => {
+    const parser = cli_make_argument_parser({
+      cli_schema: {names: cli_list_space_optional({help: "h", metavar: "NAME"})},
+      description: "Test",
+    })
+    expect(parser.parse_args([])).toEqual({names: []})
+  })
+
+  test("leaves the default list unchanged after a parse", () => {
+    const names = cli_list_space_optional({help: "h", metavar: "NAME"})
+    const parser = cli_make_argument_parser({cli_schema: {names}, description: "Test"})
+    parser.parse_args(["--names", "a"])
+    expect(parser.parse_args([])).toEqual({names: []})
+    expect(names.options.default).toEqual([])
+  })
+
+  test("still collects a positional list", () => {
+    const parser = cli_make_argument_parser({
+      cli_schema: {paths: cli_list_positional({help: "h"})},
+      description: "Test",
+    })
+    expect(parser.parse_args(["a", "b"])).toEqual({paths: ["a", "b"]})
+  })
+
   test("refuses a group nested inside another", () => {
     const nested_schema = {
       outer: cli_meg_optional({inner: cli_meg_optional({flag: cli_boolean_always({help: "h"})})}),
