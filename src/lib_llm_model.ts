@@ -210,7 +210,11 @@ export const LLM_MODEL_DETAILS = [
   },
   {
     // Haiku 5.5 is priced by prompt length: these are the rates for a prompt of up to 100,000
-    // tokens, and a longer prompt pays five times as much for input and cache
+    // tokens, and a longer prompt pays five times as much for input and cache.
+    // Its tokenizer is denser than the 3.6 default assumes. A Revisionist run over all 297 commits of
+    // tamename in October 2026 billed 998,892 tokens for 2,358,160 characters, 2.36 to 1, and
+    // Anthropic’s token counter put a lock file at 1.44, below what the prompt truncation’s halving
+    // allows for at 3.6. So the figure here is the measured average rounded down
     llm_model_name: "claude-haiku-5.5-high",
     llm_model_code: "claude-haiku-5-5",
     llm_api_code: "anthropic",
@@ -221,6 +225,7 @@ export const LLM_MODEL_DETAILS = [
     cents_cache_read: 1,
     cents_cache_write: 20,
     aaii_4_3_2: 43,
+    chars_per_token: 2.3,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -237,6 +242,7 @@ export const LLM_MODEL_DETAILS = [
     cents_cache_read: 1,
     cents_cache_write: 20,
     aaii_4_3_2: 43,
+    chars_per_token: 2.3,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -253,6 +259,7 @@ export const LLM_MODEL_DETAILS = [
     cents_cache_read: 1,
     cents_cache_write: 20,
     aaii_4_3_2: 43,
+    chars_per_token: 2.3,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,

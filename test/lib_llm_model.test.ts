@@ -265,10 +265,26 @@ describe("llm_model_get_details", () => {
         detail.cents_cache_read,
         detail.cents_cache_write,
         detail.aaii_4_3_2,
-      ]).toEqual(["claude-haiku-5-5", 10, 50, 1, 20, 43])
+        detail.chars_per_token,
+      ]).toEqual(["claude-haiku-5-5", 10, 50, 1, 20, 43, 2.3])
     }
 
     expect(details.map((detail) => detail.default_reasoning)).toEqual([true, true, false])
+  })
+
+  // The effort variants of one model share its tokenizer, so a figure set on one must be set on them all
+  test("gives every entry for one model code the same chars-per-token figure", () => {
+    const figures = new Map<string, number | undefined>()
+
+    for (const detail of LLM_MODEL_DETAILS as ReadonlyArray<LlmModelDetail>) {
+      const key = `${detail.llm_api_code}:${detail.llm_model_code}`
+
+      if (!figures.has(key)) {
+        figures.set(key, detail.chars_per_token)
+      }
+
+      expect([key, detail.chars_per_token]).toEqual([key, figures.get(key)])
+    }
   })
 
   test("prices Sonnet 5.5 and GPT-6.1 Sol at their vendors’ list rates", () => {
