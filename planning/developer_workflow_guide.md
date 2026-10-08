@@ -34,6 +34,7 @@
   `lib_docbot_clean.test.ts` is the worked example. Spy on the namespace import, not on a named import, because a named import is a binding the spy can not replace.
 * A test that wants to assert on a message uses the same spy and reads its recorded calls, rather than letting the line reach the terminal and checking it by eye.
 * A library that reports through `lib_tell` is the caller’s business to silence; do not add a quiet flag to the library for the sake of its tests.
+* Code that ends the process through `lib_okay` or `lib_dry_run` can still be tested. Spy on `lib_abort`’s `abort_exit` and give it an implementation that throws a sentinel error carrying the exit code, then catch that error and assert on the code. `lib_okay` keeps its failed flag for the life of the process, so within one test file the clean run must come before any failing one. `lib_node_tools_core.test.ts` is the worked example.
 
 ## Docbot documentation
 
