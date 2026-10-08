@@ -13,9 +13,9 @@ import {
   source_scan_line,
 } from "../src/lib_source_scan.js"
 
-// The scan is exercised on a fixture tree first, so that the assertion over this repository below
-// is known to be able to fail. The planted characters are written through named constants or
-// escapes, never inlined, which is the rule the scan enforces.
+// The scan is exercised on a fixture tree here, so that the assertion over this repository in
+// ‘repo_source_scan.test.ts’ is known to be able to fail. The planted characters are written through
+// named constants or escapes, never inlined, which is the rule the scan enforces.
 
 const NO_BREAK_SPACE = "\u{00A0}"
 const ZERO_WIDTH_SPACE = "\u{200B}"
@@ -126,11 +126,5 @@ describe("source_scan_findings", () => {
       "test/planted.test.ts:1:4 contains U+001B",
       "test/planted.test.ts:2:5 contains U+200B",
     ])
-  })
-
-  test("finds nothing in this repository’s source and tests", () => {
-    const repo = join(import.meta.dirname, "..")
-
-    expect(source_scan_findings({root: repo, dirs: ["src", "test"], extension: ".ts"})).toEqual([])
   })
 })
