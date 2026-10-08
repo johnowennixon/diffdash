@@ -252,6 +252,25 @@ describe("llm_model_get_details", () => {
     expect(details.map((detail) => detail.aaii_4_3_2)).toEqual([53, 58, 53, undefined, 38, 45])
   })
 
+  test("prices Haiku 5.5 at its short-prompt rate and offers a non-reasoning variant", () => {
+    const details = llm_model_get_details({
+      llm_model_names: ["claude-haiku-5.5-high", "claude-haiku-5.5-low", "claude-haiku-5.5-none"],
+    })
+
+    for (const detail of details) {
+      expect([
+        detail.llm_model_code,
+        detail.cents_input,
+        detail.cents_output,
+        detail.cents_cache_read,
+        detail.cents_cache_write,
+        detail.aaii_4_3_2,
+      ]).toEqual(["claude-haiku-5-5", 10, 50, 1, 20, 43])
+    }
+
+    expect(details.map((detail) => detail.default_reasoning)).toEqual([true, true, false])
+  })
+
   test("prices Sonnet 5.5 and GPT-6.1 Sol at their vendors’ list rates", () => {
     const details = llm_model_get_details({llm_model_names: ["claude-sonnet-5.5-high", "gpt-6.1-sol-medium"]})
 
@@ -265,7 +284,7 @@ describe("llm_model_get_details", () => {
         detail.aaii_4_3_2,
       ]),
     ).toEqual([
-      ["claude-sonnet-5-5", 200, 1000, 20, 400, 56],
+      ["claude-sonnet-5-5", 200, 1000, 10, 400, 56],
       ["gpt-6.1-sol", 200, 1000, 10, 250, 52],
     ])
   })

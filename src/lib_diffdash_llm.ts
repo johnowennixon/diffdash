@@ -6,7 +6,7 @@ import {llm_model_get_choices, llm_model_get_details} from "./lib_llm_model.js"
 
 const model_name_default: LlmModelName = "gpt-4.1-mini"
 const model_name_options: Array<LlmModelName> = [
-  "claude-haiku-4.5",
+  "claude-haiku-5.5-none",
   "deepseek-v4.1-flash", // apparently the best so far, but not fully tested
   "gemini-3.5-flash-lite",
   "gpt-4.1-mini", // the default
