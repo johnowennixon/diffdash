@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "project": ["src/**/*.ts"],
   "ignore": [],
-  "ignoreBinaries": ["docbot"],
+  "ignoreBinaries": ["check", "docbot"],
   "ignoreDependencies": [],
   "exclude": ["exports", "types"]
 }
