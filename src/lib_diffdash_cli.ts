@@ -6,7 +6,7 @@ import {
   cli_make_parser,
   cli_string_optional,
 } from "./lib_cli.js"
-import {diffdash_llm_model_choices, diffdash_llm_model_default} from "./lib_diffdash_llm.js"
+import {diffdash_llm_model_choices, diffdash_llm_model_default_get} from "./lib_diffdash_llm.js"
 import {LANGUAGE_CODE_ENGLISH, language_get_code_choices} from "./lib_language.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 
@@ -40,7 +40,7 @@ const diffdash_cli_schema = {
   llm_compare: cli_boolean_always({help: "compare the generated messages from all models - but do not commit"}),
   // No default here, so that a model named in a config file can apply when this flag is not given
   llm_model: cli_choice_optional<string>({
-    help: `choose the Large Language Model by name (defaults to ${qss(diffdash_llm_model_default)})`,
+    help: `choose the Large Language Model by name (defaults to ${qss(diffdash_llm_model_default_get())})`,
     choices: diffdash_llm_model_choices,
   }),
   llm_excludes: cli_list_space_optional({help: "models to exclude from comparison", metavar: "MODEL"}),

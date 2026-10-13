@@ -1,11 +1,32 @@
-import {describe, expect, test} from "#test-harness"
+import {afterEach, describe, expect, test} from "#test-harness"
 
-import {diffdash_llm_model_choices, diffdash_llm_model_default} from "../src/lib_diffdash_llm.js"
+import {diffdash_llm_model_choices, diffdash_llm_model_default_get} from "../src/lib_diffdash_llm.js"
 
-describe("diffdash_llm_model_default", () => {
+const ENV_KEY = "DIFFDASH_LLM_MODEL"
+
+const original = process.env[ENV_KEY]
+
+afterEach(() => {
+  if (original === undefined) {
+    delete process.env[ENV_KEY]
+  } else {
+    process.env[ENV_KEY] = original
+  }
+})
+
+describe("diffdash_llm_model_default_get", () => {
   // The CLI offers the choices and defaults to this, so a default missing from the list would be refused
   test("is one of the models on offer", () => {
-    expect(diffdash_llm_model_choices).toContain(diffdash_llm_model_default)
+    delete process.env[ENV_KEY]
+
+    expect(diffdash_llm_model_choices).toContain(diffdash_llm_model_default_get())
+  })
+
+  // A config file’s env entries are applied after this module loads, so the variable must be read when asked for
+  test("honours the environment variable when it is set after loading", () => {
+    process.env[ENV_KEY] = "gemini-3.5-flash-lite"
+
+    expect(diffdash_llm_model_default_get()).toBe("gemini-3.5-flash-lite")
   })
 })
 

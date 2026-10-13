@@ -32,4 +32,7 @@ export const DIFFDASH_LLM_LOADED: LlmListLoaded = {heading: "DIFFDASH", cents: d
 
 export const diffdash_llm_model_details = llm_model_get_details({llm_model_names: model_name_options})
 export const diffdash_llm_model_choices = llm_model_get_choices({llm_model_details: diffdash_llm_model_details})
-export const diffdash_llm_model_default = env_get_substitute("DIFFDASH_LLM_MODEL", model_name_default)
+// Read when called rather than when the module loads, so that a config file’s env entries can set it
+export function diffdash_llm_model_default_get(): string {
+  return env_get_substitute("DIFFDASH_LLM_MODEL", model_name_default)
+}
