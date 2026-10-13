@@ -16,7 +16,7 @@
   * **Constraints:**
     * Must operate in Node.js environment (v24+)
     * Must be written in TypeScript with strict type checking
-    * Must adhere to coding style guidelines defined in planning/coding_style.md
+    * Must adhere to coding style guidelines defined in planning/coding_style_guide.md
     * Must work with Git repositories using simple-git library
     * Must integrate with LLM providers through Vercel AI SDK
 
@@ -44,7 +44,7 @@
 * **Architectural Style and Patterns:**
   * **Modular Monolith:** The application follows a modular design with separate libraries for specific functionalities, organized in a single deployment unit. This architecture was chosen for simplicity, ease of development, and minimal operational complexity while maintaining good separation of concerns.
 
-  * **Functional Programming:** The codebase emphasizes pure functions with minimal side effects, promoting predictability and testability. Most operations return values rather than modifying state.
+  * **Plain Functions in Modules:** Following the coding style guide, the code is written in a simple imperative style as named functions grouped into modules, with a class only where one is clearly needed (such as `Duration`). Helpers take explicit inputs and return values, while the phases in lib_diffdash_sequence perform the side effects.
 
   * **Facade Pattern:** Complex subsystems (Git operations, LLM integration) are wrapped in simplified interfaces to provide a unified API for the core application.
 
@@ -252,6 +252,10 @@
   +---------------------------------------------+
   ```
 
+* **Distribution:**
+  * DiffDash is published to npm and runs under Node.js.
+  * The build also compiles standalone executables with Bun for Linux on x64 and ARM and for macOS on ARM, written to `out/` rather than `dist/` so that they are never published to npm. They serve machines whose Node.js is older than DiffDash requires.
+
 * **Scalability and Availability Considerations:**
   * The application is designed as a single-user tool running locally, so traditional scaling is not a primary concern.
   * Availability depends on external service (LLM API) uptime and network connectivity.
@@ -273,7 +277,7 @@
 
 * **Performance:**
   * The application prioritizes startup performance by minimizing dependencies.
-  * Git commands are executed directly through simple-git to avoid spawning multiple processes.
+  * Git commands are run through simple-git, which starts a `git` process for each command.
   * Prompt construction is optimized to minimize LLM token usage while providing sufficient context.
   * The application uses asynchronous patterns to avoid blocking operations.
   * Trade-off: The application's performance is inherently bounded by LLM API response times.
@@ -288,7 +292,7 @@
 
 * **Maintainability:**
   * Modular design with single-responsibility libraries.
-  * Consistent function naming conventions (snake_case per coding_style.md).
+  * Consistent function naming conventions (snake_case per coding_style_guide.md).
   * Strict TypeScript typing with explicit return types.
   * Clear separation between Git operations, LLM interaction, and user interface.
   * Regular code formatting through Biome.
@@ -328,11 +332,11 @@
   * **Alternatives Considered:** Direct command execution via child_process; libgit2 bindings.
   * **Rationale:** simple-git provides a clean Promise-based API that aligns well with the async/await patterns used throughout the codebase. It abstracts away the complexities of Git command syntax and output parsing while remaining lightweight and focused.
 
-* **Functional Programming Style**
-  * **Decision:** Emphasize pure functions with explicit inputs and outputs.
-  * **Context:** The codebase needs to be maintainable and testable.
-  * **Alternatives Considered:** More object-oriented approach with classes and methods.
-  * **Rationale:** Functional programming promotes code that is easier to reason about, test, and refactor. The codebase's operations naturally fit a transform-data model where each function takes inputs, processes them, and returns outputs with minimal side effects.
+* **Simple Imperative Style**
+  * **Decision:** Write plain named functions with explicit inputs and outputs, grouped into modules, rather than classes or more complex functional programming.
+  * **Context:** The codebase needs to be maintainable and testable, and shares many of its libraries with other projects.
+  * **Alternatives Considered:** More object-oriented approach with classes and methods; a more thoroughly functional style.
+  * **Rationale:** Simple functions are easy to reason about, test, and refactor, and modules replace singleton classes. The coding style guide sets this out for all of the shared code.
 
 * **Multi-Phase Workflow**
   * **Decision:** Structure the application flow as distinct phases (open, add, commit, push).

@@ -13,9 +13,9 @@ This document outlines the sequence of development tasks to transform the curren
 
 ## Documentation
 
-* [ ] Create usage examples with screenshots
+* [x] Create usage examples with screenshots
 * [ ] Create guide for integration with development workflows
 
 ## Performance and Polish
 
-* [ ] Create installation and distribution process
+* [x] Create installation and distribution process
