@@ -3,6 +3,7 @@ import {describe, expect, test} from "#test-harness"
 import {
   datetime_format_local_filename_ymd,
   datetime_format_local_filename_ymdthms,
+  datetime_format_local_iso_ymd_hms,
   datetime_format_local_timestamp_numeric,
   datetime_format_utc_iso_hms,
   datetime_format_utc_iso_ym,
@@ -82,6 +83,20 @@ describe("datetime_format_local_filename_ymd", () => {
 describe("datetime_format_local_filename_ymdthms", () => {
   test("gives digits around a T separator, with no colons to escape", () => {
     expect(datetime_format_local_filename_ymdthms(sample)).toMatch(/^\d{8}T\d{6}$/)
+  })
+})
+
+function pad(value: number): string {
+  return String(value).padStart(2, "0")
+}
+
+describe("datetime_format_local_iso_ymd_hms", () => {
+  // A summer instant, so that under British Summer Time the local reading differs from UTC
+  test("gives the local wall-clock reading", () => {
+    const summer = new Date("2024-07-09T14:25:36.000Z")
+    const date = `${summer.getFullYear()}-${pad(summer.getMonth() + 1)}-${pad(summer.getDate())}`
+    const time = `${pad(summer.getHours())}:${pad(summer.getMinutes())}:${pad(summer.getSeconds())}`
+    expect(datetime_format_local_iso_ymd_hms(summer)).toBe(`${date} ${time}`)
   })
 })
 
