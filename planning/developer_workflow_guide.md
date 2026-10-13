@@ -50,6 +50,7 @@ Read the newly generated paragraph before committing it.
 If it is factually wrong, delete it and regenerate it with a different `--llm-model`, rather than editing it.
 If you significantly alter a program or library file in `src`, delete the markdown file and re-generate with Docbot.
 Do not just delete and re-generate the markdown after every edit - only if you assess the current documentation as stale.
+Size is not the test of staleness. A change that reverses or alters a behaviour the paragraph states, such as an order of precedence, makes it stale however small the diff, so read a module’s paragraph after changing what the module does.
 These paragraphs of documentation will be assembled into `planning/source_files.md` and then on to `CLAUDE.md` and `AGENTS.md` etc. by running `jn_agent_repo.js --do-build-memory` - do not update these files yourself.
 If you alter any documentation, please mention this in your summary.
 
