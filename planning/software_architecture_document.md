@@ -27,8 +27,8 @@
   ```text
   +------------------+     +---------------------+     +------------------+
   |                  |     |                     |     |                  |
-  | CLI Interface    +---->+ Core Application    +---->+ Git Operations   |
-  | (Config Parsing) |     | (Workflow Control)  |     | (simple-git)     |
+  | Configuration    +---->+ Core Application    +---->+ Git Operations   |
+  | (Args and Files) |     | (Workflow Control)  |     | (simple-git)     |
   |                  |     |                     |     |                  |
   +------------------+     +---------------------+     +------------------+
                                  |         ^
@@ -48,28 +48,48 @@
 
   * **Facade Pattern:** Complex subsystems (Git operations, LLM integration) are wrapped in simplified interfaces to provide a unified API for the core application.
 
-  * **Command Pattern:** CLI arguments are processed into command objects that encapsulate all the information needed to perform an operation.
+  * **Single Configuration Object:** Command-line arguments, environment variables and the optional configuration files are resolved once, at startup, into a single DiffDashConfig object that every later phase reads.
 
-  * **Pipeline Pattern:** The main application workflow follows a sequence of distinct phases (open repository, check staged changes, generate message, commit changes, push to remote) forming a processing pipeline.
+  * **Pipeline Pattern:** The main application workflow follows a sequence of distinct phases (open repository, add changes, show status, generate message, commit changes, push to remote) forming a processing pipeline.
 
 ## 3. Component Descriptions
 
-* **CLI Interface (lib_diffdash_config)**
-  * **Responsibility:** Processes command-line arguments and environment variables into a structured configuration object.
-  * **Interfaces:** Exports `process_config()` function that returns a DiffDashConfig object.
-  * **Dependencies:** Relies on lib_arg_infer for argument parsing and lib_llm_config for LLM-specific configuration.
-  * **Key Technologies:** TypeScript, custom argument parsing.
+* **Configuration**
+  * **Configuration Assembly (lib_diffdash_config)**
+    * **Responsibility:** Combines command-line arguments, environment variables and the optional user-level and project-level `.diffdash.json5` files into a single DiffDashConfig object. Also handles `--version` and `--llm-list`, which exit once they have printed.
+    * **Interfaces:** Exports `diffdash_config_get()`, which returns a DiffDashConfig object.
+    * **Dependencies:** lib_tool_config for the configuration files, lib_diffdash_cli for argument parsing, lib_diffdash_llm for the default model, and lib_llm_config for LLM-specific configuration.
+    * **Ordering:** The configuration files are read before the arguments are parsed, so that `--help` can name the model a run would use and where that choice came from. Their `env` entries are then applied to the process environment before any LLM configuration checks which API keys are available.
+    * **Key Technologies:** TypeScript, zod for validating the configuration files.
 
-* **Core Application Flow (lib_diffdash_core)**
-  * **Responsibility:** Orchestrates the overall workflow of the application through a sequence of phases.
-  * **Interfaces:** Exports `sequence_work()` function that coordinates the entire process.
-  * **Dependencies:** Depends on Git utilities, message generation, and user interaction components.
+  * **Argument Parsing (lib_diffdash_cli)**
+    * **Responsibility:** Declares DiffDash’s command-line options and parses them.
+    * **Interfaces:** Exports `diffdash_cli_parse()`, which takes the description of the default model for the help text.
+    * **Dependencies:** lib_cli, a typed schema layer over the argparse library.
+    * **Key Technologies:** argparse.
+
+  * **Configuration Files (lib_tool_config)**
+    * **Responsibility:** Reads a tool’s user-level file from the home directory and its project-level file from the top level of the Git repository, or from the current directory outside a repository. A missing file counts as empty, and a file that fails to parse or validate aborts the run. The same library serves Revisionist.
+    * **Interfaces:** Functions to read both files, to pick a single value with the project file winning, to merge records key by key with the project file winning, to concatenate lists with the user file’s items first, and to resolve a default from an environment variable, then a configuration file, then a built-in value.
+    * **Dependencies:** lib_json5 for parsing and a zod schema supplied by the caller.
+    * **Key Technologies:** JSON5, zod.
+
+  * **Default Model (lib_diffdash_llm)**
+    * **Responsibility:** Lists the models DiffDash offers and resolves the default model.
+    * **Interfaces:** Exports `diffdash_llm_model_default_get()`, which takes the model from `DIFFDASH_LLM_MODEL`, then from the configuration files, then from the built-in default, and reports which source supplied it.
+    * **Dependencies:** lib_tool_config, lib_llm_model.
+    * **Key Technologies:** Configuration management.
+
+* **Core Application Flow (lib_diffdash_sequence)**
+  * **Responsibility:** Orchestrates the overall workflow of the application through a sequence of phases: open, add, status, generate (including the secret check), commit and push.
+  * **Interfaces:** Exports `diffdash_sequence_normal()` for the usual run, `diffdash_sequence_output()` for `--just-output`, and `diffdash_sequence_compare()` for `--llm-compare`. The entry point `diffdash.ts` chooses one of them.
+  * **Dependencies:** Depends on Git utilities, message generation, secret checking, and user interaction components.
   * **Key Technologies:** Async/await, modular function composition.
 
 * **Git Operations**
-  * **Git Repository Access (lib_git_simple_utils)**
-    * **Responsibility:** Provides access to Git repositories and core Git operations.
-    * **Interfaces:** Functions for repository validation, commit retrieval, and remote operations.
+  * **Git Repository Access (lib_git_simple_open)**
+    * **Responsibility:** Opens the Git repository and checks that it is usable.
+    * **Interfaces:** Functions to open the repository, to refuse a bare repository, and to refuse a repository with merge conflicts.
     * **Dependencies:** simple-git library.
     * **Key Technologies:** Git commands, promise-based API.
 
@@ -80,11 +100,29 @@
     * **Key Technologies:** Git diff command, staging operations.
 
 * **Message Generation System**
-  * **Commit Message Generator (lib_git_message_generator)**
-    * **Responsibility:** Coordinates the generation, validation, and formatting of commit messages.
-    * **Interfaces:** Exports `generate_message()` function that returns a formatted commit message.
-    * **Dependencies:** LLM chat module, prompt construction, message validation.
+  * **Secret Check (lib_secret_check)**
+    * **Responsibility:** Scans the staged diff for likely secrets before any of it reaches an LLM, redacts them by default, and can ask the user to approve them.
+    * **Interfaces:** Functions to identify, approve and redact secret-like substrings, and to describe the redactions.
+    * **Dependencies:** magic-regexp, and lib_tui_confirm for approval.
+    * **Key Technologies:** Pattern matching.
+
+  * **Commit Message Generator (lib_git_message_generate)**
+    * **Responsibility:** Builds the prompts within the model’s context window and generates a commit message, as a structured object for models that support structured JSON output and as plain text otherwise.
+    * **Interfaces:** Exports `git_message_build_prompts()` and `git_message_generate_result()`, which returns the generated text or the error, with the time taken.
+    * **Dependencies:** LLM chat module, prompt construction, message schema.
     * **Key Technologies:** Prompt engineering, message formatting.
+
+  * **Message Schema (lib_git_message_schema)**
+    * **Responsibility:** Defines the structured form of a commit message and formats it as text.
+    * **Interfaces:** A zod schema and a formatting function.
+    * **Dependencies:** zod.
+    * **Key Technologies:** Structured LLM output.
+
+  * **Message Decoration (lib_diffdash_add)**
+    * **Responsibility:** Adds the optional prefix or suffix to the summary line, and the footer naming DiffDash, its version and the model used.
+    * **Interfaces:** `diffdash_add_prefix_or_suffix()` and `diffdash_add_footer()`.
+    * **Dependencies:** lib_llm_config.
+    * **Key Technologies:** String formatting.
 
   * **Prompt Construction (lib_git_message_prompt)**
     * **Responsibility:** Builds system and user prompts for LLM interaction.
@@ -93,35 +131,35 @@
     * **Key Technologies:** String formatting, prompt engineering.
 
   * **Message Validation (lib_git_message_validate)**
-    * **Responsibility:** Validates generated messages against quality criteria.
-    * **Interfaces:** Functions to check message format and content quality.
+    * **Responsibility:** Validates generated messages against format rules: length limits, a summary line, a blank line, and bullet points.
+    * **Interfaces:** Functions to return a validation result, or to abort when a message fails.
     * **Dependencies:** None.
     * **Key Technologies:** String processing, validation rules.
 
 * **LLM Integration**
   * **LLM Communication (lib_llm_chat)**
     * **Responsibility:** Handles communication with LLM providers.
-    * **Interfaces:** Exports `call_llm()` function that returns LLM responses.
+    * **Interfaces:** Exports `llm_chat_generate_text()`, `llm_chat_generate_text_result()` and `llm_chat_generate_object()`.
     * **Dependencies:** Vercel AI SDK, LLM provider configurations.
     * **Key Technologies:** API communication, response handling.
 
-  * **LLM Configuration (lib_llm_config)**
-    * **Responsibility:** Manages provider-specific settings and credentials.
-    * **Interfaces:** Functions for provider selection, model defaults, and API key retrieval.
-    * **Dependencies:** Environment variables.
+  * **LLM Configuration (lib_llm_config, lib_llm_access, lib_llm_api, lib_llm_model)**
+    * **Responsibility:** Holds the catalogue of models, builds the configuration for a chosen model, and retrieves the API key for its provider.
+    * **Interfaces:** `llm_config_get()` for one model and `llm_config_get_all()` for every model with an available key, less any `--llm-excludes`, as `--llm-compare` needs.
+    * **Dependencies:** Each provider’s API key comes from its conventional environment variable, which an `env` entry in a configuration file may have set, and otherwise from the credential store in `~/.credentials`.
     * **Key Technologies:** Configuration management.
 
 * **User Interaction**
-  * **Message Display (lib_git_message_ui)**
+  * **Message Display (lib_git_message_display)**
     * **Responsibility:** Presents generated commit messages to users.
-    * **Interfaces:** Functions to format and display messages.
+    * **Interfaces:** `git_message_display()`.
     * **Dependencies:** Terminal UI components.
     * **Key Technologies:** Terminal formatting, text presentation.
 
-  * **User Confirmation (lib_readline_ui)**
+  * **User Confirmation (lib_tui_confirm)**
     * **Responsibility:** Obtains user confirmation for actions.
-    * **Interfaces:** Functions for yes/no prompts.
-    * **Dependencies:** Node.js readline.
+    * **Interfaces:** `tui_confirm()` for yes/no prompts.
+    * **Dependencies:** @inquirer/prompts.
     * **Key Technologies:** Interactive prompts, user input handling.
 
 * **Utility Libraries**
@@ -140,33 +178,38 @@
 ## 4. Data Architecture
 
 * **Data Flow:**
-  1. **Configuration Data:** Command-line arguments flow into a structured DiffDashConfig object.
+  1. **Configuration Data:** The optional user-level and project-level `.diffdash.json5` files, environment variables and command-line arguments are combined into a structured DiffDashConfig object.
   2. **Git Repository Data:** Staged changes information (diffstat, detailed diff) is extracted from Git.
-  3. **Prompt Data:** Git data is formatted into structured prompts for LLM processing.
-  4. **LLM Response Data:** Generated text from LLM is validated and formatted as a commit message.
-  5. **User Input Data:** Confirmation choices determine workflow progression.
-  6. **Commit Message Data:** Final formatted message flows to Git commit operation.
+  3. **Secret Check:** Likely secrets are redacted from the diff unless the user opts out.
+  4. **Prompt Data:** Git data, any extra prompt lines from the configuration files, and the chosen language are formatted into prompts for LLM processing.
+  5. **LLM Response Data:** Generated text from the LLM is validated and decorated with the prefix, suffix and footer to form a commit message.
+  6. **User Input Data:** Confirmation choices determine workflow progression.
+  7. **Commit Message Data:** Final formatted message flows to Git commit operation.
 
 * **Data Storage:**
   * The application operates primarily with in-memory data and does not persist information beyond Git's standard commits.
-  * No database or file-based storage is used directly by the application.
+  * It reads the optional configuration files but never writes them. No database is used.
   * All state is either ephemeral (during a single execution) or handled by Git.
 
 * **Data Model:**
   * **DiffDashConfig:** Structured representation of user-provided configuration and defaults.
-  * **GitMessagePromptDetails:** Contains diffstat and diff information for prompt generation.
-  * **LlmResponse:** Structured representation of LLM API responses with success indicators.
-  * **MessageValidationResult:** Results of commit message validation with potential fixes.
+  * **ToolConfigFiles:** The parsed user-level and project-level configuration files, each with the path it came from.
+  * **GitMessagePromptInputs:** Contains the diffstat, diff, extra prompts and language for prompt generation.
+  * **GitMessageGenerateResult:** The generated text or the error from one LLM call, with the time taken.
+  * **GitMessageValidateResult:** Whether a commit message passed validation, and the reason when it did not.
 
 ## 5. Interface Architecture
 
 * **External Interfaces:**
   * **Git Interface:** Communicates with Git repositories through the simple-git library.
   * **LLM Provider APIs:** Interfaces with Anthropic, DeepSeek, Google Gemini, OpenAI, and OpenRouter through the Vercel AI SDK.
-  * **Environment Variables:** Reads API keys and other configuration from environment variables.
+  * **Environment Variables:** Reads API keys and `DIFFDASH_LLM_MODEL` from environment variables.
+  * **Configuration Files:** Reads the optional user-level `~/.diffdash.json5` and the project-level `.diffdash.json5` at the top level of the repository. They hold `env` entries, which override the real environment, a default `llm_model`, and `extra_prompts` lines.
+  * **Credential Store:** Falls back to `~/.credentials` for an API key that is not in the environment.
 
 * **User Interface:**
-  * **Command-Line Arguments:** Primary method for configuration and behavior control.
+  * **Command-Line Arguments:** Primary method for behavior control on each run. A `--llm-model` argument overrides any model set in the environment or the configuration files.
+  * **Configuration Files:** Persistent defaults for the model, the API keys and extra prompt lines.
   * **Interactive Prompts:** Yes/no confirmation dialogs for key decision points.
   * **Formatted Output:** Color-coded, structured terminal output for different message types.
   * **Message Display:** Formatted presentation of generated commit messages.
@@ -218,7 +261,8 @@
 ## 7. Security Architecture
 
 * **Key Security Principles:**
-  * **API Key Management:** API keys are read from environment variables rather than being hard-coded.
+  * **API Key Management:** API keys are read from environment variables, from an `env` entry in a configuration file, or from the credential store, and are never hard-coded. The user-level configuration file sits outside every repository, so a key kept there can never be committed.
+  * **Secret Redaction:** Likely secrets are redacted from the diff before it is sent to an LLM.
   * **Repository Safety:** Validation checks ensure operations only run on valid Git repositories.
   * **LLM Prompt Safety:** Careful prompt construction to avoid exposing sensitive information.
   * **User Confirmation:** Critical operations require explicit user confirmation.
@@ -259,7 +303,7 @@
 
 * **Reliability:**
   * Comprehensive validation of repository state before operations.
-  * Fallback mechanisms for message validation (suggested fixes).
+  * An optional `--fallback` message is used when generation or validation fails, so an automated caller always gets a commit.
   * Graceful handling of API failures with informative messages.
   * User confirmation as a safeguard for critical operations.
   * Trade-off: Multiple validation steps add slight overhead but improve robustness.
@@ -299,7 +343,7 @@
 * **Interactive Confirmation by Default**
   * **Decision:** Require user confirmation for critical actions with automation flags for bypassing.
   * **Context:** Creating commits and pushing changes are significant operations that should be deliberate.
-  * **Alternatives Considered:** Always automatic; configuration file with preferences.
+  * **Alternatives Considered:** Always automatic; automation preferences in the configuration files, which in practice hold only `env` entries, a default model and extra prompt lines, so automation is always chosen by flags on each run.
   * **Rationale:** Requiring explicit confirmation by default prevents accidental commits or pushes while still providing automation options for users who want them. This balances safety with convenience and gives users control over their workflow.
 
 * **Combined Diffstat and Detailed Diff**
@@ -309,10 +353,16 @@
   * **Rationale:** Providing both diffstat (for high-level overview) and detailed diff (for specific changes) gives the LLM sufficient context to understand both the scope and details of changes. This approach has proven to produce higher quality messages based on experimentation.
 
 * **Strict Message Validation**
-  * **Decision:** Implement validation for generated messages with automatic fixes when possible.
+  * **Decision:** Validate generated messages and refuse to commit one that fails, unless a `--fallback` message was given, in which case that is committed instead.
   * **Context:** LLM outputs can sometimes deviate from desired format or quality standards.
-  * **Alternatives Considered:** No validation; manual user editing only.
-  * **Rationale:** Automatic validation ensures consistent message quality and format while reducing user effort. Providing automatic fixes for common issues (like missing blank lines) improves the user experience without requiring manual intervention for minor formatting issues.
+  * **Alternatives Considered:** No validation; manual user editing only; automatic repair of a malformed message.
+  * **Rationale:** Validation ensures consistent message quality and format. A failed run leaves the staged changes untouched, so it can simply be retried, while the fallback gives automated callers a commit even when the LLM fails.
+
+* **Layered Configuration Files**
+  * **Decision:** Read two optional `.diffdash.json5` files, one at user level and one at project level, through the shared lib_tool_config library.
+  * **Context:** Some settings, such as API keys and the preferred model, apply to every run, while a repository may want its own model or extra prompt lines.
+  * **Precedence:** The project file wins over the user file for single values and `env` entries, and `extra_prompts` lines are concatenated with the user file’s first. The model comes from `--llm-model`, then `DIFFDASH_LLM_MODEL`, then the configuration files, then the built-in default. `env` entries override the real environment.
+  * **Rationale:** A key kept in the user-level file can never be committed. Sharing lib_tool_config with Revisionist keeps the two tools’ configuration behaviour the same.
 
 ## 10. Glossary and Terminology
 
@@ -322,6 +372,7 @@
 * **LLM:** Large Language Model, an AI model trained on vast text data to generate human-like text responses.
 * **Staged Changes:** Files that have been added to Git's staging area (index) for inclusion in the next commit.
 * **API Key:** A secret token used to authenticate with an LLM provider's API.
+* **Configuration File:** An optional `.diffdash.json5` file, at user level in the home directory or at project level at the top of the repository, holding persistent settings.
 * **Prompt:** Carefully constructed text input sent to an LLM to guide its response generation.
 * **Monolith:** A software architectural style where all components are part of a single deployable unit.
 * **Module:** A distinct unit of code with clear responsibilities and interfaces.
