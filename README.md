@@ -172,7 +172,7 @@ DiffDash reads two optional `.diffdash.json5` files: a user-level file in your h
 | Key | Description |
 | --- | ----------- |
 | `env` | environment variables to set (such as an LLM API key) |
-| `llm_model` | the LLM model to use when `--llm-model` is not given |
+| `llm_model` | the LLM model to use when neither `--llm-model` nor `DIFFDASH_LLM_MODEL` is given |
 | `extra_prompts` | extra instruction lines added to the LLM prompts |
 
 For example:
@@ -197,7 +197,7 @@ When both files exist they are merged:
 
 `env` entries from either file always take precedence over values already present in the real environment.
 
-The model is chosen from `--llm-model` first, then `llm_model` from the configuration files, then `DIFFDASH_LLM_MODEL` from the environment, and finally the built-in default. `DIFFDASH_LLM_MODEL` can be set in the real environment or by an `env` entry in either file. `diffdash --help` names the model a run would use and where that choice comes from.
+The model is chosen from `--llm-model` first, then `DIFFDASH_LLM_MODEL` from the environment, then `llm_model` from the configuration files, and finally the built-in default. `DIFFDASH_LLM_MODEL` can be set in the real environment or by an `env` entry in either file. `diffdash --help` names the model a run would use and where that choice comes from.
 
 An API key is best kept in the user-level `~/.diffdash.json5`, where it can never be committed. If you put an API key in a project-level `.diffdash.json5`, add the file to your `.gitignore`.
 

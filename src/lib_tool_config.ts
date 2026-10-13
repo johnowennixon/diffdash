@@ -141,7 +141,7 @@ export function tool_config_files_list<T>({
   return [...(pick(files.user.data) ?? []), ...(project_list ?? [])]
 }
 
-// Precedence: a config file, then the environment variable, then the value built into the tool. The variable is
+// Precedence: the environment variable, then a config file, then the value built into the tool. The variable is
 // read when called, so that a config file’s env entries applied beforehand can set it.
 export function tool_config_default_get({
   files_value,
@@ -152,13 +152,13 @@ export function tool_config_default_get({
   env_key: string
   built_in: string
 }): ToolConfigDefault {
-  if (files_value !== undefined) {
-    return {value: files_value.value, source: files_value.file_path}
-  }
-
   const env_value = env_get(env_key)
   if (env_value !== null) {
     return {value: env_value, source: env_key}
+  }
+
+  if (files_value !== undefined) {
+    return {value: files_value.value, source: files_value.file_path}
   }
 
   return {value: built_in, source: undefined}

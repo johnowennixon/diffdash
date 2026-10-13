@@ -85,7 +85,7 @@ export function diffdash_config_get(): DiffDashConfig {
     env_set(key, value)
   }
 
-  // Precedence: CLI flag, then config file, then DIFFDASH_LLM_MODEL, then the built-in default
+  // Precedence: CLI flag, then DIFFDASH_LLM_MODEL, then config file, then the built-in default
   const config_llm_model = tool_config_files_value({files: config_files, pick: (data) => data.llm_model})
   const llm_model_default = diffdash_llm_model_default_get(config_llm_model)
 

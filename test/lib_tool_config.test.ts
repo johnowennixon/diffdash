@@ -139,23 +139,23 @@ describe("tool_config_default_get", () => {
     delete process.env[ENV_KEY]
   })
 
-  test("prefers a config file value over the environment variable", () => {
+  const files_value = {value: "file-model", file_path: "/home/someone/.tool.json5"}
+
+  test("prefers the environment variable over a config file value", () => {
     process.env[ENV_KEY] = "env-model"
 
-    const files_value = {value: "file-model", file_path: "/home/someone/.tool.json5"}
+    expect(tool_config_default_get({files_value, env_key: ENV_KEY, built_in: "built-in-model"})).toEqual({
+      value: "env-model",
+      source: ENV_KEY,
+    })
+  })
+
+  test("falls back to a config file value", () => {
+    delete process.env[ENV_KEY]
 
     expect(tool_config_default_get({files_value, env_key: ENV_KEY, built_in: "built-in-model"})).toEqual({
       value: "file-model",
       source: "/home/someone/.tool.json5",
-    })
-  })
-
-  test("falls back to the environment variable", () => {
-    process.env[ENV_KEY] = "env-model"
-
-    expect(tool_config_default_get({files_value: undefined, env_key: ENV_KEY, built_in: "built-in-model"})).toEqual({
-      value: "env-model",
-      source: ENV_KEY,
     })
   })
 
