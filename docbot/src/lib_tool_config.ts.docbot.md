@@ -1,0 +1,1 @@
+Reading a tool's settings from user and project files. A missing file counts as empty settings, while content that fails to parse stops the run with an error message. Values are taken from the project file when it exists, otherwise from the user file, and record entries are combined with the project file winning.

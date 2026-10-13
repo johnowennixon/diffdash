@@ -1,21 +1,26 @@
 import {z} from "zod"
 
-import {ABORT_EXIT_SUCCESS, abort_exit, abort_with_error} from "./lib_abort.js"
+import {ABORT_EXIT_SUCCESS, abort_exit} from "./lib_abort.js"
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
 import {diffdash_cli_parsed_args} from "./lib_diffdash_cli.js"
 import {DIFFDASH_LLM_LOADED, diffdash_llm_model_default_get, diffdash_llm_model_details} from "./lib_diffdash_llm.js"
+import {dir_work_get} from "./lib_dir_work.js"
 import {env_set} from "./lib_env.js"
-import {file_io_read_text} from "./lib_file_io.js"
-import {file_is_file} from "./lib_file_is.js"
-import {file_path_absolute, file_path_home, file_path_join} from "./lib_file_path.js"
-import {json5_parse} from "./lib_json5.js"
+import {file_path_home} from "./lib_file_path.js"
 import {language_get_name_from_code} from "./lib_language.js"
 import type {LlmConfig} from "./lib_llm_config.js"
 import {llm_config_get, llm_config_get_all} from "./lib_llm_config.js"
 import {llm_list_models} from "./lib_llm_list.js"
 import {PACKAGE_NAME, PACKAGE_VERSION} from "./lib_package.js"
 import {tell_plain} from "./lib_tell.js"
-import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
+import type {ToolConfigFiles} from "./lib_tool_config.js"
+import {
+  tool_config_files_list,
+  tool_config_files_read,
+  tool_config_files_record,
+  tool_config_files_value,
+  tool_config_project_dir,
+} from "./lib_tool_config.js"
 
 const diffdash_config_file_schema = z
   .object({
@@ -59,40 +64,14 @@ export type DiffDashConfig = {
 
 const DIFFDASH_CONFIG_FILE_NAME = ".diffdash.json5"
 
-function diffdash_config_file_read(config_file_path: string): DiffDashConfigFile {
-  if (!file_is_file(config_file_path)) {
-    return {}
-  }
-
-  const config_content = file_io_read_text(config_file_path)
-  const parsed_json = json5_parse(config_content)
-
-  const validation_result = diffdash_config_file_schema.safeParse(parsed_json)
-  if (!validation_result.success) {
-    abort_with_error(`Unable to parse DiffDash config file: ${qss(config_file_path)}`)
-  }
-
-  return validation_result.data
-}
-
-function diffdash_config_files_read_merged(): DiffDashConfigFile {
-  const user_config_path = file_path_join(file_path_home(), DIFFDASH_CONFIG_FILE_NAME)
-  const project_config_path = DIFFDASH_CONFIG_FILE_NAME
-
-  const user_config = diffdash_config_file_read(user_config_path)
-
-  // When run from the home directory both paths are the same file - don’t merge it with itself
-  if (file_path_absolute(project_config_path) === user_config_path) {
-    return user_config
-  }
-
-  const project_config = diffdash_config_file_read(project_config_path)
-
-  return {
-    env: {...user_config.env, ...project_config.env},
-    llm_model: project_config.llm_model ?? user_config.llm_model,
-    extra_prompts: [...(user_config.extra_prompts ?? []), ...(project_config.extra_prompts ?? [])],
-  }
+function diffdash_config_files_read(): ToolConfigFiles<DiffDashConfigFile> {
+  return tool_config_files_read({
+    file_name: DIFFDASH_CONFIG_FILE_NAME,
+    schema: diffdash_config_file_schema,
+    tool_title: "DiffDash",
+    home_dir: file_path_home(),
+    project_dir: tool_config_project_dir(dir_work_get()),
+  })
 }
 
 export function diffdash_config_get(): DiffDashConfig {
@@ -140,19 +119,19 @@ export function diffdash_config_get(): DiffDashConfig {
     abort_exit(ABORT_EXIT_SUCCESS)
   }
 
-  const config_file = diffdash_config_files_read_merged()
+  const config_files = diffdash_config_files_read()
 
   // Apply env entries before the LLM config checks key availability - the config files win
-  if (config_file.env) {
-    for (const [key, value] of Object.entries(config_file.env)) {
-      env_set(key, value)
-    }
+  const config_env = tool_config_files_record({files: config_files, pick: (data) => data.env})
+  for (const [key, value] of Object.entries(config_env)) {
+    env_set(key, value)
   }
 
   const language_name = language_get_name_from_code(language)
 
   // Precedence: CLI flag, then config file, then the default (which itself honours DIFFDASH_LLM_MODEL)
-  const llm_model_name = llm_model ?? config_file.llm_model ?? diffdash_llm_model_default_get()
+  const config_llm_model = tool_config_files_value({files: config_files, pick: (data) => data.llm_model})
+  const llm_model_name = llm_model ?? config_llm_model?.value ?? diffdash_llm_model_default_get()
 
   const llm_config = llm_config_get({llm_model_details: diffdash_llm_model_details, llm_model_name})
   const all_llm_configs = llm_config_get_all({llm_model_details: diffdash_llm_model_details, llm_excludes})
@@ -188,7 +167,7 @@ export function diffdash_config_get(): DiffDashConfig {
     just_output,
     silent,
     non_interactive,
-    extra_prompts: config_file.extra_prompts,
+    extra_prompts: tool_config_files_list({files: config_files, pick: (data) => data.extra_prompts}),
   }
 
   debug_inspect_when(debug_channels.config, config, "config")
