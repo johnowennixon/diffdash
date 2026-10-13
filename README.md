@@ -19,7 +19,7 @@ A command-line tool to generate Git commit messages using AI.
 * Compare messages generated from all configured models
 * Disable or auto-approve various stages
 * Option to output just the commit message for use in scripts
-* Configuration using standard API provider environment variables
+* Configuration using standard API provider environment variables, or a config file
 * Uses the Vercel AI SDK (version 6)
 * Uses structured JSON with compatible models
 * Substantially written using AI coding (Claude Code, Roo Code, and Amp Code)
@@ -43,7 +43,7 @@ Select it for a single run with `--llm-model deepseek-v4.1-flash`, in a configur
 
 ## API Keys
 
-DiffDash requires at least one API key for an LLM provider. These must be provided as environment variables.
+DiffDash requires at least one API key for an LLM provider. These can be provided as environment variables, or as `env` entries in a configuration file (see below).
 
 ```bash
 # For OpenAI (strongly recommended)
@@ -98,7 +98,7 @@ diffdash --disable-push
 # Commit as a different author
 diffdash --user-name "Jane Doe" --user-email "jane@example.com"
 
-# Skip git hooks when pushing
+# Skip Git hooks when committing and pushing
 diffdash --no-verify
 
 # Add a prefix to the commit message summary line
@@ -117,7 +117,7 @@ diffdash --language af  # Afrikaans
 diffdash --llm-compare
 
 # Specify the LLM model by name
-diffdash --llm-model claude-haiku-4.5
+diffdash --llm-model claude-haiku-5.5-none
 
 # Just output the commit message for use in scripts
 diffdash --just-output
