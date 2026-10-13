@@ -2,7 +2,7 @@ import {z} from "zod"
 
 import {ABORT_EXIT_SUCCESS, abort_exit} from "./lib_abort.js"
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
-import {diffdash_cli_parsed_args} from "./lib_diffdash_cli.js"
+import {diffdash_cli_parse} from "./lib_diffdash_cli.js"
 import {DIFFDASH_LLM_LOADED, diffdash_llm_model_default_get, diffdash_llm_model_details} from "./lib_diffdash_llm.js"
 import {dir_work_get} from "./lib_dir_work.js"
 import {env_set} from "./lib_env.js"
@@ -15,6 +15,7 @@ import {PACKAGE_NAME, PACKAGE_VERSION} from "./lib_package.js"
 import {tell_plain} from "./lib_tell.js"
 import type {ToolConfigFiles} from "./lib_tool_config.js"
 import {
+  tool_config_default_describe,
   tool_config_files_list,
   tool_config_files_read,
   tool_config_files_record,
@@ -75,6 +76,19 @@ function diffdash_config_files_read(): ToolConfigFiles<DiffDashConfigFile> {
 }
 
 export function diffdash_config_get(): DiffDashConfig {
+  // The config files are read before the arguments are parsed, so that the help can name the model a run would use
+  const config_files = diffdash_config_files_read()
+
+  // Apply env entries before the LLM config checks key availability - the config files win
+  const config_env = tool_config_files_record({files: config_files, pick: (data) => data.env})
+  for (const [key, value] of Object.entries(config_env)) {
+    env_set(key, value)
+  }
+
+  // Precedence: CLI flag, then config file, then DIFFDASH_LLM_MODEL, then the built-in default
+  const config_llm_model = tool_config_files_value({files: config_files, pick: (data) => data.llm_model})
+  const llm_model_default = diffdash_llm_model_default_get(config_llm_model)
+
   const {
     version,
     auto_add,
@@ -107,7 +121,7 @@ export function diffdash_config_get(): DiffDashConfig {
     debug_llm_prompts,
     debug_llm_inputs,
     debug_llm_outputs,
-  } = diffdash_cli_parsed_args
+  } = diffdash_cli_parse(tool_config_default_describe(llm_model_default))
 
   if (version) {
     tell_plain(`${PACKAGE_NAME} v${PACKAGE_VERSION}`)
@@ -119,19 +133,9 @@ export function diffdash_config_get(): DiffDashConfig {
     abort_exit(ABORT_EXIT_SUCCESS)
   }
 
-  const config_files = diffdash_config_files_read()
-
-  // Apply env entries before the LLM config checks key availability - the config files win
-  const config_env = tool_config_files_record({files: config_files, pick: (data) => data.env})
-  for (const [key, value] of Object.entries(config_env)) {
-    env_set(key, value)
-  }
-
   const language_name = language_get_name_from_code(language)
 
-  // Precedence: CLI flag, then config file, then the default (which itself honours DIFFDASH_LLM_MODEL)
-  const config_llm_model = tool_config_files_value({files: config_files, pick: (data) => data.llm_model})
-  const llm_model_name = llm_model ?? config_llm_model?.value ?? diffdash_llm_model_default_get()
+  const llm_model_name = llm_model ?? llm_model_default.value
 
   const llm_config = llm_config_get({llm_model_details: diffdash_llm_model_details, llm_model_name})
   const all_llm_configs = llm_config_get_all({llm_model_details: diffdash_llm_model_details, llm_excludes})

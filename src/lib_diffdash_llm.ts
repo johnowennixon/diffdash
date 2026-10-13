@@ -1,8 +1,9 @@
-import {env_get_substitute} from "./lib_env.js"
 import type {LlmListLoaded} from "./lib_llm_list.js"
 import {llm_list_loaded_cents} from "./lib_llm_list.js"
 import type {LlmModelDetail, LlmModelName} from "./lib_llm_model.js"
 import {llm_model_get_choices, llm_model_get_details} from "./lib_llm_model.js"
+import type {ToolConfigDefault, ToolConfigValue} from "./lib_tool_config.js"
+import {tool_config_default_get} from "./lib_tool_config.js"
 
 const model_name_default: LlmModelName = "gpt-4.1-mini"
 const model_name_options: Array<LlmModelName> = [
@@ -32,7 +33,6 @@ export const DIFFDASH_LLM_LOADED: LlmListLoaded = {heading: "DIFFDASH", cents: d
 
 export const diffdash_llm_model_details = llm_model_get_details({llm_model_names: model_name_options})
 export const diffdash_llm_model_choices = llm_model_get_choices({llm_model_details: diffdash_llm_model_details})
-// Read when called rather than when the module loads, so that a config file’s env entries can set it
-export function diffdash_llm_model_default_get(): string {
-  return env_get_substitute("DIFFDASH_LLM_MODEL", model_name_default)
+export function diffdash_llm_model_default_get(files_value: ToolConfigValue | undefined): ToolConfigDefault {
+  return tool_config_default_get({files_value, env_key: "DIFFDASH_LLM_MODEL", built_in: model_name_default})
 }

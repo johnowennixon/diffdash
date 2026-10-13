@@ -19,14 +19,14 @@ describe("diffdash_llm_model_default_get", () => {
   test("is one of the models on offer", () => {
     delete process.env[ENV_KEY]
 
-    expect(diffdash_llm_model_choices).toContain(diffdash_llm_model_default_get())
+    expect(diffdash_llm_model_choices).toContain(diffdash_llm_model_default_get(undefined).value)
   })
 
   // A config file’s env entries are applied after this module loads, so the variable must be read when asked for
   test("honours the environment variable when it is set after loading", () => {
     process.env[ENV_KEY] = "gemini-3.5-flash-lite"
 
-    expect(diffdash_llm_model_default_get()).toBe("gemini-3.5-flash-lite")
+    expect(diffdash_llm_model_default_get(undefined)).toEqual({value: "gemini-3.5-flash-lite", source: ENV_KEY})
   })
 })
 

@@ -2,6 +2,7 @@ import type {z} from "zod"
 
 import {abort_with_error} from "./lib_abort.js"
 import {child_run_output_text} from "./lib_child.js"
+import {env_get} from "./lib_env.js"
 import {file_io_read_text} from "./lib_file_io.js"
 import {file_is_file} from "./lib_file_is.js"
 import {file_path_absolute, file_path_join} from "./lib_file_path.js"
@@ -22,6 +23,12 @@ export type ToolConfigFiles<T> = {
 export type ToolConfigValue = {
   value: string
   file_path: string
+}
+
+// The source is the config file or environment variable the value came from, and is absent for a built-in value
+export type ToolConfigDefault = {
+  value: string
+  source: string | undefined
 }
 
 // A tool acts on the whole repository wherever it is started, so its project config lives at the top level,
@@ -132,4 +139,33 @@ export function tool_config_files_list<T>({
   const project_list = files.project === undefined ? undefined : pick(files.project.data)
 
   return [...(pick(files.user.data) ?? []), ...(project_list ?? [])]
+}
+
+// Precedence: a config file, then the environment variable, then the value built into the tool. The variable is
+// read when called, so that a config file’s env entries applied beforehand can set it.
+export function tool_config_default_get({
+  files_value,
+  env_key,
+  built_in,
+}: {
+  files_value: ToolConfigValue | undefined
+  env_key: string
+  built_in: string
+}): ToolConfigDefault {
+  if (files_value !== undefined) {
+    return {value: files_value.value, source: files_value.file_path}
+  }
+
+  const env_value = env_get(env_key)
+  if (env_value !== null) {
+    return {value: env_value, source: env_key}
+  }
+
+  return {value: built_in, source: undefined}
+}
+
+export function tool_config_default_describe(tool_config_default: ToolConfigDefault): string {
+  const {value, source} = tool_config_default
+
+  return source === undefined ? qss(value) : `${qss(value)} from ${qss(source)}`
 }

@@ -1,3 +1,4 @@
+import type {CliChoiceOptional, CliParsedArgs} from "./lib_cli.js"
 import {
   cli_boolean_always,
   cli_choice_default,
@@ -6,9 +7,15 @@ import {
   cli_make_parser,
   cli_string_optional,
 } from "./lib_cli.js"
-import {diffdash_llm_model_choices, diffdash_llm_model_default_get} from "./lib_diffdash_llm.js"
+import {diffdash_llm_model_choices} from "./lib_diffdash_llm.js"
 import {LANGUAGE_CODE_ENGLISH, language_get_code_choices} from "./lib_language.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
+
+const LLM_MODEL_HELP = "choose the Large Language Model by name"
+
+function diffdash_cli_llm_model_option(help: string): CliChoiceOptional<string> {
+  return cli_choice_optional<string>({help, choices: diffdash_llm_model_choices})
+}
 
 const diffdash_cli_schema = {
   version: cli_boolean_always({help: "show program version information and exit"}),
@@ -39,10 +46,7 @@ const diffdash_cli_schema = {
   llm_list: cli_boolean_always({help: "display a list of available Large Language Models and exit"}),
   llm_compare: cli_boolean_always({help: "compare the generated messages from all models - but do not commit"}),
   // No default here, so that a model named in a config file can apply when this flag is not given
-  llm_model: cli_choice_optional<string>({
-    help: `choose the Large Language Model by name (defaults to ${qss(diffdash_llm_model_default_get())})`,
-    choices: diffdash_llm_model_choices,
-  }),
+  llm_model: diffdash_cli_llm_model_option(LLM_MODEL_HELP),
   llm_excludes: cli_list_space_optional({help: "models to exclude from comparison", metavar: "MODEL"}),
 
   approve_secrets: cli_boolean_always({help: "request approval before committing suspected secrets"}),
@@ -67,9 +71,15 @@ const diffdash_cli_schema = {
   debug_llm_outputs: cli_boolean_always({help: "debug outputs object received from the LLM"}),
 }
 
-export const diffdash_cli_parser = cli_make_parser({
-  cli_schema: diffdash_cli_schema,
-  description: "DiffDash - generate Git commit messages using AI",
-})
+// The default model is known only once the config files are read, so the caller supplies its description. Replacing
+// an existing key keeps its place, so the option stays where the schema lists it in the help.
+export function diffdash_cli_parse(llm_model_default: string): CliParsedArgs<typeof diffdash_cli_schema> {
+  const cli_schema = {
+    ...diffdash_cli_schema,
+    llm_model: diffdash_cli_llm_model_option(`${LLM_MODEL_HELP} (defaults to ${llm_model_default})`),
+  }
 
-export const diffdash_cli_parsed_args = diffdash_cli_parser.parsed_args
+  const parser = cli_make_parser({cli_schema, description: "DiffDash - generate Git commit messages using AI"})
+
+  return parser.parsed_args
+}

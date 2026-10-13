@@ -149,7 +149,7 @@ All command-line arguments are optional.
 | `--language CODE` | choose the language for commit messages (defaults to 'en' for English) |
 | `--llm-list` | display a list of available Large Language Models and exit |
 | `--llm-compare` | compare the generated messages from all models - but do not commit |
-| `--llm-model MODEL` | choose the Large Language Model by name (defaults to ‘gpt-4.1-mini’) |
+| `--llm-model MODEL` | choose the Large Language Model by name (`--help` names the default and where it comes from) |
 | `--llm-excludes MODEL` | models to exclude from comparison (space separated) |
 | `--approve-secrets` | request approval before committing suspected secrets |
 | `--no-redact-secrets` | bypass redacting suspected secrets in diffs sent to the LLM |
@@ -167,7 +167,7 @@ All command-line arguments are optional.
 
 ## Configuration files
 
-DiffDash reads two optional `.diffdash.json5` files: a user-level file in your home directory and a project-level file in the current directory. Both support the same keys:
+DiffDash reads two optional `.diffdash.json5` files: a user-level file in your home directory and a project-level file at the top level of the Git repository, wherever in it DiffDash is run. Outside a repository the project-level file is read from the current directory. Both support the same keys:
 
 | Key | Description |
 | --- | ----------- |
@@ -197,7 +197,7 @@ When both files exist they are merged:
 
 `env` entries from either file always take precedence over values already present in the real environment.
 
-The model is chosen from `--llm-model` first, then `llm_model` from the configuration files, then `DIFFDASH_LLM_MODEL` from the real environment, and finally the built-in default. Setting `DIFFDASH_LLM_MODEL` inside `env` has no effect, because the command line is read before the configuration files are applied, so use `llm_model` instead.
+The model is chosen from `--llm-model` first, then `llm_model` from the configuration files, then `DIFFDASH_LLM_MODEL` from the environment, and finally the built-in default. `DIFFDASH_LLM_MODEL` can be set in the real environment or by an `env` entry in either file. `diffdash --help` names the model a run would use and where that choice comes from.
 
 An API key is best kept in the user-level `~/.diffdash.json5`, where it can never be committed. If you put an API key in a project-level `.diffdash.json5`, add the file to your `.gitignore`.
 

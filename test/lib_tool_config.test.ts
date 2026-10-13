@@ -10,6 +10,8 @@ import * as abort from "../src/lib_abort.js"
 import {child_run_output_result} from "../src/lib_child.js"
 import type {ToolConfigFiles} from "../src/lib_tool_config.js"
 import {
+  tool_config_default_describe,
+  tool_config_default_get,
   tool_config_files_list,
   tool_config_files_read,
   tool_config_files_record,
@@ -127,6 +129,53 @@ describe("tool_config_files_record", () => {
     const files = files_read(project_dir)
 
     expect(tool_config_files_record({files, pick: (data) => data.env})).toEqual({A: "home", B: "project"})
+  })
+})
+
+describe("tool_config_default_get", () => {
+  const ENV_KEY = "JET_TEST_TOOL_CONFIG_DEFAULT_7c1e4b"
+
+  afterAll(() => {
+    delete process.env[ENV_KEY]
+  })
+
+  test("prefers a config file value over the environment variable", () => {
+    process.env[ENV_KEY] = "env-model"
+
+    const files_value = {value: "file-model", file_path: "/home/someone/.tool.json5"}
+
+    expect(tool_config_default_get({files_value, env_key: ENV_KEY, built_in: "built-in-model"})).toEqual({
+      value: "file-model",
+      source: "/home/someone/.tool.json5",
+    })
+  })
+
+  test("falls back to the environment variable", () => {
+    process.env[ENV_KEY] = "env-model"
+
+    expect(tool_config_default_get({files_value: undefined, env_key: ENV_KEY, built_in: "built-in-model"})).toEqual({
+      value: "env-model",
+      source: ENV_KEY,
+    })
+  })
+
+  test("falls back to the built-in value with no source", () => {
+    delete process.env[ENV_KEY]
+
+    expect(tool_config_default_get({files_value: undefined, env_key: ENV_KEY, built_in: "built-in-model"})).toEqual({
+      value: "built-in-model",
+      source: undefined,
+    })
+  })
+})
+
+describe("tool_config_default_describe", () => {
+  test("names the source when there is one", () => {
+    expect(tool_config_default_describe({value: "m", source: "/f"})).toBe("‘m’ from ‘/f’")
+  })
+
+  test("gives the value alone when it is built in", () => {
+    expect(tool_config_default_describe({value: "m", source: undefined})).toBe("‘m’")
   })
 })
 
