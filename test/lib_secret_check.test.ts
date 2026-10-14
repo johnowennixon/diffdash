@@ -38,7 +38,23 @@ describe("secret_check_identify", () => {
     const result = secret_check_identify(`https://example.com/${"c".repeat(60)}`)
     expect(result.suspicious_segments.size).toBe(0)
   })
+
+  test("still applies the known token patterns to a line containing a url", () => {
+    const token = "ghp_" + "a".repeat(30)
+    const result = secret_check_identify(`https://example.com/?token=${token}`)
+    expect(result.secret_tokens.has(token)).toBe(true)
+  })
+
+  test("ignores a known token on a line explicitly marked not secret", () => {
+    const token = "ghp_" + "a".repeat(30)
+    const result = secret_check_identify(`key=${token} not secret`)
+    expect(result.secret_tokens.size).toBe(0)
+  })
 })
+
+// Assembled from pieces so that no webhook-shaped literal appears in the source for a push scanner to flag
+const SLACK_WEBHOOK_PREFIX = "https://hooks.slack" + ".com/services/"
+const SLACK_WEBHOOK_PATH = ["T" + "0".repeat(10), "B" + "0".repeat(10), "x".repeat(24)].join("/")
 
 describe("secret_check_redact", () => {
   test("replaces a detected token with REDACTED", () => {
@@ -47,6 +63,13 @@ describe("secret_check_redact", () => {
     const redacted = secret_check_redact({identified})
     expect(redacted.text).toBe("key=REDACTED\n")
     expect(redacted.redactions).toEqual([token])
+  })
+
+  test("redacts the path of a Slack webhook, keeping its host", () => {
+    const identified = secret_check_identify(`  webhook: ${SLACK_WEBHOOK_PREFIX}${SLACK_WEBHOOK_PATH}`)
+    const redacted = secret_check_redact({identified})
+    expect(redacted.text).toBe(`  webhook: ${SLACK_WEBHOOK_PREFIX}REDACTED\n`)
+    expect(redacted.redactions).toEqual([SLACK_WEBHOOK_PATH])
   })
 
   test("leaves clean text unchanged", () => {

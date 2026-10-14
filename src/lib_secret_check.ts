@@ -53,6 +53,7 @@ const SECRET_TOKEN_REGEXPS: Array<RegExp> = [
   /sk_test_[A-Za-z0-9]{30,}/g, // Secret Key (test)
   /whsec_[A-Za-z0-9]{30,}/g, // WebHook Secret key
   /xox[a-z]-[A-Za-z0-9-]{27,}/g, // Slack Access Token
+  /(?<=hooks\.slack\.com\/services\/)[A-Za-z0-9/]{20,}/g, // Slack Webhook path, which is the whole credential
 ]
 
 function is_explicit_secret_line(line: string): boolean {
@@ -60,10 +61,10 @@ function is_explicit_secret_line(line: string): boolean {
 }
 
 function is_explicit_not_secret_line(line: string): boolean {
-  if (line.endsWith(" not secret")) {
-    return true
-  }
+  return line.endsWith(" not secret")
+}
 
+function is_url_line(line: string): boolean {
   for (const include of NOT_SECRET_LINE_INCLUDES) {
     if (line.includes(include)) {
       return true
@@ -124,7 +125,7 @@ export function secret_check_identify(text: string): SecretCheckIdentifyResult {
   const redactions_per_line: Map<number, Array<[number, number]>> = new Map()
 
   for (const [i, line] of lines.entries()) {
-    if (!is_explicit_not_secret_line(line)) {
+    if (!is_explicit_not_secret_line(line) && !is_url_line(line)) {
       continue
     }
 
@@ -146,12 +147,14 @@ export function secret_check_identify(text: string): SecretCheckIdentifyResult {
       continue
     }
 
-    if (not_secret_line_indices.has(i)) {
+    if (is_explicit_not_secret_line(line)) {
       continue
     }
 
     const ranges: Array<[number, number]> = []
 
+    // Known token patterns apply even to a line holding a URL, as a webhook or a token in a query string is a
+    // secret wherever it appears
     for (const re of SECRET_TOKEN_REGEXPS) {
       for (const m of line.matchAll(re)) {
         // m is a RegExpExecArray: m[0] is the full match (string), m.index is its offset (number).
@@ -161,7 +164,10 @@ export function secret_check_identify(text: string): SecretCheckIdentifyResult {
       }
     }
 
-    for (const m of line.matchAll(regexp_segment_global)) {
+    // Only the guesswork on long segments is skipped for a URL line, since paths and hashes look like secrets
+    const segment_matches = not_secret_line_indices.has(i) ? [] : line.matchAll(regexp_segment_global)
+
+    for (const m of segment_matches) {
       const segment = m[0]
       if (segment === undefined || m.index === undefined) {
         continue
