@@ -45,16 +45,24 @@ const regexp_identifier_exactly = createRegExp(
 
 const regexp_all_letters_exactly = /^[A-Za-z]+$/
 
+const REGEXP_SLACK_WEBHOOK_PATH = /(?<=hooks\.slack\.com\/services\/)[A-Za-z0-9/]{20,}/g
+
 const SECRET_TOKEN_REGEXPS: Array<RegExp> = [
   /ghp_[A-Za-z0-9]{30,}/g, // GitHub Personal Access Token
   /glpat-[A-Za-z0-9]{20,}/g, // GitLab Personal Access Token
-  /sk-[A-Za-z0-9-]{30,}/g, // Secret Key
+  // Secret Key, which must hold a run of 20 without a hyphen, so that a hyphenated slug such as ‘task-…’ is not taken
+  // for one
+  /sk-(?=[A-Za-z0-9-]*[A-Za-z0-9]{20})[A-Za-z0-9-]{30,}/g,
   /sk_[A-Za-z0-9]{30,}/g, // Secret Key
   /sk_test_[A-Za-z0-9]{30,}/g, // Secret Key (test)
   /whsec_[A-Za-z0-9]{30,}/g, // WebHook Secret key
   /xox[a-z]-[A-Za-z0-9-]{27,}/g, // Slack Access Token
-  /(?<=hooks\.slack\.com\/services\/)[A-Za-z0-9/]{20,}/g, // Slack Webhook path, which is the whole credential
+  REGEXP_SLACK_WEBHOOK_PATH, // Slack Webhook path, which is the whole credential
 ]
+
+// A line holding a URL is otherwise exempt, since paths and slugs resemble secrets, so only the patterns that can
+// not occur by chance in a URL are applied to it
+const URL_SECRET_TOKEN_REGEXPS: Array<RegExp> = [REGEXP_SLACK_WEBHOOK_PATH]
 
 function is_explicit_secret_line(line: string): boolean {
   return line.endsWith(" # secret") || line.endsWith(" // secret")
@@ -153,9 +161,9 @@ export function secret_check_identify(text: string): SecretCheckIdentifyResult {
 
     const ranges: Array<[number, number]> = []
 
-    // Known token patterns apply even to a line holding a URL, as a webhook or a token in a query string is a
-    // secret wherever it appears
-    for (const re of SECRET_TOKEN_REGEXPS) {
+    const is_url = not_secret_line_indices.has(i)
+
+    for (const re of is_url ? URL_SECRET_TOKEN_REGEXPS : SECRET_TOKEN_REGEXPS) {
       for (const m of line.matchAll(re)) {
         // m is a RegExpExecArray: m[0] is the full match (string), m.index is its offset (number).
         const matched = m[0]
@@ -164,8 +172,8 @@ export function secret_check_identify(text: string): SecretCheckIdentifyResult {
       }
     }
 
-    // Only the guesswork on long segments is skipped for a URL line, since paths and hashes look like secrets
-    const segment_matches = not_secret_line_indices.has(i) ? [] : line.matchAll(regexp_segment_global)
+    // The guesswork on long segments is skipped for a URL line, since paths and hashes look like secrets
+    const segment_matches = is_url ? [] : line.matchAll(regexp_segment_global)
 
     for (const m of segment_matches) {
       const segment = m[0]

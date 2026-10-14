@@ -39,10 +39,22 @@ describe("secret_check_identify", () => {
     expect(result.suspicious_segments.size).toBe(0)
   })
 
-  test("still applies the known token patterns to a line containing a url", () => {
+  test("checks a line containing a url only for a Slack webhook", () => {
     const token = "ghp_" + "a".repeat(30)
     const result = secret_check_identify(`https://example.com/?token=${token}`)
+    expect(result.secret_tokens.size).toBe(0)
+    expect(result.redactions_per_line.size).toBe(0)
+  })
+
+  test("detects an sk- key holding a long run without hyphens", () => {
+    const token = "sk-proj-" + "a1".repeat(20)
+    const result = secret_check_identify(`key=${token}`)
     expect(result.secret_tokens.has(token)).toBe(true)
+  })
+
+  test("does not take a hyphenated slug for an sk- key", () => {
+    const result = secret_check_identify("see the desk-booking-and-workspace-reservation-guide page")
+    expect(result.secret_tokens.size).toBe(0)
   })
 
   test("ignores a known token on a line explicitly marked not secret", () => {
