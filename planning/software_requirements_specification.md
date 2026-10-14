@@ -92,7 +92,9 @@ As agreed by stakeholders:
 * The system shall generate commit messages using natural language prose (explicitly not Conventional commits)
 * The system shall support generating commit messages in multiple languages as specified by the user
 * The system shall default to English if no language is specified
+* The system shall repair a generated message where this loses nothing the model wrote, including splitting a bullet that holds several sentences
 * The system shall validate generated messages for quality and format compliance
+* The system shall generate a message once more when the first fails validation
 * The system shall append a footer that identifies the commit as AI-assisted
 * The system shall allow users to add a prefix or suffix, such as an issue key, to the summary line
 * The system shall redact likely secrets from the staged changes before sending them to an LLM, unless the user opts out

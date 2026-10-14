@@ -130,10 +130,22 @@
     * **Dependencies:** None.
     * **Key Technologies:** String formatting, prompt engineering.
 
-  * **Message Validation (lib_git_message_validate)**
-    * **Responsibility:** Validates generated messages against format rules: length limits, a summary line, a blank line, and bullet points.
-    * **Interfaces:** Functions to return a validation result, or to abort when a message fails.
+  * **Message Repair (lib_git_message_repair)**
+    * **Responsibility:** Repairs a generated message where nothing the model wrote is lost: trailing whitespace, blank lines among the bullets, empty bullets and `*` bullets, and a bullet holding several sentences is split into one bullet per sentence. It counts each kind of repair.
+    * **Interfaces:** `git_message_repair()` returns the repaired message and the counts, and `git_message_repair_describe()` turns the counts into phrases such as “split 2 bullets”.
+    * **Dependencies:** lib_git_message_sentence.
+    * **Key Technologies:** String processing.
+
+  * **Sentence Rules (lib_git_message_sentence)**
+    * **Responsibility:** Decides where one sentence ends and the next begins, at a full stop, exclamation mark or question mark followed by a space and a capital letter, never inside a backtick code span, and whether a text ends a sentence.
+    * **Interfaces:** `git_message_sentence_split()` and `git_message_sentence_is_ended()`.
     * **Dependencies:** None.
+    * **Key Technologies:** String processing.
+
+  * **Message Validation (lib_git_message_validate)**
+    * **Responsibility:** Validates repaired messages against format rules: length limits, a summary line, a blank line, and bullets that each end a sentence. A rejection names the offending line.
+    * **Interfaces:** Functions to return a validation result, or to abort when a message fails.
+    * **Dependencies:** lib_git_message_sentence.
     * **Key Technologies:** String processing, validation rules.
 
 * **LLM Integration**
@@ -307,7 +319,8 @@
 
 * **Reliability:**
   * Comprehensive validation of repository state before operations.
-  * An optional `--fallback` message is used when generation or validation fails, so an automated caller always gets a commit.
+  * A message that fails validation is generated once more before the run gives up, so an occasional format slip does not leave the changes staged and uncommitted.
+  * An optional `--fallback` message is used when generation fails, or validation fails after that retry, so an automated caller always gets a commit.
   * Graceful handling of API failures with informative messages.
   * User confirmation as a safeguard for critical operations.
   * Trade-off: Multiple validation steps add slight overhead but improve robustness.
@@ -357,10 +370,10 @@
   * **Rationale:** Providing both diffstat (for high-level overview) and detailed diff (for specific changes) gives the LLM sufficient context to understand both the scope and details of changes. This approach has proven to produce higher quality messages based on experimentation.
 
 * **Strict Message Validation**
-  * **Decision:** Validate generated messages and refuse to commit one that fails, unless a `--fallback` message was given, in which case that is committed instead.
-  * **Context:** LLM outputs can sometimes deviate from desired format or quality standards.
-  * **Alternatives Considered:** No validation; manual user editing only; automatic repair of a malformed message.
-  * **Rationale:** Validation ensures consistent message quality and format. A failed run leaves the staged changes untouched, so it can simply be retried, while the fallback gives automated callers a commit even when the LLM fails.
+  * **Decision:** Repair the shapes of a generated message that can be fixed without losing anything, validate the result, and generate once more if it fails. Refuse to commit a message that fails a second time, unless a `--fallback` message was given, in which case that is committed instead.
+  * **Context:** LLM outputs can sometimes deviate from desired format or quality standards. Some deviations, such as blank lines between bullets or several sentences in one bullet, are harmless to fix, while others, such as an unbulleted closing paragraph, can not be fixed without guessing what the model meant.
+  * **Alternatives Considered:** No validation; manual user editing only; repairing every malformed message, including turning an unbulleted line into a bullet or dropping it; rejecting without a retry.
+  * **Rationale:** Repairing only what loses nothing keeps every word the model wrote, and validation catches the rest. A single retry recovers from an occasional slip without hiding a model that habitually breaks the format. The compare mode does not retry, and notes each model’s repairs under its message, so a model’s raw habits stay visible when choosing between models. A failed run leaves the staged changes untouched, so it can simply be run again, while the fallback gives automated callers a commit even when the LLM fails.
 
 * **Layered Configuration Files**
   * **Decision:** Read two optional `.diffdash.json5` files, one at user level and one at project level, through the shared lib_tool_config library.
