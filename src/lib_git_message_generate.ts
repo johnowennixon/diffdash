@@ -3,7 +3,10 @@ import {Duration} from "./lib_duration.js"
 import {error_get_text} from "./lib_error.js"
 import type {GitMessagePromptInputs} from "./lib_git_message_prompt.js"
 import {git_message_prompt_get_system, git_message_prompt_get_user} from "./lib_git_message_prompt.js"
+import type {GitMessageRepairResult, GitMessageRepairs} from "./lib_git_message_repair.js"
+import {git_message_repair} from "./lib_git_message_repair.js"
 import {git_message_schema, git_message_schema_format} from "./lib_git_message_schema.js"
+import {git_message_validate_get_result} from "./lib_git_message_validate.js"
 import type {LlmChatGenerateTextOutputs, LlmChatGenerateTextResult} from "./lib_llm_chat.js"
 import {llm_chat_generate_object, llm_chat_generate_text} from "./lib_llm_chat.js"
 import type {LlmConfig} from "./lib_llm_config.js"
@@ -114,9 +117,15 @@ export function git_message_input_characters({
 }
 
 // Models sometimes emit non-breaking hyphens, en-dashes or em-dashes; normalise them to plain hyphens
-// so the committed message uses ordinary ASCII punctuation
-function git_message_generate_normalize(generated_text: string): string {
-  return char_smart_dash_to_hyphen(generated_text)
+// so the committed message uses ordinary ASCII punctuation. Then repair the layout faults that lose nothing,
+// before any caller validates the message
+function git_message_generate_normalize(generated_text: string): GitMessageRepairResult {
+  return git_message_repair(char_smart_dash_to_hyphen(generated_text))
+}
+
+// The outputs of a generation, with the repairs made to the message so a caller can report them
+export type GitMessageGenerateOutputs = LlmChatGenerateTextOutputs & {
+  repairs: GitMessageRepairs
 }
 
 async function git_message_generate_outputs({
@@ -127,7 +136,7 @@ async function git_message_generate_outputs({
   llm_config: LlmConfig
   system_prompt: string
   user_prompt: string
-}): Promise<LlmChatGenerateTextOutputs> {
+}): Promise<GitMessageGenerateOutputs> {
   const {has_structured_json} = llm_config.llm_model_detail
 
   const max_output_tokens = 8192 // This is the maximum for some models
@@ -140,12 +149,14 @@ async function git_message_generate_outputs({
 
   llm_tokens_debug_usage({name: "Outputs", llm_config, text: outputs.generated_text})
 
-  const generated_text = git_message_generate_normalize(outputs.generated_text)
+  const {git_message: generated_text, repairs} = git_message_generate_normalize(outputs.generated_text)
 
-  return {...outputs, generated_text}
+  return {...outputs, generated_text, repairs}
 }
 
-export type GitMessageGenerateResult = LlmChatGenerateTextResult
+export type GitMessageGenerateResult =
+  | (Extract<LlmChatGenerateTextResult, {error_text: null}> & {outputs: GitMessageGenerateOutputs})
+  | Extract<LlmChatGenerateTextResult, {outputs: null}>
 
 export async function git_message_generate_result({
   llm_config,
@@ -173,4 +184,46 @@ export async function git_message_generate_result({
     const error_text = error_get_text(error)
     return {llm_config, seconds, error_text, outputs: null}
   }
+}
+
+// A first attempt that generated a message which then failed validation
+export type GitMessageGenerateRejected = {
+  outputs: GitMessageGenerateOutputs
+  reason: string
+}
+
+export type GitMessageGenerateRetried = {
+  result: GitMessageGenerateResult
+  rejected: GitMessageGenerateRejected | undefined
+}
+
+// Generate once more when the first message fails validation, since a model that breaks the format usually keeps
+// to it on a second attempt. API errors are not retried here, as the AI SDK already retries the transient ones.
+// The rejected attempt is returned so a caller can announce the retry and count the usage it spent.
+export async function git_message_generate_retried({
+  llm_config,
+  system_prompt,
+  user_prompt,
+}: {
+  llm_config: LlmConfig
+  system_prompt: string
+  user_prompt: string
+}): Promise<GitMessageGenerateRetried> {
+  const first_result = await git_message_generate_result({llm_config, system_prompt, user_prompt})
+
+  if (first_result.error_text !== null) {
+    return {result: first_result, rejected: undefined}
+  }
+
+  const {outputs} = first_result
+
+  const validation_result = git_message_validate_get_result(outputs.generated_text)
+
+  if (validation_result.valid) {
+    return {result: first_result, rejected: undefined}
+  }
+
+  const result = await git_message_generate_result({llm_config, system_prompt, user_prompt})
+
+  return {result, rejected: {outputs, reason: validation_result.reason}}
 }

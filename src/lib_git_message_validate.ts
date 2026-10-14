@@ -3,6 +3,7 @@ import {LF} from "./lib_char_control.js"
 import {EMPTY} from "./lib_char_empty.js"
 import {ASTERISK, DASH, SPACE} from "./lib_char_punctuation.js"
 import {git_message_display} from "./lib_git_message_display.js"
+import {git_message_sentence_is_ended} from "./lib_git_message_sentence.js"
 import {tell_warning} from "./lib_tell.js"
 
 const DEFAULT_MIN_LENGTH = 40
@@ -61,11 +62,31 @@ export function git_message_validate_get_result(git_message: string): GitMessage
     }
   }
 
-  for (const line of lines.slice(2)) {
+  // Each reason names the line, counting the summary as line 1, so a rejected message can be diagnosed by eye
+  for (const [index, line] of lines.slice(2).entries()) {
+    const line_number = index + 3
+
+    const trimmed_line = line.trim()
+
+    if (trimmed_line === DASH || trimmed_line === ASTERISK) {
+      return {
+        valid: false,
+        reason: `line ${line_number} is an empty bullet`,
+      }
+    }
+
     if (!line.startsWith(DASH + SPACE) && !line.startsWith(ASTERISK + SPACE)) {
       return {
         valid: false,
-        reason: "bullet points are malformed",
+        reason: `line ${line_number} is not a bullet`,
+      }
+    }
+
+    // A bullet that stops in mid-sentence is usually one fragment of a sentence broken across several bullets
+    if (!git_message_sentence_is_ended(trimmed_line)) {
+      return {
+        valid: false,
+        reason: `line ${line_number} does not end a sentence`,
       }
     }
   }

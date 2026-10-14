@@ -39,18 +39,47 @@ describe("git_message_validate_get_result", () => {
     })
   })
 
-  test("rejects malformed bullet points", () => {
-    const message = "This summary line is plenty long enough\n\nno bullet prefix here"
-    expect(git_message_validate_get_result(message)).toEqual({valid: false, reason: "bullet points are malformed"})
+  test("rejects a line that is not a bullet, naming the line", () => {
+    const message = "This summary line is plenty long enough\n\nno bullet prefix here."
+    expect(git_message_validate_get_result(message)).toEqual({valid: false, reason: "line 3 is not a bullet"})
+  })
+
+  test("rejects an unbulleted closing paragraph after the bullets", () => {
+    const message =
+      "This summary line is plenty long enough\n\n- First point.\n- Second point.\nI am not certain this was wanted."
+    expect(git_message_validate_get_result(message)).toEqual({valid: false, reason: "line 5 is not a bullet"})
+  })
+
+  test("rejects a blank line between the bullets", () => {
+    const message = "This summary line is plenty long enough\n\n- First point.\n\n- Second point."
+    expect(git_message_validate_get_result(message)).toEqual({valid: false, reason: "line 4 is not a bullet"})
+  })
+
+  test("rejects an empty bullet, with or without a trailing space", () => {
+    const with_space = "This summary line is plenty long enough\n\n- First point.\n- \n- Second point."
+    expect(git_message_validate_get_result(with_space)).toEqual({valid: false, reason: "line 4 is an empty bullet"})
+
+    const without_space = "This summary line is plenty long enough\n\n- First point.\n*\n- Second point."
+    expect(git_message_validate_get_result(without_space)).toEqual({valid: false, reason: "line 4 is an empty bullet"})
+  })
+
+  test("rejects a bullet that stops in mid-sentence", () => {
+    const message = "This summary line is plenty long enough\n\n- First point.\n- so that the\n- validator passes."
+    expect(git_message_validate_get_result(message)).toEqual({valid: false, reason: "line 4 does not end a sentence"})
   })
 
   test("accepts a well-formed message with dash bullets", () => {
-    const message = "This summary line is plenty long enough\n\n- first point\n- second point"
+    const message = "This summary line is plenty long enough\n\n- First point.\n- Second point!"
     expect(git_message_validate_get_result(message)).toEqual({valid: true})
   })
 
   test("accepts asterisk bullets as well as dash bullets", () => {
-    const message = "This summary line is plenty long enough\n\n* a starred point"
+    const message = "This summary line is plenty long enough\n\n* A starred point?"
+    expect(git_message_validate_get_result(message)).toEqual({valid: true})
+  })
+
+  test("accepts a bullet that opens with an identifier and closes a quotation", () => {
+    const message = "This summary line is plenty long enough\n\n- `lib_dir_user` now reads “HOME.”"
     expect(git_message_validate_get_result(message)).toEqual({valid: true})
   })
 })

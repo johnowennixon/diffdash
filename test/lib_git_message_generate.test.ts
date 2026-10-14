@@ -1,0 +1,140 @@
+import {afterAll, beforeEach, describe, expect, spyOn, test} from "#test-harness"
+
+import {git_message_generate_retried} from "../src/lib_git_message_generate.js"
+import type {LlmChatGenerateTextOutputs} from "../src/lib_llm_chat.js"
+import * as llm_chat from "../src/lib_llm_chat.js"
+import type {LlmConfig} from "../src/lib_llm_config.js"
+
+const llm_config: LlmConfig = {
+  llm_model_name: "plain-model",
+  llm_model_detail: {
+    llm_model_name: "plain-model",
+    llm_model_code: "plain-model-1",
+    llm_api_code: "deepseek",
+    context_window: 128_000,
+    max_output_tokens: 16_384,
+    cents_input: 100,
+    cents_output: 400,
+    cents_cache_read: 10,
+    cents_cache_write: undefined,
+    aaii_4_3_2: undefined,
+    default_reasoning: false,
+    has_structured_json: false,
+    recommended_temperature: undefined,
+    provider_options: undefined,
+  },
+  llm_model_code: "plain-model-1",
+  llm_api_code: "deepseek",
+  llm_api_key: "test-key",
+  effective_context_window: 128_000,
+}
+
+const GOOD_MESSAGE = "Add a feature to the tool.\n\n- It does this.\n- It does that."
+
+const BAD_MESSAGE = "Add a feature to the tool.\n\n- It does this.\nI am not certain this was wanted."
+
+function make_outputs(generated_text: string): LlmChatGenerateTextOutputs {
+  return {
+    generated_text,
+    reasoning_text: undefined,
+    total_usage: {
+      inputTokens: 100,
+      inputTokenDetails: {noCacheTokens: 100, cacheReadTokens: 0, cacheWriteTokens: 0},
+      outputTokens: 20,
+      outputTokenDetails: {textTokens: 20, reasoningTokens: 0},
+      totalTokens: 120,
+    },
+    provider_metadata: undefined,
+  }
+}
+
+// Each call to the model takes the next reply from this queue; an Error reply is thrown instead
+let replies: Array<string | Error> = []
+
+const generate_spy = spyOn(llm_chat, "llm_chat_generate_text").mockImplementation(async () => {
+  const reply = replies.shift()
+
+  if (reply === undefined) {
+    throw new Error("no reply queued")
+  }
+
+  if (reply instanceof Error) {
+    throw reply
+  }
+
+  return make_outputs(reply)
+})
+
+beforeEach(() => {
+  generate_spy.mockClear()
+})
+
+afterAll(() => {
+  generate_spy.mockRestore()
+})
+
+async function run_retried(): ReturnType<typeof git_message_generate_retried> {
+  return git_message_generate_retried({llm_config, system_prompt: "system", user_prompt: "user"})
+}
+
+describe("git_message_generate_retried", () => {
+  test("calls the model once when the first message is valid", async () => {
+    replies = [GOOD_MESSAGE]
+
+    const {result, rejected} = await run_retried()
+
+    expect(generate_spy).toHaveBeenCalledTimes(1)
+    expect(rejected).toBeUndefined()
+    expect(result.outputs?.generated_text).toBe(GOOD_MESSAGE)
+  })
+
+  test("repairs a message before judging it, so a repairable one is not retried", async () => {
+    replies = ["Add a feature to the tool.\n\n- It does this.\n\n- It does that. It is wanted.\n"]
+
+    const {result, rejected} = await run_retried()
+
+    expect(generate_spy).toHaveBeenCalledTimes(1)
+    expect(rejected).toBeUndefined()
+    expect(result.outputs?.generated_text).toBe(
+      "Add a feature to the tool.\n\n- It does this.\n- It does that.\n- It is wanted.",
+    )
+    expect(result.outputs?.repairs).toEqual({
+      trailing_whitespace: 0,
+      blank_lines: 1,
+      empty_bullets: 0,
+      asterisk_bullets: 0,
+      split_bullets: 1,
+    })
+  })
+
+  test("generates once more when the first message fails validation, returning the rejected attempt", async () => {
+    replies = [BAD_MESSAGE, GOOD_MESSAGE]
+
+    const {result, rejected} = await run_retried()
+
+    expect(generate_spy).toHaveBeenCalledTimes(2)
+    expect(rejected?.reason).toBe("line 4 is not a bullet")
+    expect(rejected?.outputs.generated_text).toBe(BAD_MESSAGE)
+    expect(result.outputs?.generated_text).toBe(GOOD_MESSAGE)
+  })
+
+  test("retries only once, leaving a second invalid message for the caller to reject", async () => {
+    replies = [BAD_MESSAGE, BAD_MESSAGE, GOOD_MESSAGE]
+
+    const {result, rejected} = await run_retried()
+
+    expect(generate_spy).toHaveBeenCalledTimes(2)
+    expect(rejected?.reason).toBe("line 4 is not a bullet")
+    expect(result.outputs?.generated_text).toBe(BAD_MESSAGE)
+  })
+
+  test("does not retry an API error", async () => {
+    replies = [new Error("rate limited"), GOOD_MESSAGE]
+
+    const {result, rejected} = await run_retried()
+
+    expect(generate_spy).toHaveBeenCalledTimes(1)
+    expect(rejected).toBeUndefined()
+    expect(result.error_text).toContain("rate limited")
+  })
+})

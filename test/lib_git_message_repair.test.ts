@@ -1,0 +1,115 @@
+import {describe, expect, test} from "#test-harness"
+
+import {
+  git_message_repair,
+  git_message_repair_describe,
+  git_message_repair_none,
+} from "../src/lib_git_message_repair.js"
+
+describe("git_message_repair_describe", () => {
+  test("describes nothing when no repair was made", () => {
+    expect(git_message_repair_describe(git_message_repair_none())).toEqual([])
+  })
+
+  test("gives one phrase per kind of repair, singular or plural by count", () => {
+    expect(
+      git_message_repair_describe({
+        trailing_whitespace: 1,
+        blank_lines: 2,
+        empty_bullets: 1,
+        asterisk_bullets: 3,
+        split_bullets: 2,
+      }),
+    ).toEqual([
+      "split 2 bullets",
+      "dropped 1 empty bullet",
+      "dropped 2 blank lines",
+      "changed 3 asterisk bullets to dashes",
+      "trimmed trailing whitespace from 1 line",
+    ])
+  })
+})
+
+describe("git_message_repair", () => {
+  test("leaves a well-formed message unchanged and reports no repairs", () => {
+    const message = "Add a feature to the tool.\n\n- It does this.\n- It does that."
+
+    expect(git_message_repair(message)).toEqual({git_message: message, repairs: git_message_repair_none()})
+  })
+
+  test("does not count the surrounding whitespace a plain-text model ends with", () => {
+    const result = git_message_repair("Add a feature to the tool.\n\n- It does this.\n")
+
+    expect(result).toEqual({
+      git_message: "Add a feature to the tool.\n\n- It does this.",
+      repairs: git_message_repair_none(),
+    })
+  })
+
+  test("removes trailing whitespace from the summary and the bullets", () => {
+    const result = git_message_repair("Add a feature to the tool.  \n\n- It does this. \n- It does that.")
+
+    expect(result.git_message).toBe("Add a feature to the tool.\n\n- It does this.\n- It does that.")
+    expect(result.repairs.trailing_whitespace).toBe(2)
+  })
+
+  test("drops blank lines between the bullets", () => {
+    const result = git_message_repair(
+      "Add a feature to the tool.\n\n- It does this.\n\n- It does that.\n  \n- And more.",
+    )
+
+    expect(result.git_message).toBe("Add a feature to the tool.\n\n- It does this.\n- It does that.\n- And more.")
+    expect(result.repairs).toEqual({...git_message_repair_none(), blank_lines: 2})
+  })
+
+  test("drops empty bullets, including one left by an empty structured item", () => {
+    const result = git_message_repair("Add a feature to the tool.\n\n- It does this.\n- \n-\n* \n- It does that.")
+
+    expect(result.git_message).toBe("Add a feature to the tool.\n\n- It does this.\n- It does that.")
+    expect(result.repairs).toEqual({...git_message_repair_none(), empty_bullets: 3})
+  })
+
+  test("changes asterisk bullets to dash bullets", () => {
+    const result = git_message_repair("Add a feature to the tool.\n\n* It does this.\n- It does that.")
+
+    expect(result.git_message).toBe("Add a feature to the tool.\n\n- It does this.\n- It does that.")
+    expect(result.repairs).toEqual({...git_message_repair_none(), asterisk_bullets: 1})
+  })
+
+  test("leaves the blank line after the summary in place", () => {
+    const result = git_message_repair("Add a feature to the tool.\n   \n- It does this.")
+
+    expect(result.git_message).toBe("Add a feature to the tool.\n\n- It does this.")
+    expect(result.repairs).toEqual(git_message_repair_none())
+  })
+
+  test("leaves an unbulleted line for the validator to reject", () => {
+    const message = "Add a feature to the tool.\n\n- It does this.\nI am not certain this was wanted."
+
+    expect(git_message_repair(message)).toEqual({git_message: message, repairs: git_message_repair_none()})
+  })
+
+  test("splits a bullet holding several sentences into one bullet per sentence", () => {
+    const result = git_message_repair(
+      "Add a feature to the tool.\n\n- It does this. It also does that! Is it wanted? Perhaps.\n- One more.",
+    )
+
+    expect(result.git_message).toBe(
+      "Add a feature to the tool.\n\n- It does this.\n- It also does that!\n- Is it wanted?\n- Perhaps.\n- One more.",
+    )
+    expect(result.repairs).toEqual({...git_message_repair_none(), split_bullets: 1})
+  })
+
+  test("splits a bullet converted from an asterisk", () => {
+    const result = git_message_repair("Add a feature to the tool.\n\n* It does this. It does that.")
+
+    expect(result.git_message).toBe("Add a feature to the tool.\n\n- It does this.\n- It does that.")
+    expect(result.repairs).toEqual({...git_message_repair_none(), asterisk_bullets: 1, split_bullets: 1})
+  })
+
+  test("does not split the summary line", () => {
+    const message = "Add a feature. Then use it.\n\n- It does this."
+
+    expect(git_message_repair(message)).toEqual({git_message: message, repairs: git_message_repair_none()})
+  })
+})

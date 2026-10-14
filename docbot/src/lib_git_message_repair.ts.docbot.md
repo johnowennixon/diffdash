@@ -1,0 +1,1 @@
+Repair of generated git commit messages, with a count of each fix made. Trailing spaces are trimmed, blank lines and empty bullets are dropped from the third line onward, and bullets starting with an asterisk become dashes. Bullets holding several sentences are split at a sentence end followed by a space and a capital letter, but never inside backticks.

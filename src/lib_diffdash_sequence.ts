@@ -6,8 +6,13 @@ import type {DiffDashConfig} from "./lib_diffdash_config.js"
 import {error_get_message, error_get_text} from "./lib_error.js"
 import {git_message_display} from "./lib_git_message_display.js"
 import type {GitMessageGenerateResult} from "./lib_git_message_generate.js"
-import {git_message_build_prompts, git_message_generate_result} from "./lib_git_message_generate.js"
+import {
+  git_message_build_prompts,
+  git_message_generate_result,
+  git_message_generate_retried,
+} from "./lib_git_message_generate.js"
 import type {GitMessagePromptInputs} from "./lib_git_message_prompt.js"
+import {git_message_repair_describe} from "./lib_git_message_repair.js"
 import {git_message_validate_check, git_message_validate_get_result} from "./lib_git_message_validate.js"
 import type {SimpleGit} from "./lib_git_simple_open.js"
 import {git_simple_open_check_not_bare, git_simple_open_git_repo} from "./lib_git_simple_open.js"
@@ -31,6 +36,7 @@ import {stdio_write_stdout, stdio_write_stdout_linefeed} from "./lib_stdio_write
 import {tell_action, tell_info, tell_plain, tell_success, tell_warning} from "./lib_tell.js"
 import {tui_confirm} from "./lib_tui_confirm.js"
 import {tui_justify_left} from "./lib_tui_justify.js"
+import {tui_list_string_array_comma_separated} from "./lib_tui_list.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 
 async function phase_open(): Promise<SimpleGit> {
@@ -228,6 +234,13 @@ async function phase_compare({config, git}: {config: DiffDashConfig; git: Simple
     git_message = diffdash_add_footer({git_message, llm_config})
 
     git_message_display({git_message, teller})
+
+    // The message shown is the repaired one, so say what was repaired to keep each model’s raw habits visible
+    const repair_phrases = git_message_repair_describe(outputs.repairs)
+
+    if (repair_phrases.length > 0) {
+      tell_info(`Repaired: ${tui_list_string_array_comma_separated(repair_phrases)}`)
+    }
   }
 
   llm_results_summary(all_results)
@@ -261,7 +274,13 @@ async function phase_generate({config, git}: {config: DiffDashConfig; git: Simpl
 
   const {system_prompt, user_prompt} = git_message_build_prompts({llm_config, inputs})
 
-  const result: GitMessageGenerateResult = await git_message_generate_result({llm_config, system_prompt, user_prompt})
+  const {result, rejected} = await git_message_generate_retried({llm_config, system_prompt, user_prompt})
+
+  // Always announce a retry, even when silent, as it explains a slower run
+  if (rejected !== undefined) {
+    tell_warning(`Generated commit message failed validation: ${rejected.reason}`)
+    tell_warning("Generating the commit message once more")
+  }
 
   const {error_text} = result
 

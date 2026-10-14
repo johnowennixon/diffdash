@@ -1,0 +1,1 @@
+Provides rules for forming English plural nouns from singular forms. Handles common cases like adding \"s\" or \"es\" and exceptions like words ending in \"y\" or \"us\". Includes tests to verify the correctness of the pluralization rules.

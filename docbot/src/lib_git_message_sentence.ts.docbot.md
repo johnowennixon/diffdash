@@ -1,0 +1,1 @@
+Work with sentence boundaries in a piece of text. A piece of text counts as ended when its last mark, after any closing quotes or brackets, is a full stop, exclamation mark or question mark. Text splits into sentences at such a mark followed by a space and a capital letter, while backtick code spans are left whole.
