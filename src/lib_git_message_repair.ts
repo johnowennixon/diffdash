@@ -1,8 +1,8 @@
 import {LF} from "./lib_char_control.js"
 import {EMPTY} from "./lib_char_empty.js"
-import {ASTERISK, DASH, SPACE} from "./lib_char_punctuation.js"
+import {ASTERISK, DASH, DOT, SPACE} from "./lib_char_punctuation.js"
 import {english_count} from "./lib_english.js"
-import {git_message_sentence_split} from "./lib_git_message_sentence.js"
+import {git_message_sentence_is_ended, git_message_sentence_split} from "./lib_git_message_sentence.js"
 
 const BULLET_PREFIX = DASH + SPACE
 
@@ -13,6 +13,7 @@ export type GitMessageRepairs = {
   empty_bullets: number
   asterisk_bullets: number
   split_bullets: number
+  summary_full_stops: number
 }
 
 export type GitMessageRepairResult = {
@@ -27,14 +28,19 @@ export function git_message_repair_none(): GitMessageRepairs {
     empty_bullets: 0,
     asterisk_bullets: 0,
     split_bullets: 0,
+    summary_full_stops: 0,
   }
 }
 
 // One phrase per kind of repair made, such as ‘split 2 bullets’, so a caller can show how much fixing a model needed
 export function git_message_repair_describe(repairs: GitMessageRepairs): Array<string> {
-  const {trailing_whitespace, blank_lines, empty_bullets, asterisk_bullets, split_bullets} = repairs
+  const {trailing_whitespace, blank_lines, empty_bullets, asterisk_bullets, split_bullets, summary_full_stops} = repairs
 
   const phrases: Array<string> = []
+
+  if (summary_full_stops > 0) {
+    phrases.push("added a full stop to the summary line")
+  }
 
   if (split_bullets > 0) {
     phrases.push(`split ${english_count("bullet", split_bullets)}`)
@@ -91,6 +97,12 @@ export function git_message_repair(git_message: string): GitMessageRepairResult 
 
     if (repaired_line.length !== line.length && line.trim() !== EMPTY) {
       repairs.trailing_whitespace++
+    }
+
+    // A summary that is otherwise a sentence but lacks its final mark gains a full stop, which loses nothing
+    if (index === 0 && repaired_line !== EMPTY && !git_message_sentence_is_ended(repaired_line)) {
+      repaired_line += DOT
+      repairs.summary_full_stops++
     }
 
     if (index >= 2 && repaired_line.startsWith(BULLET_PREFIX)) {

@@ -1,6 +1,7 @@
 import {afterAll, beforeEach, describe, expect, spyOn, test} from "#test-harness"
 
 import {git_message_generate_retried} from "../src/lib_git_message_generate.js"
+import {git_message_repair_none} from "../src/lib_git_message_repair.js"
 import type {LlmChatGenerateTextOutputs} from "../src/lib_llm_chat.js"
 import * as llm_chat from "../src/lib_llm_chat.js"
 import type {LlmConfig} from "../src/lib_llm_config.js"
@@ -98,13 +99,7 @@ describe("git_message_generate_retried", () => {
     expect(result.outputs?.generated_text).toBe(
       "Add a feature to the tool.\n\n- It does this.\n- It does that.\n- It is wanted.",
     )
-    expect(result.outputs?.repairs).toEqual({
-      trailing_whitespace: 0,
-      blank_lines: 1,
-      empty_bullets: 0,
-      asterisk_bullets: 0,
-      split_bullets: 1,
-    })
+    expect(result.outputs?.repairs).toEqual({...git_message_repair_none(), blank_lines: 1, split_bullets: 1})
   })
 
   test("generates once more when the first message fails validation, returning the rejected attempt", async () => {

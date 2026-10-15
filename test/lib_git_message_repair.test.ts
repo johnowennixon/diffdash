@@ -19,8 +19,10 @@ describe("git_message_repair_describe", () => {
         empty_bullets: 1,
         asterisk_bullets: 3,
         split_bullets: 2,
+        summary_full_stops: 1,
       }),
     ).toEqual([
+      "added a full stop to the summary line",
       "split 2 bullets",
       "dropped 1 empty bullet",
       "dropped 2 blank lines",
@@ -111,5 +113,27 @@ describe("git_message_repair", () => {
     const message = "Add a feature. Then use it.\n\n- It does this."
 
     expect(git_message_repair(message)).toEqual({git_message: message, repairs: git_message_repair_none()})
+  })
+
+  test("adds a full stop to a summary line that lacks one", () => {
+    const result = git_message_repair("Bump the pinned Node.js version to `24`\n\n- It does this.")
+
+    expect(result.git_message).toBe("Bump the pinned Node.js version to `24`.\n\n- It does this.")
+    expect(result.repairs).toEqual({...git_message_repair_none(), summary_full_stops: 1})
+  })
+
+  test("adds the full stop after trimming trailing whitespace from the summary", () => {
+    const result = git_message_repair("Add a feature to the tool  \n\n- It does this.")
+
+    expect(result.git_message).toBe("Add a feature to the tool.\n\n- It does this.")
+    expect(result.repairs).toEqual({...git_message_repair_none(), trailing_whitespace: 1, summary_full_stops: 1})
+  })
+
+  test("leaves a summary ending in a question mark or a closing quote alone", () => {
+    for (const summary of ["Is the cache still needed?", "Rename the helper to “quote_smart.”"]) {
+      const message = `${summary}\n\n- It does this.`
+
+      expect(git_message_repair(message)).toEqual({git_message: message, repairs: git_message_repair_none()})
+    }
   })
 })
