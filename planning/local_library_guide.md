@@ -6,6 +6,7 @@
 * Local libraries should use the `lib_` prefix (e.g., `lib_tell.ts`).
 * If you want a hierarchical structure of libraries, use multiple segments in the library filename e.g `lib_char_digit.ts`.
 * Local libraries are likely to synced between projects that you can not see - so don't make breaking changes.
+* Some of those projects are published as open source. A library, its tests, its Docbot paragraph and its messages must therefore not name private programs, agent skills, private databases or an employer. Describe the behaviour in general terms instead.
 * If you want to write a new local library, make it as general purpose as possible.
 * If you need to write a local library that is only useful for this project, include this project's name in the filename.
 
