@@ -1,1 +1,1 @@
-Provides a way to modify Git commit messages by adding prefixes or suffixes to the first line. Adds a footer with details like the program name, version, timestamp, and model used. Works with plain text messages and ensures proper formatting with line breaks.
+Adds a prefix, a suffix, an issue key, or a footer to a commit message. A prefix and suffix go on the first line, and if neither is given the message is returned unchanged. An issue key is bracketed at the very start, and the footer names the tool, version, time, and model.

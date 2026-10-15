@@ -119,9 +119,9 @@
     * **Key Technologies:** Structured LLM output.
 
   * **Message Decoration (lib_diffdash_add)**
-    * **Responsibility:** Adds the optional prefix or suffix to the summary line, and the footer naming DiffDash, its version and the model used.
-    * **Interfaces:** `diffdash_add_prefix_or_suffix()` and `diffdash_add_footer()`.
-    * **Dependencies:** lib_llm_config.
+    * **Responsibility:** Adds the optional prefix or suffix to the summary line, the optional issue key in square brackets ahead of them, and the footer naming DiffDash, its version and the model used.
+    * **Interfaces:** `diffdash_add_prefix_or_suffix()`, `diffdash_add_issue()` and `diffdash_add_footer()`.
+    * **Dependencies:** lib_git_message_issue, lib_llm_config.
     * **Key Technologies:** String formatting.
 
   * **Prompt Construction (lib_git_message_prompt)**

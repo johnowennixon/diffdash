@@ -1,7 +1,7 @@
 import {LF} from "./lib_char_control.js"
 import {EMPTY} from "./lib_char_empty.js"
 import {datetime_format_local_iso_ymd_hms} from "./lib_datetime.js"
-import {git_message_issue_bracket, git_message_issue_is_key} from "./lib_git_message_issue.js"
+import {git_message_issue_bracket} from "./lib_git_message_issue.js"
 import type {LlmConfig} from "./lib_llm_config.js"
 import {PACKAGE_NAME, PACKAGE_VERSION} from "./lib_package.js"
 
@@ -23,15 +23,27 @@ export function diffdash_add_prefix_or_suffix({
     return git_message
   }
 
-  // An issue key goes in square brackets, as Revisionist writes it, while any other prefix is kept as given
-  const bracketed_prefix =
-    add_prefix && git_message_issue_is_key(add_prefix) ? git_message_issue_bracket(add_prefix) : add_prefix
-  const formatted_prefix = bracketed_prefix ? `${bracketed_prefix} ` : EMPTY
+  const formatted_prefix = add_prefix ? `${add_prefix} ` : EMPTY
   const formatted_suffix = add_suffix ? ` ${add_suffix}` : EMPTY
 
   lines[0] = `${formatted_prefix}${lines[0]}${formatted_suffix}`
 
   return lines.join(LF)
+}
+
+// The key goes in square brackets at the very start of the summary line, ahead of any prefix, as Revisionist writes it
+export function diffdash_add_issue({
+  git_message,
+  add_issue,
+}: {
+  git_message: string
+  add_issue: string | undefined
+}): string {
+  if (!add_issue) {
+    return git_message
+  }
+
+  return `${git_message_issue_bracket(add_issue)} ${git_message}`
 }
 
 export function diffdash_add_footer({git_message, llm_config}: {git_message: string; llm_config: LlmConfig}): string {

@@ -101,6 +101,9 @@ diffdash --user-name "Jane Doe" --user-email "jane@example.com"
 # Skip Git hooks when committing and pushing
 diffdash --no-verify
 
+# Add an issue key in square brackets to the start of the commit message summary line
+diffdash --add-issue DEV-1234
+
 # Add a prefix to the commit message summary line
 diffdash --add-prefix "[FIX]"
 
@@ -143,6 +146,7 @@ All command-line arguments are optional.
 | `--disable-commit` | disable committing changes - exit after generating the message |
 | `--disable-push` | disable pushing changes - exit after making the commit |
 | `--expect-clean` | exit silently when there is nothing to commit |
+| `--add-issue ISSUE` | add an issue key in square brackets to the start of the commit message summary line |
 | `--add-prefix PREFIX` | add a prefix to the commit message summary line |
 | `--add-suffix SUFFIX` | add a suffix to the commit message summary line |
 | `--fallback MESSAGE` | commit message to use if the LLM fails to generate one |

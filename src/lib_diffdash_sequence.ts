@@ -1,7 +1,7 @@
 import {ABORT_EXIT_SUCCESS, abort_exit, abort_with_error, abort_with_warning} from "./lib_abort.js"
 import {ansi_blue} from "./lib_ansi.js"
 import {debug_channels, debug_inspect} from "./lib_debug.js"
-import {diffdash_add_footer, diffdash_add_prefix_or_suffix} from "./lib_diffdash_add.js"
+import {diffdash_add_footer, diffdash_add_issue, diffdash_add_prefix_or_suffix} from "./lib_diffdash_add.js"
 import type {DiffDashConfig} from "./lib_diffdash_config.js"
 import {error_get_message, error_get_text} from "./lib_error.js"
 import {git_message_display} from "./lib_git_message_display.js"
@@ -187,7 +187,7 @@ async function phase_secrets({config, diff}: {config: DiffDashConfig; diff: stri
 async function phase_compare({config, git}: {config: DiffDashConfig; git: SimpleGit}): Promise<void> {
   const {silent} = config
 
-  const {all_llm_configs, add_prefix, add_suffix, extra_prompts, language_name} = config
+  const {all_llm_configs, add_issue, add_prefix, add_suffix, extra_prompts, language_name} = config
 
   const diffstat = await git_simple_staging_get_staged_diffstat(git)
   const staged_diff = await git_simple_staging_get_staged_diff(git)
@@ -231,6 +231,7 @@ async function phase_compare({config, git}: {config: DiffDashConfig; git: Simple
     const teller = validation_result.valid ? tell_plain : tell_warning
 
     git_message = diffdash_add_prefix_or_suffix({git_message, add_prefix, add_suffix})
+    git_message = diffdash_add_issue({git_message, add_issue})
     git_message = diffdash_add_footer({git_message, llm_config})
 
     git_message_display({git_message, teller})
@@ -249,6 +250,7 @@ async function phase_compare({config, git}: {config: DiffDashConfig; git: Simple
 async function phase_generate({config, git}: {config: DiffDashConfig; git: SimpleGit}): Promise<string> {
   const {
     disable_preview,
+    add_issue,
     add_prefix,
     add_suffix,
     fallback,
@@ -318,6 +320,7 @@ async function phase_generate({config, git}: {config: DiffDashConfig; git: Simpl
   }
 
   git_message = diffdash_add_prefix_or_suffix({git_message, add_prefix, add_suffix})
+  git_message = diffdash_add_issue({git_message, add_issue})
 
   // The footer credits the LLM, so a fallback message does not get one
   if (!used_fallback) {

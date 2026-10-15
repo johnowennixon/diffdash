@@ -1,12 +1,13 @@
 import {z} from "zod"
 
-import {ABORT_EXIT_SUCCESS, abort_exit} from "./lib_abort.js"
+import {ABORT_EXIT_SUCCESS, abort_exit, abort_with_error} from "./lib_abort.js"
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
 import {diffdash_cli_parse} from "./lib_diffdash_cli.js"
 import {DIFFDASH_LLM_LOADED, diffdash_llm_model_default_get, diffdash_llm_model_details} from "./lib_diffdash_llm.js"
 import {dir_work_get} from "./lib_dir_work.js"
 import {env_set} from "./lib_env.js"
 import {file_path_home} from "./lib_file_path.js"
+import {git_message_issue_is_key} from "./lib_git_message_issue.js"
 import {language_get_name_from_code} from "./lib_language.js"
 import type {LlmConfig} from "./lib_llm_config.js"
 import {llm_config_get, llm_config_get_all} from "./lib_llm_config.js"
@@ -22,6 +23,7 @@ import {
   tool_config_files_value,
   tool_config_project_dir,
 } from "./lib_tool_config.js"
+import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 
 const diffdash_config_file_schema = z
   .object({
@@ -43,6 +45,7 @@ export type DiffDashConfig = {
   disable_status: boolean
   disable_push: boolean
   expect_clean: boolean
+  add_issue: string | undefined
   add_prefix: string | undefined
   add_suffix: string | undefined
   fallback: string | undefined
@@ -100,6 +103,7 @@ export function diffdash_config_get(): DiffDashConfig {
     disable_status,
     disable_push,
     expect_clean,
+    add_issue,
     add_prefix,
     add_suffix,
     fallback,
@@ -133,6 +137,12 @@ export function diffdash_config_get(): DiffDashConfig {
     abort_exit(ABORT_EXIT_SUCCESS)
   }
 
+  if (add_issue !== undefined && !git_message_issue_is_key(add_issue)) {
+    abort_with_error(
+      `The issue key ${qss(add_issue)} is not two to four capital letters, a hyphen or hash and a number`,
+    )
+  }
+
   const language_name = language_get_name_from_code(language)
 
   const llm_model_name = llm_model ?? llm_model_default.value
@@ -154,6 +164,7 @@ export function diffdash_config_get(): DiffDashConfig {
     disable_status,
     disable_push,
     expect_clean,
+    add_issue,
     add_prefix,
     add_suffix,
     fallback,
