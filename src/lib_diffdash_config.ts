@@ -12,7 +12,7 @@ import {language_get_name_from_code} from "./lib_language.js"
 import type {LlmConfig} from "./lib_llm_config.js"
 import {llm_config_get, llm_config_get_all} from "./lib_llm_config.js"
 import {llm_list_models} from "./lib_llm_list.js"
-import {PACKAGE_NAME, PACKAGE_VERSION} from "./lib_package.js"
+import {PACKAGE_VERSION} from "./lib_package.js"
 import {tell_plain} from "./lib_tell.js"
 import type {ToolConfigFiles} from "./lib_tool_config.js"
 import {
@@ -24,6 +24,9 @@ import {
   tool_config_project_dir,
 } from "./lib_tool_config.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
+
+// Hard-coded rather than read from the package name, which is ‘jet’ when this runs from jet’s own build
+export const DIFFDASH_CONFIG_PROGRAM_NAME = "diffdash"
 
 const diffdash_config_file_schema = z
   .object({
@@ -128,7 +131,7 @@ export function diffdash_config_get(): DiffDashConfig {
   } = diffdash_cli_parse(tool_config_default_describe(llm_model_default))
 
   if (version) {
-    tell_plain(`${PACKAGE_NAME} v${PACKAGE_VERSION}`)
+    tell_plain(`${DIFFDASH_CONFIG_PROGRAM_NAME} v${PACKAGE_VERSION}`)
     abort_exit(ABORT_EXIT_SUCCESS)
   }
 

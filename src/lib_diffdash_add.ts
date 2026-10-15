@@ -1,9 +1,10 @@
 import {LF} from "./lib_char_control.js"
 import {EMPTY} from "./lib_char_empty.js"
+import {DIFFDASH_CONFIG_PROGRAM_NAME} from "./lib_diffdash_config.js"
 import {git_message_footer_create} from "./lib_git_message_footer.js"
 import {git_message_issue_bracket} from "./lib_git_message_issue.js"
 import type {LlmConfig} from "./lib_llm_config.js"
-import {PACKAGE_NAME, PACKAGE_VERSION} from "./lib_package.js"
+import {PACKAGE_VERSION} from "./lib_package.js"
 
 export function diffdash_add_prefix_or_suffix({
   git_message,
@@ -50,7 +51,7 @@ export function diffdash_add_footer({git_message, llm_config}: {git_message: str
   const {llm_model_name} = llm_config
 
   const footer = git_message_footer_create({
-    program_name: PACKAGE_NAME,
+    program_name: DIFFDASH_CONFIG_PROGRAM_NAME,
     program_version: PACKAGE_VERSION,
     llm_model_name,
   })
