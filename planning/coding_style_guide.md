@@ -141,6 +141,7 @@ Many of these coding style rules are enforced using linters and other tools.
 * You may use `map`, `filter`, `reduce` and similar. But avoid more complex Functional Programming.
 * Avoid Object-Oriented Programming unless there is a clear use-case.
 * Consider using declarative structures if it simplifies the code and maintenance.
+* Keep a static data table uniform, with every row the same shape and naming its values through the same kind of reference. A case that does not fit the pattern goes in code after the table, not in a differently shaped row.
 
 ### Error Handling
 
