@@ -9,7 +9,7 @@ import {env_get} from "./lib_env.js"
 import {file_io_read_text, file_io_write_text} from "./lib_file_io.js"
 import {file_is_file} from "./lib_file_is.js"
 import {file_path_join} from "./lib_file_path.js"
-import {file_sync_remove_file} from "./lib_file_sync.js"
+import {file_sync_chmod, file_sync_remove_file} from "./lib_file_sync.js"
 import {string_array_dedupe, string_array_tosorted_locale} from "./lib_string_array.js"
 import type {StringObject} from "./lib_string_types.js"
 import {text_split_lines} from "./lib_text.js"
@@ -30,6 +30,10 @@ const CREDENTIALS_SUFFIX_TEXT = ".text"
 // reaches, or that a credential is borrowed. age can carry no comment of its own,
 // rejecting text before the header, after the footer, and inside the armor alike.
 const CREDENTIALS_SUFFIX_COMMENT = ".comment"
+
+// Set explicitly after every write, because the umask alone would leave a new file
+// readable by group and others, and overwriting keeps whatever mode a file already had.
+const CREDENTIALS_FILE_MODE = 0o600
 
 // Anchored so a name can never contain a path separator and escape the store.
 const CREDENTIALS_NAME_PATTERN = /^[A-Za-z_]\w*$/
@@ -253,6 +257,11 @@ function credentials_encrypt(value: string): string {
   return result.stdout
 }
 
+export function credentials_file_write({file_path, text}: {file_path: string; text: string}): void {
+  file_io_write_text({file_path, text})
+  file_sync_chmod({file_path, mode: CREDENTIALS_FILE_MODE})
+}
+
 // Writes one value in the requested form and returns the path written. The opposite
 // form is refused rather than overwritten, so the one-file-per-name invariant holds
 // structurally instead of depending on every caller remembering it.
@@ -267,7 +276,7 @@ export function credentials_write({name, secret, value}: {name: string; secret: 
 
   const path = credentials_file_path(name, secret ? CREDENTIALS_SUFFIX_AGE : CREDENTIALS_SUFFIX_TEXT)
 
-  file_io_write_text({file_path: path, text: secret ? credentials_encrypt(value) : `${value}${LF}`})
+  credentials_file_write({file_path: path, text: secret ? credentials_encrypt(value) : `${value}${LF}`})
 
   return path
 }
@@ -288,7 +297,7 @@ export function credentials_comment(name: string): string | null {
 export function credentials_comment_write({name, comment}: {name: string; comment: string}): string {
   const path = credentials_file_path(name, CREDENTIALS_SUFFIX_COMMENT)
 
-  file_io_write_text({file_path: path, text: `${comment}${LF}`})
+  credentials_file_write({file_path: path, text: `${comment}${LF}`})
 
   return path
 }

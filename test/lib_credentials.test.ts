@@ -1,6 +1,51 @@
-import {describe, expect, test} from "#test-harness"
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
 
-import {credentials_comment_editable, credentials_get, credentials_profile_names} from "../src/lib_credentials.js"
+import {afterAll, beforeAll, describe, expect, test} from "#test-harness"
+
+import {
+  credentials_comment_editable,
+  credentials_file_write,
+  credentials_get,
+  credentials_profile_names,
+} from "../src/lib_credentials.js"
+
+function mode_of(file_path: string): number {
+  return fs.statSync(file_path).mode % 0o1000
+}
+
+describe("credentials_file_write", () => {
+  let base = ""
+
+  beforeAll(() => {
+    base = fs.mkdtempSync(path.join(os.tmpdir(), "credentials-write-"))
+  })
+
+  afterAll(() => {
+    fs.rmSync(base, {recursive: true, force: true})
+  })
+
+  test("creates a new file readable by its owner alone", () => {
+    const file_path = path.join(base, "NEW_NAME.text")
+
+    credentials_file_write({file_path, text: "value\n"})
+
+    expect(fs.readFileSync(file_path, {encoding: "utf8"})).toBe("value\n")
+    expect(mode_of(file_path)).toBe(0o600)
+  })
+
+  test("tightens an existing file that a checkout left open to group and others", () => {
+    const file_path = path.join(base, "OLD_NAME.comment")
+    fs.writeFileSync(file_path, "old\n")
+    fs.chmodSync(file_path, 0o664)
+
+    credentials_file_write({file_path, text: "new\n"})
+
+    expect(fs.readFileSync(file_path, {encoding: "utf8"})).toBe("new\n")
+    expect(mode_of(file_path)).toBe(0o600)
+  })
+})
 
 describe("credentials_get", () => {
   // A name no store will ever hold, so these tests read the environment path alone and
