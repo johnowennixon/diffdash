@@ -44,7 +44,7 @@ describe("git_message_footer_parse", () => {
 describe("git_message_footer_strip", () => {
   test("removes a generated footer, leaving the message body", () => {
     const message = [
-      "EP-760 Adjust the scheduling times.",
+      "AB-760 Adjust the scheduling times.",
       "",
       "- Shift the execution times for several jobs.",
       "",
@@ -53,7 +53,7 @@ describe("git_message_footer_strip", () => {
 
     expect(git_message_footer_has(message)).toBe(true)
     expect(git_message_footer_strip(message)).toBe(
-      "EP-760 Adjust the scheduling times.\n\n- Shift the execution times for several jobs.",
+      "AB-760 Adjust the scheduling times.\n\n- Shift the execution times for several jobs.",
     )
   })
 

@@ -158,7 +158,7 @@ describe("string_wildcard_match", () => {
   })
 
   test("matches a leading wildcard", () => {
-    expect(string_wildcard_match("candide.atlassian.net", "*.atlassian.net")).toBe(true)
+    expect(string_wildcard_match("example.atlassian.net", "*.atlassian.net")).toBe(true)
   })
 
   test("anchors the pattern at both ends", () => {
@@ -225,7 +225,7 @@ describe("string_to_substituted", () => {
 
 describe("string_to_snake_slug", () => {
   test("lowercases and joins words with underscores", () => {
-    expect(string_to_snake_slug("Candide Cloud Run")).toBe("candide_cloud_run")
+    expect(string_to_snake_slug("Example Cloud Run")).toBe("example_cloud_run")
   })
 
   test("collapses a run of punctuation and spaces into one underscore", () => {
@@ -234,7 +234,7 @@ describe("string_to_snake_slug", () => {
   })
 
   test("drops leading and trailing separators", () => {
-    expect(string_to_snake_slug("Candide buckets (estates)")).toBe("candide_buckets_estates")
+    expect(string_to_snake_slug("Storage buckets (regions)")).toBe("storage_buckets_regions")
     expect(string_to_snake_slug("  What is constraining me? ")).toBe("what_is_constraining_me")
   })
 
