@@ -146,7 +146,7 @@ export type LlmModelDetail = {
   // and the coding price then uses the input price in its place
   cents_cache_read: number
   cents_cache_write: number | undefined
-  // The Artificial Analysis Intelligence Index, mirroring the Notion ‘AAII 4.3.2’ column. Scores
+  // The Artificial Analysis Intelligence Index, version 4.3.2. Scores
   // are only comparable within one index version, so the field carries the version in its
   // name and is renamed, and every value rescored, when the index moves on. It is undefined
   // for a model Artificial Analysis has not yet evaluated
@@ -164,8 +164,7 @@ export type LlmModelDetail = {
 // only makes this side more conservative while one that is too large invites a request the
 // provider rejects. So do not ‘correct’ a value here upwards to match a published number, and
 // treat any source claiming a larger window as a reason to leave the entry alone rather than
-// raise it. The roundings are decided in the ‘AI chat models’ Notion table, which this list is
-// kept in step with; where the two disagree, the lower of the two figures wins.
+// raise it. Where two sources disagree, the lower of the two figures wins.
 //
 // Prices are the standing rate of the provider each entry actually pins, not the model’s
 // headline or its cheapest provider, since those differ and only the pinned one gets billed.
@@ -212,7 +211,7 @@ export const LLM_MODEL_DETAILS = [
     // Haiku 5.5 is priced by prompt length: these are the rates for a prompt of up to 100,000
     // tokens, and a longer prompt pays five times as much for input and cache.
     // Its tokenizer is denser than the 3.6 default assumes. A run rewriting the messages of all 297 commits of
-    // tamename in October 2026 billed 998,892 tokens for 2,358,160 characters, 2.36 to 1, and
+    // a repository in October 2026 billed 998,892 tokens for 2,358,160 characters, 2.36 to 1, and
     // Anthropic’s token counter put a lock file at 1.44, below what the prompt truncation’s halving
     // allows for at 3.6. So the figure here is the measured average rounded down
     llm_model_name: "claude-haiku-5.5-high",
@@ -1154,7 +1153,7 @@ export const LLM_MODEL_DETAILS = [
   {
     // OpenRouter describes a no-think default with ‘low’ and ‘high’ modes on top, but a plain
     // call returns reasoning tokens, so this is marked as reasoning by default. The endpoint
-    // does not accept ‘tools’, so this entry can not serve tool-calling work such as DocBot
+    // does not accept ‘tools’, so this entry can not serve tool-calling work
     llm_model_name: "hy3@tencent",
     llm_model_code: "tencent/hy3",
     llm_api_code: "openrouter",

@@ -236,7 +236,7 @@ describe("llm_model_get_details", () => {
     ])
   })
 
-  test("carries the v4.3.2 intelligence index the Notion table holds", () => {
+  test("carries the v4.3.2 intelligence index", () => {
     const details = llm_model_get_details({
       llm_model_names: [
         "claude-fable-5.1-high",

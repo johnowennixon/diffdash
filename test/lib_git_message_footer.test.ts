@@ -27,7 +27,7 @@ describe("git_message_footer_create", () => {
 
 describe("git_message_footer_parse", () => {
   test("reports no footer when the message has none", () => {
-    const result = git_message_footer_parse("Add the standup tool.\n\n- A plain body with no footer.")
+    const result = git_message_footer_parse("Add the export tool.\n\n- A plain body with no footer.")
 
     expect(result.has_footer).toBe(false)
     expect(result.tool_name).toBe("")
@@ -58,7 +58,7 @@ describe("git_message_footer_strip", () => {
   })
 
   test("leaves a message with no footer unchanged", () => {
-    const message = "Add the standup tool.\n\n- A plain body with no footer."
+    const message = "Add the export tool.\n\n- A plain body with no footer."
 
     expect(git_message_footer_has(message)).toBe(false)
     expect(git_message_footer_strip(message)).toBe(message)

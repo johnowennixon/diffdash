@@ -8,8 +8,8 @@ import {LEFT, RIGHT, TuiTable} from "./lib_tui_table.js"
 
 // The cost of a million input tokens loaded with the output that one consumer typically gets back
 // for them, so models rank by what that consumer’s work will cost rather than by either half of the
-// tariff alone. The proportions differ widely: DiffDash and DocBot post a large document and get a
-// short summary back, while an interactive ask is the other way about, and a model that looks cheap
+// tariff alone. The proportions differ widely: a commit message or documentation generator posts a
+// large document and gets a short summary back, while an interactive ask is the other way about, and a model that looks cheap
 // for one consumer can be the expensive choice for another
 export type LlmListLoadedCents = (detail: LlmModelDetail) => number
 
@@ -29,13 +29,12 @@ export function llm_list_loaded_cents({
   return detail.cents_input + detail.cents_output * output_per_input
 }
 
-// The per-token price of a coding-agent session, mirroring the ‘Token $’ formula in the ‘AI chat
-// models’ Notion table so the two agree to the cent. The weights are a measured token mix from
+// The per-token price of a coding-agent session. The weights are a measured token mix from
 // real sessions: nearly every token is a cached prefix read back, a little is written to the
 // cache, and fresh input and output are a rounding error beside them. Reasoning tokens are
 // counted in the output weight, because every provider here bills them at the output rate.
-// Where a provider publishes no cache write price the write costs the input price, as the
-// Notion formula also assumes. The four weights sum to 1
+// Where a provider publishes no cache write price the write costs the input price. The four
+// weights sum to 1
 const LLM_LIST_CODING_WEIGHT_CACHE_READ = 0.9685
 const LLM_LIST_CODING_WEIGHT_CACHE_WRITE = 0.0152
 const LLM_LIST_CODING_WEIGHT_OUTPUT = 0.0029

@@ -34,7 +34,7 @@ const detail: LlmModelDetail = {
 }
 
 describe("llm_list_coding_cents", () => {
-  test("matches the Notion Token $ formula when both cache prices are known", () => {
+  test("weights all four token prices when both cache prices are known", () => {
     // Opus 5 in dollars: 0.5 × 0.9685 + 10 × 0.0152 + 25 × 0.0029 + 5 × 0.0134 = 0.77575
     const opus: LlmModelDetail = {
       ...detail,

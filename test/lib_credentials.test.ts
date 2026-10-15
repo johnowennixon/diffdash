@@ -76,7 +76,7 @@ describe("credentials_profile_names", () => {
       "#!/bin/sh",
       'if [ "$USER" = someone ]; then',
       "  declare -A _credentials",
-      '  eval "$(jn_credentials.js --do-bash-array _credentials)"',
+      '  eval "$(credentials_loader --bash-array _credentials)"',
       // eslint-disable-next-line @stylistic/quotes
       `  [ "\${#_credentials[@]}" -gt 0 ] || printf oops`,
       "  unset _credentials",
