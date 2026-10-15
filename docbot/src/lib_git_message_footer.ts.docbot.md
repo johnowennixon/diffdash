@@ -1,0 +1,1 @@
+The footer a tool leaves at the end of a git message, naming the tool, its version, time, and model. A message can be checked for such a footer, and a found footer removed or split into its parts. A new footer is built from a tool name, version, and model with the current local time.
