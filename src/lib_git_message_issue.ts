@@ -10,7 +10,7 @@ export function git_message_issue_is_key(text: string): boolean {
   return GIT_MESSAGE_ISSUE_KEY_PATTERN.test(text)
 }
 
-// DiffDash and Revisionist both write an issue key on a summary line in square brackets, so the two agree
+// Every tool writes an issue key on a summary line in square brackets, so they all agree
 export function git_message_issue_bracket(issue_key: string): string {
   return tui_quote_bracket_square(issue_key)
 }

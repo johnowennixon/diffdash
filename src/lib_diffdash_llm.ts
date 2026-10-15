@@ -23,7 +23,7 @@ const model_name_options: Array<LlmModelName> = [
   "gpt-6-luna-none",
 ]
 
-// Weighted from the last forty commits in jet: the diff DiffDash posts runs to around ten times
+// Weighted from forty recent commits: the diff DiffDash posts runs to around ten times
 // the commit message it gets back, once the footer this program adds itself is discounted
 function diffdash_llm_loaded_cents(detail: LlmModelDetail): number {
   return llm_list_loaded_cents({detail, output_per_input: 1 / 10})

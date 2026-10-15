@@ -32,7 +32,7 @@ export function diffdash_add_prefix_or_suffix({
   return lines.join(LF)
 }
 
-// The key goes in square brackets at the very start of the summary line, ahead of any prefix, as Revisionist writes it
+// The key goes in square brackets at the very start of the summary line, ahead of any prefix
 export function diffdash_add_issue({
   git_message,
   add_issue,

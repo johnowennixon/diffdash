@@ -69,7 +69,7 @@
     * **Key Technologies:** argparse.
 
   * **Configuration Files (lib_tool_config)**
-    * **Responsibility:** Reads a tool’s user-level file from the home directory and its project-level file from the top level of the Git repository, or from the current directory outside a repository. A missing file counts as empty, and a file that fails to parse or validate aborts the run. The same library serves Revisionist.
+    * **Responsibility:** Reads a tool’s user-level file from the home directory and its project-level file from the top level of the Git repository, or from the current directory outside a repository. A missing file counts as empty, and a file that fails to parse or validate aborts the run. The same library serves other tools.
     * **Interfaces:** Functions to read both files, to pick a single value with the project file winning, to merge records key by key with the project file winning, to concatenate lists with the user file’s items first, and to resolve a default from an environment variable, then a configuration file, then a built-in value.
     * **Dependencies:** lib_json5 for parsing and a zod schema supplied by the caller.
     * **Key Technologies:** JSON5, zod.
@@ -379,7 +379,7 @@
   * **Decision:** Read two optional `.diffdash.json5` files, one at user level and one at project level, through the shared lib_tool_config library.
   * **Context:** Some settings, such as API keys and the preferred model, apply to every run, while a repository may want its own model or extra prompt lines.
   * **Precedence:** The project file wins over the user file for single values and `env` entries, and `extra_prompts` lines are concatenated with the user file’s first. The model comes from `--llm-model`, then `DIFFDASH_LLM_MODEL`, then the configuration files, then the built-in default. `env` entries override the real environment.
-  * **Rationale:** A key kept in the user-level file can never be committed. Sharing lib_tool_config with Revisionist keeps the two tools’ configuration behaviour the same.
+  * **Rationale:** A key kept in the user-level file can never be committed. Sharing lib_tool_config with other tools keeps their configuration behaviour the same.
 
 ## 10. Glossary and Terminology
 

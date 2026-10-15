@@ -25,7 +25,7 @@ import {
 } from "./lib_tool_config.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 
-// Hard-coded rather than read from the package name, which is ‘jet’ when this runs from jet’s own build
+// Hard-coded rather than read from the package name, which differs when this code runs from another package’s build
 export const DIFFDASH_CONFIG_PROGRAM_NAME = "diffdash"
 
 const diffdash_config_file_schema = z
