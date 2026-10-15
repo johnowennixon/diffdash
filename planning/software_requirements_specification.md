@@ -127,7 +127,7 @@ As agreed by stakeholders:
 * The system shall support automation flags for non-interactive operation
 * The system shall support constraint options to limit functionality
 * The system shall provide debugging options for LLM prompts, inputs, and outputs
-* The system shall read persistent settings, including API keys, the preferred model and extra prompt instructions, from optional user-level and project-level configuration files
+* The system shall read persistent settings, including API keys, the preferred model, the preferred language and extra prompt instructions, from optional user-level and project-level configuration files
 * A project-level setting shall take precedence over the same user-level setting
 
 ## 4. Interface Requirements

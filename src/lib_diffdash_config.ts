@@ -8,7 +8,7 @@ import {dir_work_get} from "./lib_dir_work.js"
 import {env_set} from "./lib_env.js"
 import {file_path_home} from "./lib_file_path.js"
 import {git_message_issue_is_key} from "./lib_git_message_issue.js"
-import {language_get_name_from_code} from "./lib_language.js"
+import {language_default_get, language_get_name_from_code} from "./lib_language.js"
 import type {LlmConfig} from "./lib_llm_config.js"
 import {llm_config_get, llm_config_get_all} from "./lib_llm_config.js"
 import {llm_list_models} from "./lib_llm_list.js"
@@ -31,6 +31,7 @@ export const DIFFDASH_CONFIG_PROGRAM_NAME = "diffdash"
 const diffdash_config_file_schema = z
   .object({
     env: z.record(z.string(), z.string()).optional(),
+    language: z.string().optional(),
     llm_model: z.string().optional(),
     extra_prompts: z.string().array().optional(),
   })
@@ -95,6 +96,10 @@ export function diffdash_config_get(): DiffDashConfig {
   const config_llm_model = tool_config_files_value({files: config_files, pick: (data) => data.llm_model})
   const llm_model_default = diffdash_llm_model_default_get(config_llm_model)
 
+  // Precedence: CLI flag, then config file, then English
+  const config_language = tool_config_files_value({files: config_files, pick: (data) => data.language})
+  const language_default = language_default_get(config_language)
+
   const {
     version,
     auto_add,
@@ -128,7 +133,10 @@ export function diffdash_config_get(): DiffDashConfig {
     debug_llm_prompts,
     debug_llm_inputs,
     debug_llm_outputs,
-  } = diffdash_cli_parse(tool_config_default_describe(llm_model_default))
+  } = diffdash_cli_parse({
+    language_default: tool_config_default_describe(language_default),
+    llm_model_default: tool_config_default_describe(llm_model_default),
+  })
 
   if (version) {
     tell_plain(`${DIFFDASH_CONFIG_PROGRAM_NAME} v${PACKAGE_VERSION}`)
@@ -146,7 +154,7 @@ export function diffdash_config_get(): DiffDashConfig {
     )
   }
 
-  const language_name = language_get_name_from_code(language)
+  const language_name = language_get_name_from_code(language ?? language_default.value)
 
   const llm_model_name = llm_model ?? llm_model_default.value
 

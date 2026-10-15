@@ -59,7 +59,7 @@
     * **Responsibility:** Combines command-line arguments, environment variables and the optional user-level and project-level `.diffdash.json5` files into a single DiffDashConfig object. Also handles `--version` and `--llm-list`, which exit once they have printed.
     * **Interfaces:** Exports `diffdash_config_get()`, which returns a DiffDashConfig object.
     * **Dependencies:** lib_tool_config for the configuration files, lib_diffdash_cli for argument parsing, lib_diffdash_llm for the default model, and lib_llm_config for LLM-specific configuration.
-    * **Ordering:** The configuration files are read before the arguments are parsed, so that `--help` can name the model a run would use and where that choice came from. Their `env` entries are then applied to the process environment before any LLM configuration checks which API keys are available.
+    * **Ordering:** The configuration files are read before the arguments are parsed, so that `--help` can name the model and the language a run would use and where each choice came from. Their `env` entries are then applied to the process environment before any LLM configuration checks which API keys are available.
     * **Key Technologies:** TypeScript, zod for validating the configuration files.
 
   * **Argument Parsing (lib_diffdash_cli)**
@@ -216,12 +216,12 @@
   * **Git Interface:** Communicates with Git repositories through the simple-git library.
   * **LLM Provider APIs:** Interfaces with Anthropic, DeepSeek, Google Gemini, OpenAI, and OpenRouter through the Vercel AI SDK.
   * **Environment Variables:** Reads API keys and `DIFFDASH_LLM_MODEL` from environment variables.
-  * **Configuration Files:** Reads the optional user-level `~/.diffdash.json5` and the project-level `.diffdash.json5` at the top level of the repository. They hold `env` entries, which override the real environment, a default `llm_model`, and `extra_prompts` lines.
+  * **Configuration Files:** Reads the optional user-level `~/.diffdash.json5` and the project-level `.diffdash.json5` at the top level of the repository. They hold `env` entries, which override the real environment, a default `language`, a default `llm_model`, and `extra_prompts` lines.
   * **Credential Store:** Falls back to `~/.credentials` for an API key that is not in the environment.
 
 * **User Interface:**
   * **Command-Line Arguments:** Primary method for behavior control on each run. A `--llm-model` argument overrides any model set in the environment or the configuration files.
-  * **Configuration Files:** Persistent defaults for the model, the API keys and extra prompt lines.
+  * **Configuration Files:** Persistent defaults for the model, the language, the API keys and extra prompt lines.
   * **Interactive Prompts:** Yes/no confirmation dialogs for key decision points.
   * **Formatted Output:** Color-coded, structured terminal output for different message types.
   * **Message Display:** Formatted presentation of generated commit messages.
@@ -360,7 +360,7 @@
 * **Interactive Confirmation by Default**
   * **Decision:** Require user confirmation for critical actions with automation flags for bypassing.
   * **Context:** Creating commits and pushing changes are significant operations that should be deliberate.
-  * **Alternatives Considered:** Always automatic; automation preferences in the configuration files, which in practice hold only `env` entries, a default model and extra prompt lines, so automation is always chosen by flags on each run.
+  * **Alternatives Considered:** Always automatic; automation preferences in the configuration files, which in practice hold only `env` entries, a default model, a default language and extra prompt lines, so automation is always chosen by flags on each run.
   * **Rationale:** Requiring explicit confirmation by default prevents accidental commits or pushes while still providing automation options for users who want them. This balances safety with convenience and gives users control over their workflow.
 
 * **Combined Diffstat and Detailed Diff**
@@ -378,7 +378,7 @@
 * **Layered Configuration Files**
   * **Decision:** Read two optional `.diffdash.json5` files, one at user level and one at project level, through the shared lib_tool_config library.
   * **Context:** Some settings, such as API keys and the preferred model, apply to every run, while a repository may want its own model or extra prompt lines.
-  * **Precedence:** The project file wins over the user file for single values and `env` entries, and `extra_prompts` lines are concatenated with the user file’s first. The model comes from `--llm-model`, then `DIFFDASH_LLM_MODEL`, then the configuration files, then the built-in default. `env` entries override the real environment.
+  * **Precedence:** The project file wins over the user file for single values and `env` entries, and `extra_prompts` lines are concatenated with the user file’s first. The model comes from `--llm-model`, then `DIFFDASH_LLM_MODEL`, then the configuration files, then the built-in default. The language comes from `--language`, then the configuration files, then plain English. `env` entries override the real environment.
   * **Rationale:** A key kept in the user-level file can never be committed. Sharing lib_tool_config with other tools keeps their configuration behaviour the same.
 
 ## 10. Glossary and Terminology

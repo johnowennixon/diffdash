@@ -1,17 +1,20 @@
 import type {CliChoiceOptional, CliParsedArgs} from "./lib_cli.js"
 import {
   cli_boolean_always,
-  cli_choice_default,
   cli_choice_optional,
   cli_list_space_optional,
   cli_make_parser,
   cli_string_optional,
 } from "./lib_cli.js"
 import {diffdash_llm_model_choices} from "./lib_diffdash_llm.js"
-import {LANGUAGE_CODE_ENGLISH, language_get_code_choices} from "./lib_language.js"
-import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
+import {language_get_code_choices} from "./lib_language.js"
 
+const LANGUAGE_HELP = "choose the language for commit messages"
 const LLM_MODEL_HELP = "choose the Large Language Model by name"
+
+function diffdash_cli_language_option(help: string): CliChoiceOptional<string> {
+  return cli_choice_optional<string>({help, choices: language_get_code_choices()})
+}
 
 function diffdash_cli_llm_model_option(help: string): CliChoiceOptional<string> {
   return cli_choice_optional<string>({help, choices: diffdash_llm_model_choices})
@@ -41,11 +44,8 @@ const diffdash_cli_schema = {
 
   fallback: cli_string_optional({help: "commit message to use if the LLM fails to generate one", metavar: "MESSAGE"}),
 
-  language: cli_choice_default<string>({
-    help: `choose the language for commit messages (defaults to ${qss(LANGUAGE_CODE_ENGLISH)})`,
-    choices: language_get_code_choices(),
-    default: LANGUAGE_CODE_ENGLISH,
-  }),
+  // No default here, so that a language named in a config file can apply when this flag is not given
+  language: diffdash_cli_language_option(LANGUAGE_HELP),
 
   llm_list: cli_boolean_always({help: "display a list of available Large Language Models and exit"}),
   llm_compare: cli_boolean_always({help: "compare the generated messages from all models - but do not commit"}),
@@ -75,11 +75,18 @@ const diffdash_cli_schema = {
   debug_llm_outputs: cli_boolean_always({help: "debug outputs object received from the LLM"}),
 }
 
-// The default model is known only once the config files are read, so the caller supplies its description. Replacing
-// an existing key keeps its place, so the option stays where the schema lists it in the help.
-export function diffdash_cli_parse(llm_model_default: string): CliParsedArgs<typeof diffdash_cli_schema> {
+// The default language and model are known only once the config files are read, so the caller supplies their
+// descriptions. Replacing an existing key keeps its place, so each option stays where the schema lists it in the help.
+export function diffdash_cli_parse({
+  language_default,
+  llm_model_default,
+}: {
+  language_default: string
+  llm_model_default: string
+}): CliParsedArgs<typeof diffdash_cli_schema> {
   const cli_schema = {
     ...diffdash_cli_schema,
+    language: diffdash_cli_language_option(`${LANGUAGE_HELP} (defaults to ${language_default})`),
     llm_model: diffdash_cli_llm_model_option(`${LLM_MODEL_HELP} (defaults to ${llm_model_default})`),
   }
 

@@ -1,4 +1,5 @@
 import {abort_with_error} from "./lib_abort.js"
+import type {ToolConfigDefault, ToolConfigValue} from "./lib_tool_config.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 
 export const LANGUAGE_CODE_ENGLISH = "en"
@@ -18,6 +19,8 @@ export const LANGUAGE_DETAILS = [
   {code: "de", name: "German"},
   {code: "el", name: "Greek"},
   {code: "en", name: "English"},
+  {code: "en-GB", name: "British English"},
+  {code: "en-US", name: "American English"},
   {code: "es", name: "Spanish"},
   {code: "et", name: "Estonian"},
   {code: "fi", name: "Finnish"},
@@ -61,6 +64,22 @@ export type LanguageName = Language["name"]
 
 export function language_get_code_choices(): Array<string> {
   return LANGUAGE_DETAILS.map((language) => language.code)
+}
+
+// The language a tool uses when no flag chooses one: a config file’s code, checked here so that a typo names its
+// file, otherwise plain English
+export function language_default_get(files_value: ToolConfigValue | undefined): ToolConfigDefault {
+  if (files_value === undefined) {
+    return {value: LANGUAGE_CODE_ENGLISH, source: undefined}
+  }
+
+  const {value, file_path} = files_value
+
+  if (!language_get_code_choices().includes(value)) {
+    abort_with_error(`Unknown language code ${qss(value)} in ${qss(file_path)}`)
+  }
+
+  return {value, source: file_path}
 }
 
 export function language_get_name_from_code(code: string): LanguageName {

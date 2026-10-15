@@ -1,1 +1,1 @@
-A list of languages with their codes and names is provided for reference. A function is included to get the name of a language when given its code, and it stops with an error if the code is not found. The file supports language code validation and name retrieval in a straightforward way.
+A list of language codes with their names, plus helpers for using them. A code from the config file is used when known, otherwise English, while an unknown code stops the program. It also gives the name for a known code and stops with an error for an unknown code.
