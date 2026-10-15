@@ -64,7 +64,7 @@ Write the additional sentences in the present tense, describing what the change 
 Write full sentences that start with a capital letter, of no more than twenty words each.
 Use smart quotes instead of straight quotes and apostrophes.
 Name the files, functions, options and values that matter, wrapped in backticks.
-Give a reason for the change only when the diff makes one evident, and then hedge it once with a word such as “probably”.
+Give a reason for the change only when the diff makes one evident, and then hedge it once.
 Never say that the reason is unknown, unstated or unclear.
 Never write in the first person.
 Do not describe anything the change leaves alone.

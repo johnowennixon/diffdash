@@ -49,6 +49,12 @@ describe("git_message_prompt_get_system", () => {
     expect(system).not.toContain("Be humble")
   })
 
+  test("gives no example hedge word, so the models do not all copy it", () => {
+    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
+    expect(system).toContain("and then hedge it once.")
+    expect(system).not.toContain("probably")
+  })
+
   test("sets a floor of two additional sentences", () => {
     const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
     expect(system).toContain("at least two additional sentences")
