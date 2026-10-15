@@ -59,19 +59,23 @@ const portion_format = (has_structured_json: boolean): string => {
 
 const portion_instructions =
   `
-Use the imperative mood and present tense.
-Please write in full sentences that start with a capital letter.
-Write prose rather than making lists.
-Keep each sentence no longer than about twenty words.
+Write the summary line in the imperative mood and present tense.
+Write the additional sentences in the present tense, describing what the change does and what effect it has.
+Write full sentences that start with a capital letter, of no more than twenty words each.
 Use smart quotes instead of straight quotes and apostrophes.
-Focus on why things were changed, not how or what.
+Name the files, functions, options and values that matter, wrapped in backticks.
+Give a reason for the change only when the diff makes one evident, and then hedge it once with a word such as “probably”.
+Never say that the reason is unknown, unstated or unclear.
+Never write in the first person.
+Do not describe anything the change leaves alone.
+Do not repeat the summary line in the additional sentences.
+If the diff seems to introduce a mistake, such as a syntax error or a typo in a name, say so plainly.
 Things that are being added are more relevant than things that are being deleted.
 Code changes are more important than documentation changes.
-Be humble - you don’t really know why the change was made.
+A lockfile update that follows a dependency change needs no sentence of its own.
 Don’t assume the change is always an improvement - it might be making things worse.
-The number of additional sentences should depend upon the complexity of the change.
-A simple change needs only two additional sentences scaling up to a complex change with five additional sentences.
-If there are a lot of changes, you will need to summarize even more.
+Write at least two additional sentences for a simple change, and up to five for a complex one.
+If there are a lot of changes, describe them at a higher level.
 `.trim() + LF_LF
 
 const portion_extra = (extra_prompts: Array<string> | undefined): string => {

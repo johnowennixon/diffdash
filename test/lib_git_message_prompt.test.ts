@@ -36,6 +36,24 @@ describe("git_message_prompt_get_system", () => {
     expect(system).toContain("Keep it terse")
   })
 
+  test("keeps the imperative mood to the summary line", () => {
+    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
+    expect(system).toContain("Write the summary line in the imperative mood")
+    expect(system).not.toContain("Use the imperative mood")
+  })
+
+  test("asks for a reason only when the diff shows one, with no first person", () => {
+    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
+    expect(system).toContain("only when the diff makes one evident")
+    expect(system).toContain("Never write in the first person.")
+    expect(system).not.toContain("Be humble")
+  })
+
+  test("sets a floor of two additional sentences", () => {
+    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
+    expect(system).toContain("at least two additional sentences")
+  })
+
   test("is trimmed of leading and trailing whitespace", () => {
     const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
     expect(system).toBe(system.trim())
