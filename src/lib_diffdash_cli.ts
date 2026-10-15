@@ -32,7 +32,10 @@ const diffdash_cli_schema = {
 
   expect_clean: cli_boolean_always({help: "exit silently when there is nothing to commit"}),
 
-  add_prefix: cli_string_optional({help: "add a prefix to the commit message summary line", metavar: "PREFIX"}),
+  add_prefix: cli_string_optional({
+    help: "add a prefix to the commit message summary line, in square brackets when it is an issue key",
+    metavar: "PREFIX",
+  }),
   add_suffix: cli_string_optional({help: "add a suffix to the commit message summary line", metavar: "SUFFIX"}),
 
   fallback: cli_string_optional({help: "commit message to use if the LLM fails to generate one", metavar: "MESSAGE"}),

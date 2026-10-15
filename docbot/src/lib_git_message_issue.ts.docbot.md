@@ -1,0 +1,1 @@
+Recognition and formatting of issue keys in git messages. Text counts as a key only when it is two to four capital letters, a hyphen or a hash, and a number, with nothing else around it. An issue key can also be wrapped in square brackets.
