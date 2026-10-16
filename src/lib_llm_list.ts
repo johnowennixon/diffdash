@@ -40,16 +40,66 @@ const LLM_LIST_CODING_WEIGHT_CACHE_WRITE = 0.0152
 const LLM_LIST_CODING_WEIGHT_OUTPUT = 0.0029
 const LLM_LIST_CODING_WEIGHT_INPUT = 0.0134
 
-export function llm_list_coding_cents(detail: LlmModelDetail): number {
-  const {cents_input, cents_output, cents_cache_read} = detail
-  const cents_cache_write = detail.cents_cache_write ?? cents_input
+type LlmListCodingRates = {
+  cents_input: number
+  cents_output: number
+  cents_cache_read: number
+  cents_cache_write: number
+}
 
+function llm_list_coding_weigh(rates: LlmListCodingRates): number {
   return (
-    cents_cache_read * LLM_LIST_CODING_WEIGHT_CACHE_READ +
-    cents_cache_write * LLM_LIST_CODING_WEIGHT_CACHE_WRITE +
-    cents_output * LLM_LIST_CODING_WEIGHT_OUTPUT +
-    cents_input * LLM_LIST_CODING_WEIGHT_INPUT
+    rates.cents_cache_read * LLM_LIST_CODING_WEIGHT_CACHE_READ +
+    rates.cents_cache_write * LLM_LIST_CODING_WEIGHT_CACHE_WRITE +
+    rates.cents_output * LLM_LIST_CODING_WEIGHT_OUTPUT +
+    rates.cents_input * LLM_LIST_CODING_WEIGHT_INPUT
   )
+}
+
+function llm_list_coding_blend({standard, above, share}: {standard: number; above: number; share: number}): number {
+  return standard * (1 - share) + above * share
+}
+
+// A session’s requests grow from an empty prompt to a full context window, so their input sizes are
+// taken as spread evenly over that range, and those past a price breakpoint pay its higher rates.
+// Fresh input, cache writes and output arrive in about the same amount on every request, so the share
+// of them at the higher rates is the share of requests past the breakpoint. A cache read is the
+// request’s whole prefix, so its share is weighted by size, which counts the large requests for more
+export function llm_list_coding_cents(detail: LlmModelDetail): number {
+  const {cents_input, cents_output, cents_cache_read, context_window, price_breakpoint} = detail
+  const cents_cache_write = detail.cents_cache_write ?? cents_input
+  const standard = {cents_input, cents_output, cents_cache_read, cents_cache_write}
+
+  if (price_breakpoint === undefined) {
+    return llm_list_coding_weigh(standard)
+  }
+
+  const ratio = Math.min(price_breakpoint.input_tokens / context_window, 1)
+  const share_requests = 1 - ratio
+  const share_tokens = 1 - ratio * ratio
+
+  return llm_list_coding_weigh({
+    cents_input: llm_list_coding_blend({
+      standard: cents_input,
+      above: price_breakpoint.cents_input,
+      share: share_requests,
+    }),
+    cents_output: llm_list_coding_blend({
+      standard: cents_output,
+      above: price_breakpoint.cents_output,
+      share: share_requests,
+    }),
+    cents_cache_read: llm_list_coding_blend({
+      standard: cents_cache_read,
+      above: price_breakpoint.cents_cache_read,
+      share: share_tokens,
+    }),
+    cents_cache_write: llm_list_coding_blend({
+      standard: cents_cache_write,
+      above: price_breakpoint.cents_cache_write ?? price_breakpoint.cents_input,
+      share: share_requests,
+    }),
+  })
 }
 
 // Cheapest first. The sort is stable, so models at the same price keep their catalogue order
@@ -141,8 +191,9 @@ export function llm_list_models({
   tell_info(`This is a total of ${llm_model_details.length} models.`)
   tell_info("AAII is the Artificial Analysis Intelligence Index, version 4.3.2.")
   tell_info("Prices are per million tokens; READ is the prompt-cache read price.")
-  tell_info("A request whose input is over BREAKPOINT tokens pays higher prices, not shown here.")
+  tell_info("A request whose input is over BREAKPOINT tokens pays higher prices than INPUT, OUTPUT and READ.")
   tell_info("CODING weights the prices as a coding-agent session spends them, mostly on cache reads.")
+  tell_info("CODING assumes a session’s input sizes run evenly from nothing to the context window.")
 
   if (loaded !== undefined) {
     tell_info(

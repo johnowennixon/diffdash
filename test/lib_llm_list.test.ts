@@ -69,6 +69,28 @@ describe("llm_list_coding_cents", () => {
 
     expect(llm_list_coding_cents(flat)).toBeCloseTo(300, 6)
   })
+
+  const price_breakpoint = {
+    input_tokens: 32_000,
+    cents_input: 200,
+    cents_output: 800,
+    cents_cache_read: 200,
+    cents_cache_write: undefined,
+  }
+
+  test("blends in a breakpoint’s rates for the part of a session past it", () => {
+    // The breakpoint is a quarter of the 128,000 window, so 75% of requests pass it and, weighted
+    // by size, 93.75% of cache reads. Read: 100 × 0.0625 + 200 × 0.9375 = 193.75. Write, which
+    // falls back to input on both sides, and input: 100 × 0.25 + 200 × 0.75 = 175. Output:
+    // 400 × 0.25 + 800 × 0.75 = 700. So 193.75 × 0.9685 + 175 × 0.0152 + 700 × 0.0029 + 175 × 0.0134
+    expect(llm_list_coding_cents({...detail, price_breakpoint})).toBeCloseTo(194.681875, 6)
+  })
+
+  test("ignores a breakpoint at or beyond the context window, which no request can pass", () => {
+    const beyond = {...price_breakpoint, input_tokens: 128_000}
+
+    expect(llm_list_coding_cents({...detail, price_breakpoint: beyond})).toBeCloseTo(100.87, 6)
+  })
 })
 
 describe("llm_list_context_text", () => {
