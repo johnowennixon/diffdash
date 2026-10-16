@@ -12,6 +12,7 @@ A command-line tool to generate Git commit messages using AI.
 ## Features
 
 * Generate Git commit messages in natural language prose
+* Check every generated message, and generate it again if it breaks the format
 * Add a prefix or suffix to the summary line to support tickets from project management tools
 * Add a metadata footer to the generated commit messages
 * Support for over 40 human languages, including English (with British and American variants), Chinese, and Hindi
