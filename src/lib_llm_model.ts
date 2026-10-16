@@ -910,6 +910,9 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_openai({reasoning_effort: "max"}),
   },
   {
+    // GPT-6 Luna is priced by prompt length: these are the rates for a prompt of up to 272,000 tokens, and a longer
+    // prompt pays twice as much for input and cache and one and a half times as much for output (OpenAI’s pricing
+    // page, October 2026).
     llm_model_name: "gpt-6-luna-medium",
     llm_model_code: "gpt-6-luna",
     llm_api_code: "openai",
