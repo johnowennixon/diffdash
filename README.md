@@ -21,7 +21,6 @@ A command-line tool to generate Git commit messages using AI.
 * Option to output just the commit message for use in scripts
 * Configuration using standard API provider environment variables, or a config file
 * Uses the Vercel AI SDK (version 6)
-* Asks every model for plain text, which has proved more reliable than structured JSON
 * Substantially written using AI coding (Claude Code, Roo Code, and Amp Code)
 
 ## Installation from npmjs.com
