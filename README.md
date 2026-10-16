@@ -21,7 +21,7 @@ A command-line tool to generate Git commit messages using AI.
 * Option to output just the commit message for use in scripts
 * Configuration using standard API provider environment variables, or a config file
 * Uses the Vercel AI SDK (version 6)
-* Uses structured JSON with compatible models
+* Asks every model for plain text, which has proved more reliable than structured JSON
 * Substantially written using AI coding (Claude Code, Roo Code, and Amp Code)
 
 ## Installation from npmjs.com
@@ -38,7 +38,7 @@ Its weakness is accuracy on larger changes, where it sometimes describes moved o
 
 The best model so far appears to be **deepseek-v4.1-flash** from DeepSeek, though it has not yet been fully tested.
 In a September 2026 comparison on sixteen real commits it was one of the most accurate models, and it often explained more about why a change was made, though on small changes it tends to hedge.
-It reasons by default and does not use structured JSON, and DeepSeek charges double its normal rate at weekday peak times.
+It reasons by default, and DeepSeek charges double its normal rate at weekday peak times.
 Select it for a single run with `--llm-model deepseek-v4.1-flash`, in a configuration file with the `llm_model` key (see below), or for your environment by setting `DIFFDASH_LLM_MODEL`, and supply a `DEEPSEEK_API_KEY`.
 
 ## API Keys

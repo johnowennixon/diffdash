@@ -107,13 +107,13 @@
     * **Key Technologies:** Pattern matching.
 
   * **Commit Message Generator (lib_git_message_generate)**
-    * **Responsibility:** Builds the prompts within the model’s context window and generates a commit message, as a structured object for models that support structured JSON output and as plain text otherwise.
+    * **Responsibility:** Builds the prompts within the model’s context window and generates a commit message as plain text from every model, including those that offer structured JSON output, because a structured reply can be well-formed JSON and still be cut short or empty.
     * **Interfaces:** Exports `git_message_build_prompts()` and `git_message_generate_result()`, which returns the generated text or the error, with the time taken.
-    * **Dependencies:** LLM chat module, prompt construction, message schema.
+    * **Dependencies:** LLM chat module, prompt construction, message repair and validation.
     * **Key Technologies:** Prompt engineering, message formatting.
 
   * **Message Schema (lib_git_message_schema)**
-    * **Responsibility:** Defines the structured form of a commit message and formats it as text.
+    * **Responsibility:** Defines the structured form of a commit message and formats it as text. Message generation no longer uses it, but it is kept as a shared library.
     * **Interfaces:** A zod schema and a formatting function.
     * **Dependencies:** zod.
     * **Key Technologies:** Structured LLM output.

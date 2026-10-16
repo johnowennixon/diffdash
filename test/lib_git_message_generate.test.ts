@@ -1,6 +1,6 @@
 import {afterAll, beforeEach, describe, expect, spyOn, test} from "#test-harness"
 
-import {git_message_generate_retried} from "../src/lib_git_message_generate.js"
+import {git_message_build_prompts, git_message_generate_retried} from "../src/lib_git_message_generate.js"
 import {git_message_repair_none} from "../src/lib_git_message_repair.js"
 import type {LlmChatGenerateTextOutputs} from "../src/lib_llm_chat.js"
 import * as llm_chat from "../src/lib_llm_chat.js"
@@ -131,5 +131,38 @@ describe("git_message_generate_retried", () => {
     expect(generate_spy).toHaveBeenCalledTimes(1)
     expect(rejected).toBeUndefined()
     expect(result.error_text).toContain("rate limited")
+  })
+})
+
+describe("plain text for every model", () => {
+  const structured_config: LlmConfig = {
+    ...llm_config,
+    llm_model_detail: {...llm_config.llm_model_detail, has_structured_json: true},
+  }
+
+  test("generates as plain text even when the model offers structured output", async () => {
+    const object_spy = spyOn(llm_chat, "llm_chat_generate_object")
+    replies = [GOOD_MESSAGE]
+
+    const {result} = await git_message_generate_retried({
+      llm_config: structured_config,
+      system_prompt: "system",
+      user_prompt: "user",
+    })
+
+    expect(generate_spy).toHaveBeenCalledTimes(1)
+    expect(object_spy).not.toHaveBeenCalled()
+    expect(result.outputs?.generated_text).toBe(GOOD_MESSAGE)
+    object_spy.mockRestore()
+  })
+
+  test("asks for the plain-text layout even when the model offers structured output", () => {
+    const inputs = {diffstat: "file.ts | 2 +-", diff: "-old\n+new", extra_prompts: undefined, language_name: "English"}
+
+    const {system_prompt, user_prompt} = git_message_build_prompts({llm_config: structured_config, inputs})
+
+    expect(system_prompt).toContain("Second line: completely blank")
+    expect(system_prompt).not.toContain("summary_line:")
+    expect(user_prompt).toContain("Second line: completely blank")
   })
 })

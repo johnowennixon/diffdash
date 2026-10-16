@@ -5,10 +5,9 @@ import type {GitMessagePromptInputs} from "./lib_git_message_prompt.js"
 import {git_message_prompt_get_system, git_message_prompt_get_user} from "./lib_git_message_prompt.js"
 import type {GitMessageRepairResult, GitMessageRepairs} from "./lib_git_message_repair.js"
 import {git_message_repair} from "./lib_git_message_repair.js"
-import {git_message_schema, git_message_schema_format} from "./lib_git_message_schema.js"
 import {git_message_validate_get_result} from "./lib_git_message_validate.js"
 import type {LlmChatGenerateTextOutputs, LlmChatGenerateTextResult} from "./lib_llm_chat.js"
-import {llm_chat_generate_object, llm_chat_generate_text} from "./lib_llm_chat.js"
+import {llm_chat_generate_text} from "./lib_llm_chat.js"
 import type {LlmConfig} from "./lib_llm_config.js"
 import {
   llm_tokens_debug_usage,
@@ -16,47 +15,13 @@ import {
   llm_tokens_estimate_tokens_from_characters,
 } from "./lib_llm_tokens.js"
 
-async function git_message_generate_unstructured({
-  llm_config,
-  system_prompt,
-  user_prompt,
-  max_output_tokens,
-}: {
-  llm_config: LlmConfig
-  system_prompt: string
-  user_prompt: string
-  max_output_tokens: number
-}): Promise<LlmChatGenerateTextOutputs> {
-  const outputs = await llm_chat_generate_text({llm_config, system_prompt, user_prompt, max_output_tokens})
-
-  return outputs
-}
-
-async function git_message_generate_structured({
-  llm_config,
-  system_prompt,
-  user_prompt,
-  max_output_tokens,
-}: {
-  llm_config: LlmConfig
-  system_prompt: string
-  user_prompt: string
-  max_output_tokens: number
-}): Promise<LlmChatGenerateTextOutputs> {
-  const schema = git_message_schema
-
-  const {generated_object, total_usage, provider_metadata} = await llm_chat_generate_object({
-    llm_config,
-    system_prompt,
-    user_prompt,
-    max_output_tokens,
-    schema,
-  })
-
-  const generated_text = git_message_schema_format(generated_object)
-
-  return {generated_text, reasoning_text: undefined, total_usage, provider_metadata}
-}
+// Every model writes the message as plain text, even one whose catalogue entry offers structured JSON output.
+// Structured output only guarantees well-formed JSON: when quoting code that holds a double quote, a model can close
+// the string there instead of escaping it, which cuts the bullet short and spills the rest into further entries, and
+// it can return an empty list of sentences, which the schema accepts. In October 2026, five such models passed 561 of
+// 561 attempts as plain text, while the same prompt in structured form failed GPT-5 mini on 11 of 18 attempts at
+// three commits that quote code.
+const GIT_MESSAGE_GENERATE_HAS_STRUCTURED_JSON = false
 
 // Assume the prompt could tokenise up to this many times denser than the measured average. Budgeting the
 // context window against that worst case keeps the input within the window even for unusually dense content.
@@ -73,7 +38,7 @@ export function git_message_build_prompts({
   user_prompt: string
 } {
   const {effective_context_window} = llm_config
-  const {has_structured_json} = llm_config.llm_model_detail
+  const has_structured_json = GIT_MESSAGE_GENERATE_HAS_STRUCTURED_JSON
 
   const system_prompt = git_message_prompt_get_system({has_structured_json, inputs})
 
@@ -141,15 +106,11 @@ async function git_message_generate_outputs({
   system_prompt: string
   user_prompt: string
 }): Promise<GitMessageGenerateOutputs> {
-  const {has_structured_json} = llm_config.llm_model_detail
-
   const max_output_tokens = 8192 // This is the maximum for some models
 
   llm_tokens_debug_usage({name: "Inputs", llm_config, text: system_prompt + user_prompt})
 
-  const outputs = has_structured_json
-    ? await git_message_generate_structured({llm_config, system_prompt, user_prompt, max_output_tokens})
-    : await git_message_generate_unstructured({llm_config, system_prompt, user_prompt, max_output_tokens})
+  const outputs = await llm_chat_generate_text({llm_config, system_prompt, user_prompt, max_output_tokens})
 
   llm_tokens_debug_usage({name: "Outputs", llm_config, text: outputs.generated_text})
 
