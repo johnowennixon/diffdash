@@ -12,7 +12,6 @@ const model_name_options: Array<LlmModelName> = [
   "deepseek-v4.1-flash", // the most accurate, and the best at spotting real mistakes, but slower as it reasons
   "gemini-3.5-flash-lite", // not yet compared
   "gpt-4.1-mini", // reliable, but its messages were judged the worst, padded with generic benefits
-  "gpt-4.1-mini@openai", // as above, via OpenRouter
   "gpt-5-mini-minimal", // mid-priced, with the second most false claims
   "gpt-5.6-luna-none", // accurate and the most disciplined in style, but terse and twice the price of GPT-6 Luna
   "gpt-6-luna-none", // the default: the cheapest, never failed in plain text, and among the most accurate, if terse
