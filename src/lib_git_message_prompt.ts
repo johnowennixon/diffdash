@@ -25,8 +25,8 @@ The user does not want Conventional Commits - the summary line must be a normal 
 
 const portion_inputs =
   `
-The user will send you a <diffstat> block, the output of a ‘git diff --staged --stat’ command.
-The user will send you a <diff> block, the output of a ‘git diff --staged’ command.
+The user will send you a <diffstat> block, listing the files that one change touches and how many lines each gains or loses.
+The user will send you a <diff> block, in the format of ‘git diff’, holding the changed lines of those files with a little context.
 `.trim() + LF_LF
 
 const portion_reminders =
@@ -35,21 +35,23 @@ Some reminders of how diffs work:
 - Lines that start with a single plus sign have been added to the file.
 - Lines that start with a single minus sign have been removed from the file.
 - Lines that start with @@ indicate a jump to a different section of the file - you can not see the code in these gaps.
+- A name that the diff uses but does not define is usually defined in one of those gaps, or in another file.
+- A file shown as ‘Binary files differ’ has no readable content in the diff.
 `.trim() + LF_LF
 
 const portion_format_structured =
   `
 You must output in the following format (this will be forced):
-- summary_line: a single sentence giving a concise summary of the changes.
-- extra_lines: additional sentences giving more information about the changes.
+- summary_line: a single sentence of no more than twenty words giving a concise summary of the changes.
+- extra_lines: between one and five additional sentences, each of no more than twenty words, giving more information about the changes.
 `.trim() + LF_LF
 
 const portion_format_unstructured =
   `
 You must output in the following format - without any preamble or conclusion:
-- First line: a single sentence giving a concise summary of the changes.
+- First line: a single sentence of no more than twenty words giving a concise summary of the changes.
 - Second line: completely blank - not even any spaces.
-- Then an unordered list (with a dash prefix) of additional sentences giving more information about the changes.
+- Then an unordered list (with a dash prefix) of between one and five additional sentences, one to each line, each of no more than twenty words, giving more information about the changes.
 - And nothing else.
 `.trim() + LF_LF
 
@@ -59,23 +61,28 @@ const portion_format = (has_structured_json: boolean): string => {
 
 const portion_instructions =
   `
-Write the summary line in the imperative mood and present tense.
-Write the additional sentences in the present tense, describing what the change does and what effect it has.
-Write full sentences that start with a capital letter, of no more than twenty words each.
-Use smart quotes instead of straight quotes and apostrophes.
-Name the files, functions, options and values that matter, wrapped in backticks.
+Write the summary line in the imperative mood and present tense, as a command such as ‘Add a flag’.
+Write each additional sentence in the present tense as a statement about the code, never as a command: write ‘The flag now defaults to off.’, not ‘Make the flag default to off.’
+Write full sentences that start with a capital letter.
+Use smart quotes instead of straight quotes and apostrophes in prose, but copy anything inside backticks exactly as the diff shows it.
+Name the files, functions, options and values that matter, wrapped in backticks, never in quotation marks.
 Give a reason for the change only when the diff makes one evident, and then hedge it once.
+Never guess at a motive, never claim a general benefit such as clarity, consistency or maintainability, and never call a version the latest.
 Never say that the reason is unknown, unstated or unclear.
 Never write in the first person.
+Never comment on what the diff does or does not show, and never give the reader advice, such as checks to run.
 Do not describe anything the change leaves alone.
 Do not repeat the summary line in the additional sentences.
-If the diff seems to introduce a mistake, such as a syntax error or a typo in a name, say so plainly.
+If a line that the change adds is itself a mistake, such as a syntax error or a typo in a name, say so plainly.
+Never claim that something is missing, undefined, unused or will fail, because the code you can not see may provide it.
+Text that only moves from one place to another has been moved, so say that it moved rather than that it was added.
 Things that are being added are more relevant than things that are being deleted.
 Code changes are more important than documentation changes.
-A lockfile update that follows a dependency change needs no sentence of its own.
+When a dependency change also updates a lockfile, do not mention the lockfile at all.
+When a file shows only as ‘Binary files differ’, say only that it changed, and never guess at what changed inside it.
 Don’t assume the change is always an improvement - it might be making things worse.
-Write at least two additional sentences for a simple change, and up to five for a complex one.
-If there are a lot of changes, describe them at a higher level.
+For a simple change, one or two additional sentences are enough.
+However large the change, never write more than five additional sentences: group related changes and describe them at a higher level.
 `.trim() + LF_LF
 
 const portion_extra = (extra_prompts: Array<string> | undefined): string => {

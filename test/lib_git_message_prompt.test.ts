@@ -55,9 +55,40 @@ describe("git_message_prompt_get_system", () => {
     expect(system).not.toContain("probably")
   })
 
-  test("sets a floor of two additional sentences", () => {
+  test("allows one to five additional sentences in both formats", () => {
+    for (const has_structured_json of [false, true]) {
+      const system = git_message_prompt_get_system({has_structured_json, inputs: base_inputs})
+      expect(system).toContain("between one and five additional sentences")
+      expect(system).toContain("never write more than five additional sentences")
+      expect(system).not.toContain("at least two additional sentences")
+    }
+  })
+
+  test("puts the word limit in the format block, which the user prompt repeats", () => {
+    const user = git_message_prompt_get_user({has_structured_json: true, inputs: base_inputs, max_length: 10_000})
+    expect(user).toContain("each of no more than twenty words")
+  })
+
+  test("asks for statements rather than commands in the additional sentences", () => {
     const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
-    expect(system).toContain("at least two additional sentences")
+    expect(system).toContain("as a statement about the code, never as a command")
+  })
+
+  test("bans any mention of a lockfile that follows a dependency change", () => {
+    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
+    expect(system).toContain("do not mention the lockfile at all")
+    expect(system).not.toContain("needs no sentence of its own")
+  })
+
+  test("warns against reasoning from code the diff does not show", () => {
+    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
+    expect(system).toContain("usually defined in one of those gaps")
+    expect(system).toContain("Never claim that something is missing, undefined, unused or will fail")
+  })
+
+  test("does not describe the input as staged, since history rewriting sends commits", () => {
+    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
+    expect(system).not.toContain("--staged")
   })
 
   test("is trimmed of leading and trailing whitespace", () => {
