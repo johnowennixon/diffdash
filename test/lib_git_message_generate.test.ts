@@ -82,54 +82,74 @@ describe("git_message_generate_retried", () => {
   test("calls the model once when the first message is valid", async () => {
     replies = [GOOD_MESSAGE]
 
-    const {result, rejected} = await run_retried()
+    const {result, rejections} = await run_retried()
 
     expect(generate_spy).toHaveBeenCalledTimes(1)
-    expect(rejected).toBeUndefined()
+    expect(rejections).toEqual([])
     expect(result.outputs?.generated_text).toBe(GOOD_MESSAGE)
   })
 
   test("repairs a message before judging it, so a repairable one is not retried", async () => {
     replies = ["Add a feature to the tool.\n\n- It does this.\n\n- It does that. It is wanted.\n"]
 
-    const {result, rejected} = await run_retried()
+    const {result, rejections} = await run_retried()
 
     expect(generate_spy).toHaveBeenCalledTimes(1)
-    expect(rejected).toBeUndefined()
+    expect(rejections).toEqual([])
     expect(result.outputs?.generated_text).toBe(
       "Add a feature to the tool.\n\n- It does this.\n- It does that.\n- It is wanted.",
     )
     expect(result.outputs?.repairs).toEqual({...git_message_repair_none(), blank_lines: 1, split_bullets: 1})
   })
 
-  test("generates once more when the first message fails validation, returning the rejected attempt", async () => {
+  test("generates again when the first message fails validation, returning the rejected attempt", async () => {
     replies = [BAD_MESSAGE, GOOD_MESSAGE]
 
-    const {result, rejected} = await run_retried()
+    const {result, rejections} = await run_retried()
 
     expect(generate_spy).toHaveBeenCalledTimes(2)
-    expect(rejected?.reason).toBe("line 4 is not a bullet")
-    expect(rejected?.outputs.generated_text).toBe(BAD_MESSAGE)
+    expect(rejections.map((rejected) => rejected.reason)).toEqual(["line 4 is not a bullet"])
+    expect(rejections[0]?.outputs.generated_text).toBe(BAD_MESSAGE)
     expect(result.outputs?.generated_text).toBe(GOOD_MESSAGE)
   })
 
-  test("retries only once, leaving a second invalid message for the caller to reject", async () => {
+  test("retries twice, so a third attempt can still succeed", async () => {
     replies = [BAD_MESSAGE, BAD_MESSAGE, GOOD_MESSAGE]
 
-    const {result, rejected} = await run_retried()
+    const {result, rejections} = await run_retried()
 
-    expect(generate_spy).toHaveBeenCalledTimes(2)
-    expect(rejected?.reason).toBe("line 4 is not a bullet")
+    expect(generate_spy).toHaveBeenCalledTimes(3)
+    expect(rejections).toHaveLength(2)
+    expect(result.outputs?.generated_text).toBe(GOOD_MESSAGE)
+  })
+
+  test("retries only twice, leaving a third invalid message for the caller to reject", async () => {
+    replies = [BAD_MESSAGE, BAD_MESSAGE, BAD_MESSAGE, GOOD_MESSAGE]
+
+    const {result, rejections} = await run_retried()
+
+    expect(generate_spy).toHaveBeenCalledTimes(3)
+    expect(rejections).toHaveLength(2)
     expect(result.outputs?.generated_text).toBe(BAD_MESSAGE)
   })
 
   test("does not retry an API error", async () => {
     replies = [new Error("rate limited"), GOOD_MESSAGE]
 
-    const {result, rejected} = await run_retried()
+    const {result, rejections} = await run_retried()
 
     expect(generate_spy).toHaveBeenCalledTimes(1)
-    expect(rejected).toBeUndefined()
+    expect(rejections).toEqual([])
+    expect(result.error_text).toContain("rate limited")
+  })
+
+  test("returns an API error on a retry together with the attempts already rejected", async () => {
+    replies = [BAD_MESSAGE, new Error("rate limited"), GOOD_MESSAGE]
+
+    const {result, rejections} = await run_retried()
+
+    expect(generate_spy).toHaveBeenCalledTimes(2)
+    expect(rejections).toHaveLength(1)
     expect(result.error_text).toContain("rate limited")
   })
 })

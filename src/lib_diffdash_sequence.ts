@@ -276,12 +276,12 @@ async function phase_generate({config, git}: {config: DiffDashConfig; git: Simpl
 
   const {system_prompt, user_prompt} = git_message_build_prompts({llm_config, inputs})
 
-  const {result, rejected} = await git_message_generate_retried({llm_config, system_prompt, user_prompt})
+  const {result, rejections} = await git_message_generate_retried({llm_config, system_prompt, user_prompt})
 
   // Always announce a retry, even when silent, as it explains a slower run
-  if (rejected !== undefined) {
+  for (const rejected of rejections) {
     tell_warning(`Generated commit message failed validation: ${rejected.reason}`)
-    tell_warning("Generating the commit message once more")
+    tell_warning("Generating the commit message again")
   }
 
   const {error_text} = result

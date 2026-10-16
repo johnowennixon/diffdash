@@ -94,7 +94,7 @@ As agreed by stakeholders:
 * The system shall default to English if no language is specified
 * The system shall repair a generated message where this loses nothing the model wrote, including splitting a bullet that holds several sentences
 * The system shall validate generated messages for quality and format compliance
-* The system shall generate a message once more when the first fails validation
+* The system shall generate a message again, up to two more times, while it fails validation
 * The system shall append a footer that identifies the commit as AI-assisted
 * The system shall allow users to add a prefix or suffix to the summary line
 * The system shall allow users to add an issue key, which it writes in square brackets at the start of the summary line

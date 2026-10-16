@@ -159,12 +159,15 @@ export type GitMessageGenerateRejected = {
 
 export type GitMessageGenerateRetried = {
   result: GitMessageGenerateResult
-  rejected: GitMessageGenerateRejected | undefined
+  rejections: Array<GitMessageGenerateRejected>
 }
 
-// Generate once more when the first message fails validation, since a model that breaks the format usually keeps
-// to it on a second attempt. API errors are not retried here, as the AI SDK already retries the transient ones.
-// The rejected attempt is returned so a caller can announce the retry and count the usage it spent.
+// How many more times to generate after a message fails validation, before handing the last attempt to the caller
+export const GIT_MESSAGE_GENERATE_RETRIES = 2
+
+// Generate again when a message fails validation, since a model that breaks the format usually keeps to it on a later
+// attempt. API errors are not retried here, as the AI SDK already retries the transient ones. The rejected attempts
+// are returned, in order, so a caller can announce each retry and count the usage it spent.
 export async function git_message_generate_retried({
   llm_config,
   system_prompt,
@@ -174,21 +177,23 @@ export async function git_message_generate_retried({
   system_prompt: string
   user_prompt: string
 }): Promise<GitMessageGenerateRetried> {
-  const first_result = await git_message_generate_result({llm_config, system_prompt, user_prompt})
+  const rejections: Array<GitMessageGenerateRejected> = []
 
-  if (first_result.error_text !== null) {
-    return {result: first_result, rejected: undefined}
+  for (;;) {
+    const result = await git_message_generate_result({llm_config, system_prompt, user_prompt})
+
+    if (result.error_text !== null || rejections.length === GIT_MESSAGE_GENERATE_RETRIES) {
+      return {result, rejections}
+    }
+
+    const {outputs} = result
+
+    const validation_result = git_message_validate_get_result(outputs.generated_text)
+
+    if (validation_result.valid) {
+      return {result, rejections}
+    }
+
+    rejections.push({outputs, reason: validation_result.reason})
   }
-
-  const {outputs} = first_result
-
-  const validation_result = git_message_validate_get_result(outputs.generated_text)
-
-  if (validation_result.valid) {
-    return {result: first_result, rejected: undefined}
-  }
-
-  const result = await git_message_generate_result({llm_config, system_prompt, user_prompt})
-
-  return {result, rejected: {outputs, reason: validation_result.reason}}
 }

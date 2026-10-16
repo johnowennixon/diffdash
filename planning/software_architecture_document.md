@@ -319,8 +319,8 @@
 
 * **Reliability:**
   * Comprehensive validation of repository state before operations.
-  * A message that fails validation is generated once more before the run gives up, so an occasional format slip does not leave the changes staged and uncommitted.
-  * An optional `--fallback` message is used when generation fails, or validation fails after that retry, so an automated caller always gets a commit.
+  * A message that fails validation is generated again, up to two more times, before the run gives up, so an occasional format slip does not leave the changes staged and uncommitted.
+  * An optional `--fallback` message is used when generation fails, or validation fails after those retries, so an automated caller always gets a commit.
   * Graceful handling of API failures with informative messages.
   * User confirmation as a safeguard for critical operations.
   * Trade-off: Multiple validation steps add slight overhead but improve robustness.
@@ -370,10 +370,10 @@
   * **Rationale:** Providing both diffstat (for high-level overview) and detailed diff (for specific changes) gives the LLM sufficient context to understand both the scope and details of changes. This approach has proven to produce higher quality messages based on experimentation.
 
 * **Strict Message Validation**
-  * **Decision:** Repair the shapes of a generated message that can be fixed without losing anything, validate the result, and generate once more if it fails. Refuse to commit a message that fails a second time, unless a `--fallback` message was given, in which case that is committed instead.
+  * **Decision:** Repair the shapes of a generated message that can be fixed without losing anything, validate the result, and generate again, up to two more times, while it fails. Refuse to commit a message that fails a third time, unless a `--fallback` message was given, in which case that is committed instead.
   * **Context:** LLM outputs can sometimes deviate from desired format or quality standards. Some deviations, such as blank lines between bullets or several sentences in one bullet, are harmless to fix, while others, such as an unbulleted closing paragraph, can not be fixed without guessing what the model meant.
-  * **Alternatives Considered:** No validation; manual user editing only; repairing every malformed message, including turning an unbulleted line into a bullet or dropping it; rejecting without a retry.
-  * **Rationale:** Repairing only what loses nothing keeps every word the model wrote, and validation catches the rest. A single retry recovers from an occasional slip without hiding a model that habitually breaks the format. The compare mode does not retry, and notes each model’s repairs under its message, so a model’s raw habits stay visible when choosing between models. A failed run leaves the staged changes untouched, so it can simply be run again, while the fallback gives automated callers a commit even when the LLM fails.
+  * **Alternatives Considered:** No validation; manual user editing only; repairing every malformed message, including turning an unbulleted line into a bullet or dropping it; rejecting without a retry; a single retry.
+  * **Rationale:** Repairing only what loses nothing keeps every word the model wrote, and validation catches the rest. Two retries recover from an occasional slip, which is costly when the run aborts, without hiding a model that habitually breaks the format, since every retry is announced. The compare mode does not retry, and notes each model’s repairs under its message, so a model’s raw habits stay visible when choosing between models. A failed run leaves the staged changes untouched, so it can simply be run again, while the fallback gives automated callers a commit even when the LLM fails.
 
 * **Layered Configuration Files**
   * **Decision:** Read two optional `.diffdash.json5` files, one at user level and one at project level, through the shared lib_tool_config library.
