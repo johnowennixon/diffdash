@@ -13,7 +13,7 @@ describe("language_get_code_choices", () => {
     expect(choices).toContain("en-US")
     expect(choices).toContain("fr")
     expect(choices).toContain("zh-TW")
-    expect(choices).toHaveLength(46)
+    expect(choices).toHaveLength(52)
   })
 
   test("returns only string codes", () => {
@@ -34,6 +34,9 @@ describe("language_get_name_from_code", () => {
     expect(language_get_name_from_code("en")).toBe("English")
     expect(language_get_name_from_code("en-GB")).toBe("British English")
     expect(language_get_name_from_code("en-US")).toBe("American English")
+    expect(language_get_name_from_code("en-AU")).toBe("Australian English")
+    expect(language_get_name_from_code("en-IN")).toBe("Indian English")
+    expect(language_get_name_from_code("en-NZ")).toBe("New Zealand English")
     expect(language_get_name_from_code("de")).toBe("German")
     expect(language_get_name_from_code("zh-CN")).toBe("Chinese (Simplified)")
   })
@@ -64,7 +67,7 @@ describe("language_default_get", () => {
   })
 
   test("stops on an unknown code and names the file it came from", () => {
-    expect(() => language_default_get({value: "en-AU", file_path: "/home/user/.tool.json5"})).toThrow(LanguageTestAbort)
-    expect(error).toHaveBeenCalledWith("Unknown language code ‘en-AU’ in ‘/home/user/.tool.json5’")
+    expect(() => language_default_get({value: "en-XX", file_path: "/home/user/.tool.json5"})).toThrow(LanguageTestAbort)
+    expect(error).toHaveBeenCalledWith("Unknown language code ‘en-XX’ in ‘/home/user/.tool.json5’")
   })
 })

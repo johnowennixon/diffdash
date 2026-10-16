@@ -15,7 +15,7 @@ A command-line tool to generate Git commit messages using AI.
 * Check every generated message, and generate it again if it breaks the format
 * Add a prefix or suffix to the summary line to support tickets from project management tools
 * Add a metadata footer to the generated commit messages
-* Support for over 40 human languages, including English (with British and American variants), Chinese, and Hindi
+* Support for over 50 human languages and dialects
 * Select from a choice of LLM models
 * Compare messages generated from all configured models
 * Disable or auto-approve various stages
@@ -208,7 +208,7 @@ When both files exist they are merged:
 
 The model is chosen from `--llm-model` first, then `DIFFDASH_LLM_MODEL` from the environment, then `llm_model` from the configuration files, and finally the built-in default. `DIFFDASH_LLM_MODEL` can be set in the real environment or by an `env` entry in either file. `diffdash --help` names the model a run would use and where that choice comes from.
 
-The language is chosen from `--language` first, then `language` from the configuration files, and finally `en`, which leaves the spelling to the model. Use `en-GB` or `en-US` to ask for British or American English. `diffdash --help` names the language a run would use and where that choice comes from.
+The language is chosen from `--language` first, then `language` from the configuration files, and finally `en`, which leaves the spelling to the model. Use a regional code such as `en-GB`, `en-US` or `en-AU` to ask for British, American or Australian English, and `diffdash --help` lists the rest. `diffdash --help` names the language a run would use and where that choice comes from.
 
 An API key is best kept in the user-level `~/.diffdash.json5`, where it can never be committed. If you put an API key in a project-level `.diffdash.json5`, add the file to your `.gitignore`.
 
