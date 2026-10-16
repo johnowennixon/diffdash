@@ -37,7 +37,7 @@ export function git_message_build_prompts({
   system_prompt: string
   user_prompt: string
 } {
-  const {effective_context_window} = llm_config
+  const {effective_context_window_input} = llm_config
   const has_structured_json = GIT_MESSAGE_GENERATE_HAS_STRUCTURED_JSON
 
   const system_prompt = git_message_prompt_get_system({has_structured_json, inputs})
@@ -47,7 +47,7 @@ export function git_message_build_prompts({
   const system_tokens =
     llm_tokens_estimate_tokens_from_characters({llm_config, characters: system_prompt.length}) * PROMPT_TRUNCATION_FUDGE
 
-  const available_tokens = effective_context_window - system_tokens - 1000
+  const available_tokens = effective_context_window_input - system_tokens - 1000
 
   const user_length = Math.floor(
     llm_tokens_estimate_characters_from_tokens({llm_config, tokens: available_tokens}) / PROMPT_TRUNCATION_FUDGE,

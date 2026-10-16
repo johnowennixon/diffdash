@@ -12,7 +12,7 @@ const llm_config: LlmConfig = {
     llm_model_name: "plain-model",
     llm_model_code: "plain-model-1",
     llm_api_code: "deepseek",
-    context_window: 128_000,
+    context_window_input: 128_000,
     max_output_tokens: 16_384,
     cents_input: 100,
     cents_output: 400,
@@ -28,7 +28,7 @@ const llm_config: LlmConfig = {
   llm_model_code: "plain-model-1",
   llm_api_code: "deepseek",
   llm_api_key: "test-key",
-  effective_context_window: 128_000,
+  effective_context_window_input: 128_000,
 }
 
 const GOOD_MESSAGE = "Add a feature to the tool.\n\n- It does this.\n- It does that."

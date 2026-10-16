@@ -90,7 +90,7 @@ const fake_details: Array<LlmModelDetail> = [
     llm_model_name: "alpha",
     llm_model_code: "alpha-code",
     llm_api_code: "openai",
-    context_window: 1000,
+    context_window_input: 1000,
     max_output_tokens: 100,
     cents_input: 5,
     cents_output: 10,
@@ -107,7 +107,7 @@ const fake_details: Array<LlmModelDetail> = [
     llm_model_name: "beta",
     llm_model_code: "beta-code",
     llm_api_code: "anthropic",
-    context_window: 2000,
+    context_window_input: 2000,
     max_output_tokens: 200,
     cents_input: 15,
     cents_output: 20,
@@ -217,7 +217,7 @@ describe("llm_model_get_details", () => {
 
     // Astra’s published window is 1,050,000, but the catalogue records 920,000, just below the
     // 921,858 input limit measured on Luna through the Codex backend
-    expect(details.map((detail) => detail.context_window)).toEqual([1_000_000, 1_000_000, 1_000_000, 920_000])
+    expect(details.map((detail) => detail.context_window_input)).toEqual([1_000_000, 1_000_000, 1_000_000, 920_000])
 
     for (const detail of details) {
       expect(detail.default_reasoning).toBe(true)
@@ -274,7 +274,7 @@ describe("llm_model_get_details", () => {
     expect(
       details.map((detail) => [
         detail.llm_model_code,
-        detail.context_window,
+        detail.context_window_input,
         detail.max_output_tokens,
         detail.cents_input,
         detail.cents_output,

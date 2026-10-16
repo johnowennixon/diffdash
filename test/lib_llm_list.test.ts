@@ -21,7 +21,7 @@ const detail: LlmModelDetail = {
   llm_model_name: "test-model",
   llm_model_code: "test-model",
   llm_api_code: "openai",
-  context_window: 128_000,
+  context_window_input: 128_000,
   max_output_tokens: 16_000,
   cents_input: 100,
   cents_output: 400,

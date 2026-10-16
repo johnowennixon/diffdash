@@ -14,7 +14,7 @@ export type LlmConfig = {
   llm_model_code: string
   llm_api_code: LlmApiCode
   llm_api_key: string
-  effective_context_window: number
+  effective_context_window_input: number
 }
 
 export function llm_config_get({
@@ -30,14 +30,14 @@ export function llm_config_get({
 
   const {llm_model_code, llm_api_code, llm_api_key} = access
 
-  let effective_context_window = llm_model_detail.context_window
+  let effective_context_window_input = llm_model_detail.context_window_input
 
-  const env_context_window = parse_int_or_undefined(env_get("LLM_CONFIG_CONTEXT_WINDOW"))
-  if (env_context_window !== undefined) {
-    effective_context_window = Math.min(effective_context_window, env_context_window)
+  const env_context_window_input = parse_int_or_undefined(env_get("LLM_CONFIG_CONTEXT_WINDOW_INPUT"))
+  if (env_context_window_input !== undefined) {
+    effective_context_window_input = Math.min(effective_context_window_input, env_context_window_input)
   }
 
-  return {llm_model_name, llm_model_detail, llm_model_code, llm_api_code, llm_api_key, effective_context_window}
+  return {llm_model_name, llm_model_detail, llm_model_code, llm_api_code, llm_api_key, effective_context_window_input}
 }
 
 export function llm_config_get_all({

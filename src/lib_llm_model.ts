@@ -149,7 +149,7 @@ export type LlmModelDetail = {
   llm_model_name: string
   llm_model_code: string
   llm_api_code: LlmApiCode
-  context_window: number
+  context_window_input: number
   max_output_tokens: number
   cents_input: number
   cents_output: number
@@ -194,7 +194,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "claude-fable-5.1-high",
     llm_model_code: "claude-fable-5-1",
     llm_api_code: "anthropic",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 1000,
     cents_output: 5000,
@@ -211,7 +211,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "claude-fable-5.1-low",
     llm_model_code: "claude-fable-5-1",
     llm_api_code: "anthropic",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 1000,
     cents_output: 5000,
@@ -234,7 +234,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "claude-haiku-5.5-high",
     llm_model_code: "claude-haiku-5-5",
     llm_api_code: "anthropic",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 10,
     cents_output: 50,
@@ -258,7 +258,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "claude-haiku-5.5-low",
     llm_model_code: "claude-haiku-5-5",
     llm_api_code: "anthropic",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 10,
     cents_output: 50,
@@ -282,7 +282,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "claude-haiku-5.5-none",
     llm_model_code: "claude-haiku-5-5",
     llm_api_code: "anthropic",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 10,
     cents_output: 50,
@@ -310,7 +310,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "claude-opus-5.5-high",
     llm_model_code: "claude-opus-5-5",
     llm_api_code: "anthropic",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 400,
     cents_output: 2000,
@@ -327,7 +327,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "claude-opus-5.5-low",
     llm_model_code: "claude-opus-5-5",
     llm_api_code: "anthropic",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 400,
     cents_output: 2000,
@@ -346,7 +346,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "claude-sonnet-5.5-high",
     llm_model_code: "claude-sonnet-5-5",
     llm_api_code: "anthropic",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1000,
@@ -363,7 +363,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "claude-sonnet-5.5-low",
     llm_model_code: "claude-sonnet-5-5",
     llm_api_code: "anthropic",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1000,
@@ -385,7 +385,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "deepseek-v4.1-flash",
     llm_model_code: "deepseek-flash",
     llm_api_code: "deepseek",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 384_000,
     cents_input: 15,
     cents_output: 60,
@@ -402,7 +402,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gemini-3.5-flash-lite",
     llm_model_code: "gemini-3.5-flash-lite",
     llm_api_code: "google",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 64_000,
     cents_input: 30,
     cents_output: 250,
@@ -420,7 +420,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gemini-3.8-flash",
     llm_model_code: "gemini-3.8-flash",
     llm_api_code: "google",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 64_000,
     cents_input: 75,
     cents_output: 375,
@@ -437,7 +437,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gemma-4-26b-a4b@nextbit",
     llm_model_code: "google/gemma-4-26b-a4b-it",
     llm_api_code: "openrouter",
-    context_window: 256_000,
+    context_window_input: 256_000,
     max_output_tokens: 200_000,
     cents_input: 9,
     cents_output: 30,
@@ -459,7 +459,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gemma-4-31b@deepinfra",
     llm_model_code: "google/gemma-4-31b-it",
     llm_api_code: "openrouter",
-    context_window: 256_000,
+    context_window_input: 256_000,
     max_output_tokens: 16_000,
     cents_input: 20,
     cents_output: 40,
@@ -476,7 +476,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "glm-5.3@z-ai",
     llm_model_code: "z-ai/glm-5.3",
     llm_api_code: "openrouter",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 140,
     cents_output: 440,
@@ -495,7 +495,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "glm-5.3-flash@z-ai",
     llm_model_code: "z-ai/glm-5.3-flash",
     llm_api_code: "openrouter",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 15,
     cents_output: 50,
@@ -512,7 +512,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-4.1-mini",
     llm_model_code: "gpt-4.1-mini",
     llm_api_code: "openai",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 32_000,
     cents_input: 40,
     cents_output: 160,
@@ -529,7 +529,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-4.1-mini@openai",
     llm_model_code: "openai/gpt-4.1-mini",
     llm_api_code: "openrouter",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 32_000,
     cents_input: 40,
     cents_output: 160,
@@ -546,7 +546,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5",
     llm_model_code: "gpt-5",
     llm_api_code: "openai",
-    context_window: 400_000,
+    context_window_input: 400_000,
     max_output_tokens: 128_000,
     cents_input: 125,
     cents_output: 1000,
@@ -563,7 +563,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5-minimal",
     llm_model_code: "gpt-5",
     llm_api_code: "openai",
-    context_window: 400_000,
+    context_window_input: 400_000,
     max_output_tokens: 128_000,
     cents_input: 125,
     cents_output: 1000,
@@ -580,7 +580,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5-mini",
     llm_model_code: "gpt-5-mini",
     llm_api_code: "openai",
-    context_window: 400_000,
+    context_window_input: 400_000,
     max_output_tokens: 128_000,
     cents_input: 25,
     cents_output: 200,
@@ -597,7 +597,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5-mini-high",
     llm_model_code: "gpt-5-mini",
     llm_api_code: "openai",
-    context_window: 400_000,
+    context_window_input: 400_000,
     max_output_tokens: 128_000,
     cents_input: 25,
     cents_output: 200,
@@ -614,7 +614,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5-mini-low",
     llm_model_code: "gpt-5-mini",
     llm_api_code: "openai",
-    context_window: 400_000,
+    context_window_input: 400_000,
     max_output_tokens: 128_000,
     cents_input: 25,
     cents_output: 200,
@@ -631,7 +631,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5-mini-medium",
     llm_model_code: "gpt-5-mini",
     llm_api_code: "openai",
-    context_window: 400_000,
+    context_window_input: 400_000,
     max_output_tokens: 128_000,
     cents_input: 25,
     cents_output: 200,
@@ -648,7 +648,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5-mini-minimal",
     llm_model_code: "gpt-5-mini",
     llm_api_code: "openai",
-    context_window: 400_000,
+    context_window_input: 400_000,
     max_output_tokens: 128_000,
     cents_input: 25,
     cents_output: 200,
@@ -665,7 +665,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-medium",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -688,7 +688,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-high",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -711,7 +711,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-low",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -734,7 +734,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-max",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -757,7 +757,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-luna-none",
     llm_model_code: "gpt-5.6-luna",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 20,
     cents_output: 120,
@@ -780,7 +780,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-medium",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 400,
     cents_output: 2000,
@@ -803,7 +803,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-high",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 400,
     cents_output: 2000,
@@ -826,7 +826,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-low",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 400,
     cents_output: 2000,
@@ -849,7 +849,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-max",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 400,
     cents_output: 2000,
@@ -872,7 +872,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-sol-none",
     llm_model_code: "gpt-5.6-sol",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 400,
     cents_output: 2000,
@@ -895,7 +895,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-medium",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -918,7 +918,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-high",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -941,7 +941,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-low",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -964,7 +964,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-max",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -987,7 +987,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-5.6-terra-none",
     llm_model_code: "gpt-5.6-terra",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1200,
@@ -1017,7 +1017,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-astra-medium",
     llm_model_code: "gpt-6-astra",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 1000,
     cents_output: 5000,
@@ -1040,7 +1040,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-astra-high",
     llm_model_code: "gpt-6-astra",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 1000,
     cents_output: 5000,
@@ -1063,7 +1063,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-astra-low",
     llm_model_code: "gpt-6-astra",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 1000,
     cents_output: 5000,
@@ -1086,7 +1086,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-astra-max",
     llm_model_code: "gpt-6-astra",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 1000,
     cents_output: 5000,
@@ -1109,7 +1109,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-luna-medium",
     llm_model_code: "gpt-6-luna",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 10,
     cents_output: 50,
@@ -1132,7 +1132,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-luna-high",
     llm_model_code: "gpt-6-luna",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 10,
     cents_output: 50,
@@ -1155,7 +1155,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-luna-low",
     llm_model_code: "gpt-6-luna",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 10,
     cents_output: 50,
@@ -1178,7 +1178,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-luna-max",
     llm_model_code: "gpt-6-luna",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 10,
     cents_output: 50,
@@ -1201,7 +1201,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6-luna-none",
     llm_model_code: "gpt-6-luna",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 10,
     cents_output: 50,
@@ -1225,7 +1225,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6.1-sol-medium",
     llm_model_code: "gpt-6.1-sol",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1000,
@@ -1248,7 +1248,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6.1-sol-high",
     llm_model_code: "gpt-6.1-sol",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1000,
@@ -1271,7 +1271,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6.1-sol-low",
     llm_model_code: "gpt-6.1-sol",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1000,
@@ -1294,7 +1294,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-6.1-sol-max",
     llm_model_code: "gpt-6.1-sol",
     llm_api_code: "openai",
-    context_window: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
+    context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-medium
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 1000,
@@ -1317,7 +1317,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-oss-120b@cerebras",
     llm_model_code: "openai/gpt-oss-120b",
     llm_api_code: "openrouter",
-    context_window: 128_000,
+    context_window_input: 128_000,
     max_output_tokens: 40_000,
     cents_input: 35,
     cents_output: 75,
@@ -1334,7 +1334,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "gpt-oss-120b@groq",
     llm_model_code: "openai/gpt-oss-120b",
     llm_api_code: "openrouter",
-    context_window: 128_000,
+    context_window_input: 128_000,
     max_output_tokens: 64_000,
     cents_input: 15,
     cents_output: 60,
@@ -1353,7 +1353,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "grok-4.7-high",
     llm_model_code: "x-ai/grok-4.7",
     llm_api_code: "openrouter",
-    context_window: 500_000,
+    context_window_input: 500_000,
     max_output_tokens: 450_000,
     cents_input: 200,
     cents_output: 600,
@@ -1376,7 +1376,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "grok-4.7-low",
     llm_model_code: "x-ai/grok-4.7",
     llm_api_code: "openrouter",
-    context_window: 500_000,
+    context_window_input: 500_000,
     max_output_tokens: 450_000,
     cents_input: 200,
     cents_output: 600,
@@ -1399,7 +1399,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "grok-4.7-medium",
     llm_model_code: "x-ai/grok-4.7",
     llm_api_code: "openrouter",
-    context_window: 500_000,
+    context_window_input: 500_000,
     max_output_tokens: 450_000,
     cents_input: 200,
     cents_output: 600,
@@ -1422,7 +1422,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "grok-4.7-xhigh",
     llm_model_code: "x-ai/grok-4.7",
     llm_api_code: "openrouter",
-    context_window: 500_000,
+    context_window_input: 500_000,
     max_output_tokens: 450_000,
     cents_input: 200,
     cents_output: 600,
@@ -1450,7 +1450,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "hy3@tencent",
     llm_model_code: "tencent/hy3",
     llm_api_code: "openrouter",
-    context_window: 256_000,
+    context_window_input: 256_000,
     max_output_tokens: 128_000,
     cents_input: 8,
     cents_output: 33,
@@ -1467,7 +1467,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "kimi-k3@moonshot",
     llm_model_code: "moonshotai/kimi-k3",
     llm_api_code: "openrouter",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 300,
     cents_output: 1500,
@@ -1487,7 +1487,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "ling-3.0-flash@deepinfra",
     llm_model_code: "inclusionai/ling-3.0-flash",
     llm_api_code: "openrouter",
-    context_window: 128_000,
+    context_window_input: 128_000,
     max_output_tokens: 32_000,
     cents_input: 6,
     cents_output: 18,
@@ -1504,7 +1504,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "llama-4-maverick@parasail",
     llm_model_code: "meta-llama/llama-4-maverick",
     llm_api_code: "openrouter",
-    context_window: 512_000,
+    context_window_input: 512_000,
     max_output_tokens: 32_000,
     cents_input: 35,
     cents_output: 100,
@@ -1526,7 +1526,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "llama-4-scout@deepinfra",
     llm_model_code: "meta-llama/llama-4-scout",
     llm_api_code: "openrouter",
-    context_window: 320_000,
+    context_window_input: 320_000,
     max_output_tokens: 16_000,
     cents_input: 15,
     cents_output: 45,
@@ -1543,7 +1543,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "mercury-2",
     llm_model_code: "inception/mercury-2",
     llm_api_code: "openrouter",
-    context_window: 128_000,
+    context_window_input: 128_000,
     max_output_tokens: 50_000,
     cents_input: 25,
     cents_output: 75,
@@ -1563,7 +1563,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "mercury-2.5",
     llm_model_code: "inception/mercury-2.5",
     llm_api_code: "openrouter",
-    context_window: 260_000,
+    context_window_input: 260_000,
     max_output_tokens: 64_000,
     cents_input: 4,
     cents_output: 15,
@@ -1580,7 +1580,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "mimo-v2.6-flash",
     llm_model_code: "xiaomi/mimo-v2.6-flash",
     llm_api_code: "openrouter",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 14,
     cents_output: 28,
@@ -1597,7 +1597,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "mimo-v2.6-pro",
     llm_model_code: "xiaomi/mimo-v2.6-pro",
     llm_api_code: "openrouter",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 43.5,
     cents_output: 87,
@@ -1614,7 +1614,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "minimax-m3",
     llm_model_code: "minimax/minimax-m3",
     llm_api_code: "openrouter",
-    context_window: 512_000,
+    context_window_input: 512_000,
     max_output_tokens: 512_000,
     cents_input: 30,
     cents_output: 120,
@@ -1635,7 +1635,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "muse-spark-1.3-contributor",
     llm_model_code: "meta/muse-spark-1.3-contributor",
     llm_api_code: "openrouter",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 10,
     cents_output: 20,
@@ -1653,7 +1653,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "qwen3.8-2.4t-a95b@alibaba",
     llm_model_code: "qwen/qwen3.8-2.4t-a95b",
     llm_api_code: "openrouter",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 600,
@@ -1670,7 +1670,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "qwen3.8-flash@alibaba",
     llm_model_code: "qwen/qwen3.8-flash",
     llm_api_code: "openrouter",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 15,
     cents_output: 47,
@@ -1687,7 +1687,7 @@ export const LLM_MODEL_DETAILS = [
     llm_model_name: "qwen3.8-max@alibaba",
     llm_model_code: "qwen/qwen3.8-max",
     llm_api_code: "openrouter",
-    context_window: 1_000_000,
+    context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 600,

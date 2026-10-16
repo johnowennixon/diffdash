@@ -1,7 +1,7 @@
 import {afterAll, beforeAll, describe, expect, spyOn, test} from "#test-harness"
 
 import * as abort from "../src/lib_abort.js"
-import {llm_config_get_all} from "../src/lib_llm_config.js"
+import {llm_config_get, llm_config_get_all} from "../src/lib_llm_config.js"
 import type {LlmModelDetail} from "../src/lib_llm_model.js"
 
 function make_detail(llm_model_name: string): LlmModelDetail {
@@ -9,7 +9,7 @@ function make_detail(llm_model_name: string): LlmModelDetail {
     llm_model_name,
     llm_model_code: `${llm_model_name}-1`,
     llm_api_code: "openai",
-    context_window: 128_000,
+    context_window_input: 128_000,
     max_output_tokens: 16_384,
     cents_input: 100,
     cents_output: 400,
@@ -61,5 +61,38 @@ describe("llm_config_get_all", () => {
     expect(() => llm_config_get_all({llm_model_details, llm_excludes: ["alpha,beta"]})).toThrow(
       "Models to exclude must be separated by spaces, not commas: ‘alpha,beta’",
     )
+  })
+})
+
+describe("llm_config_get", () => {
+  const NAME = "LLM_CONFIG_CONTEXT_WINDOW_INPUT"
+
+  function effective(value: string | undefined): number {
+    const saved = process.env[NAME]
+
+    if (value === undefined) {
+      delete process.env[NAME]
+    } else {
+      process.env[NAME] = value
+    }
+
+    try {
+      return llm_config_get({llm_model_details, llm_model_name: "gpt-alpha"}).effective_context_window_input
+    } finally {
+      if (saved === undefined) {
+        delete process.env[NAME]
+      } else {
+        process.env[NAME] = saved
+      }
+    }
+  }
+
+  test("takes the model’s input window when the environment sets no limit", () => {
+    expect(effective(undefined)).toBe(128_000)
+  })
+
+  test("lowers the input window to a smaller limit from the environment, but never raises it", () => {
+    expect(effective("50000")).toBe(50_000)
+    expect(effective("500000")).toBe(128_000)
   })
 })

@@ -66,7 +66,7 @@ function llm_list_coding_blend({standard, above, share}: {standard: number; abov
 // of them at the higher rates is the share of requests past the breakpoint. A cache read is the
 // request’s whole prefix, so its share is weighted by size, which counts the large requests for more
 export function llm_list_coding_cents(detail: LlmModelDetail): number {
-  const {cents_input, cents_output, cents_cache_read, context_window, price_breakpoint} = detail
+  const {cents_input, cents_output, cents_cache_read, context_window_input, price_breakpoint} = detail
   const cents_cache_write = detail.cents_cache_write ?? cents_input
   const standard = {cents_input, cents_output, cents_cache_read, cents_cache_write}
 
@@ -74,7 +74,7 @@ export function llm_list_coding_cents(detail: LlmModelDetail): number {
     return llm_list_coding_weigh(standard)
   }
 
-  const ratio = Math.min(price_breakpoint.input_tokens / context_window, 1)
+  const ratio = Math.min(price_breakpoint.input_tokens / context_window_input, 1)
   const share_requests = 1 - ratio
   const share_tokens = 1 - ratio * ratio
 
@@ -115,12 +115,12 @@ export function llm_list_sort_aaii(llm_model_details: Array<LlmModelDetail>): Ar
 
 // A context window as people say it: ‘1M’, ‘500K’, ‘128K’. The catalogue already holds metric
 // figures, so this is division rather than rounding
-export function llm_list_context_text(context_window: number): string {
-  if (context_window >= 1_000_000) {
-    return `${context_window / 1_000_000}M`
+export function llm_list_context_text(context_window_input: number): string {
+  if (context_window_input >= 1_000_000) {
+    return `${context_window_input / 1_000_000}M`
   }
 
-  return `${context_window / 1000}K`
+  return `${context_window_input / 1000}K`
 }
 
 export function llm_list_dollars_text(cents: number): string {
@@ -153,11 +153,11 @@ export function llm_list_models({
   const table = new TuiTable({headings, alignments, compact: true})
 
   for (const detail of llm_model_details) {
-    const {llm_model_name, llm_api_code, context_window, cents_input, cents_output, default_reasoning} = detail
+    const {llm_model_name, llm_api_code, context_window_input, cents_input, cents_output, default_reasoning} = detail
 
     const tui_name = llm_model_name
     const tui_api = llm_api_code
-    const tui_context = context_window.toString()
+    const tui_context = context_window_input.toString()
     const tui_breakpoint = tui_none_dash(detail.price_breakpoint?.input_tokens)
     const tui_reasoning = default_reasoning ? "True" : "False"
     const tui_aaii = tui_none_dash(detail.aaii_4_3_2)
