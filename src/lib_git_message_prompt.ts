@@ -61,7 +61,7 @@ const portion_format = (has_structured_json: boolean): string => {
 
 const portion_instructions =
   `
-Write the summary line in the imperative mood and present tense, as a command such as ‘Add a flag’.
+Write the summary line in the imperative mood and present tense, as a command such as ‘Add a flag.’, ending with a full stop.
 Write each additional sentence in the present tense as a statement about the code, never as a command: write ‘The flag now defaults to off.’, not ‘Make the flag default to off.’
 Write full sentences that start with a capital letter.
 Use smart quotes instead of straight quotes and apostrophes in prose, but copy anything inside backticks exactly as the diff shows it.
@@ -81,7 +81,7 @@ Code changes are more important than documentation changes.
 When a dependency change also updates a lockfile, do not mention the lockfile at all.
 When a file shows only as ‘Binary files differ’, say only that it changed, and never guess at what changed inside it.
 Don’t assume the change is always an improvement - it might be making things worse.
-For a simple change, one or two additional sentences are enough.
+Always write at least one additional sentence, even for the smallest change, and for a simple change one or two are enough.
 However large the change, never write more than five additional sentences: group related changes and describe them at a higher level.
 `.trim() + LF_LF
 

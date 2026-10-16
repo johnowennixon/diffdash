@@ -64,6 +64,17 @@ describe("git_message_prompt_get_system", () => {
     }
   })
 
+  test("demands at least one additional sentence, so no model returns the summary alone", () => {
+    const system = git_message_prompt_get_system({has_structured_json: true, inputs: base_inputs})
+    expect(system).toContain("Always write at least one additional sentence, even for the smallest change")
+  })
+
+  test("ends the summary example with a full stop, which models copy", () => {
+    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
+    expect(system).toContain("‘Add a flag.’, ending with a full stop.")
+    expect(system).not.toContain("‘Add a flag’")
+  })
+
   test("puts the word limit in the format block, which the user prompt repeats", () => {
     const user = git_message_prompt_get_user({has_structured_json: true, inputs: base_inputs, max_length: 10_000})
     expect(user).toContain("each of no more than twenty words")

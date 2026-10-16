@@ -18,7 +18,9 @@ export const git_message_schema = z.object({
           "Another sentence of no more than twenty words, stating what the change does rather than giving a command.",
         ),
     )
-    .describe("Between one and five sentences giving more information about the changes."),
+    // ‘Never none’ matters: with ‘Between one and five’ alone, GPT-6 Luna returned no sentences for 11 of 45 small
+    // commits in October 2026, against none of 45 with this wording or with a floor of two
+    .describe("At least one and at most five sentences, never none, giving more information about the changes."),
 })
 
 export type GitMessageSchema = z.TypeOf<typeof git_message_schema>
