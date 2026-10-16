@@ -14,6 +14,7 @@ export type GitMessageRepairs = {
   asterisk_bullets: number
   split_bullets: number
   summary_full_stops: number
+  summary_blank_lines: number
 }
 
 export type GitMessageRepairResult = {
@@ -29,17 +30,30 @@ export function git_message_repair_none(): GitMessageRepairs {
     asterisk_bullets: 0,
     split_bullets: 0,
     summary_full_stops: 0,
+    summary_blank_lines: 0,
   }
 }
 
 // One phrase per kind of repair made, such as ‘split 2 bullets’, so a caller can show how much fixing a model needed
 export function git_message_repair_describe(repairs: GitMessageRepairs): Array<string> {
-  const {trailing_whitespace, blank_lines, empty_bullets, asterisk_bullets, split_bullets, summary_full_stops} = repairs
+  const {
+    trailing_whitespace,
+    blank_lines,
+    empty_bullets,
+    asterisk_bullets,
+    split_bullets,
+    summary_full_stops,
+    summary_blank_lines,
+  } = repairs
 
   const phrases: Array<string> = []
 
   if (summary_full_stops > 0) {
     phrases.push("added a full stop to the summary line")
+  }
+
+  if (summary_blank_lines > 0) {
+    phrases.push("added the blank line after the summary line")
   }
 
   if (split_bullets > 0) {
@@ -72,12 +86,20 @@ export function git_message_repair(git_message: string): GitMessageRepairResult 
   // Surrounding whitespace is not counted, as plain-text models routinely end with a newline
   const lines = git_message.trim().split(LF)
 
+  // A first bullet placed straight under the summary is missing only the blank line between them, which loses
+  // nothing to add. A second line that is not a bullet is left for the validator, as it may be meant as prose.
+  const second_line = lines[1]?.trimEnd()
+  if (second_line?.startsWith(BULLET_PREFIX) || second_line?.startsWith(ASTERISK + SPACE)) {
+    lines.splice(1, 0, EMPTY)
+    repairs.summary_blank_lines++
+  }
+
   const repaired_lines: Array<string> = []
 
   for (const [index, line] of lines.entries()) {
     let repaired_line = line.trimEnd()
 
-    // The summary and the blank line after it are left to the validator
+    // The summary and the line after it are otherwise left to the validator
     if (index >= 2) {
       if (repaired_line === EMPTY) {
         repairs.blank_lines++

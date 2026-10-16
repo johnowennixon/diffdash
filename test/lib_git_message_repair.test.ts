@@ -5,6 +5,7 @@ import {
   git_message_repair_describe,
   git_message_repair_none,
 } from "../src/lib_git_message_repair.js"
+import {git_message_validate_get_result} from "../src/lib_git_message_validate.js"
 
 describe("git_message_repair_describe", () => {
   test("describes nothing when no repair was made", () => {
@@ -20,9 +21,11 @@ describe("git_message_repair_describe", () => {
         asterisk_bullets: 3,
         split_bullets: 2,
         summary_full_stops: 1,
+        summary_blank_lines: 1,
       }),
     ).toEqual([
       "added a full stop to the summary line",
+      "added the blank line after the summary line",
       "split 2 bullets",
       "dropped 1 empty bullet",
       "dropped 2 blank lines",
@@ -33,6 +36,35 @@ describe("git_message_repair_describe", () => {
 })
 
 describe("git_message_repair", () => {
+  test("adds the blank line when the first bullet follows the summary directly", () => {
+    // The shape a model returned in October 2026, which also lacked the summary’s full stop
+    const result = git_message_repair(
+      "Exit with the SIGPIPE status when a reader closes\n- The writer now exits with status `141`.\n- A test checks it.",
+    )
+
+    expect(result.git_message).toBe(
+      "Exit with the SIGPIPE status when a reader closes.\n\n- The writer now exits with status `141`.\n- A test checks it.",
+    )
+    expect(result.repairs).toEqual({...git_message_repair_none(), summary_full_stops: 1, summary_blank_lines: 1})
+    expect(git_message_validate_get_result(result.git_message).valid).toBe(true)
+  })
+
+  test("adds the blank line before an asterisk bullet and changes it to a dash", () => {
+    const result = git_message_repair("Add a feature to the tool.\n* It does this.")
+
+    expect(result.git_message).toBe("Add a feature to the tool.\n\n- It does this.")
+    expect(result.repairs).toEqual({...git_message_repair_none(), asterisk_bullets: 1, summary_blank_lines: 1})
+  })
+
+  test("leaves a second line of prose for the validator to reject", () => {
+    const message = "Add a feature to the tool.\nIt does this.\n- It does that."
+
+    const result = git_message_repair(message)
+
+    expect(result).toEqual({git_message: message, repairs: git_message_repair_none()})
+    expect(git_message_validate_get_result(result.git_message).valid).toBe(false)
+  })
+
   test("leaves a well-formed message unchanged and reports no repairs", () => {
     const message = "Add a feature to the tool.\n\n- It does this.\n- It does that."
 

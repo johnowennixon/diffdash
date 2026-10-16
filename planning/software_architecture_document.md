@@ -131,7 +131,7 @@
     * **Key Technologies:** String formatting, prompt engineering.
 
   * **Message Repair (lib_git_message_repair)**
-    * **Responsibility:** Repairs a generated message where nothing the model wrote is lost: trailing whitespace, blank lines among the bullets, empty bullets and `*` bullets, and a bullet holding several sentences is split into one bullet per sentence. It counts each kind of repair.
+    * **Responsibility:** Repairs a generated message where nothing the model wrote is lost: trailing whitespace, blank lines among the bullets, empty bullets and `*` bullets, a missing full stop on the summary, and a missing blank line between the summary and a first bullet placed straight under it, and a bullet holding several sentences is split into one bullet per sentence. It counts each kind of repair.
     * **Interfaces:** `git_message_repair()` returns the repaired message and the counts, and `git_message_repair_describe()` turns the counts into phrases such as “split 2 bullets”.
     * **Dependencies:** lib_git_message_sentence.
     * **Key Technologies:** String processing.
