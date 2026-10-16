@@ -69,9 +69,9 @@ describe("git_message_prompt_get_system", () => {
     expect(system).toContain("Always write at least one additional sentence, even for the smallest change")
   })
 
-  test("gives the summary example without asking for a full stop, which the repair adds instead", () => {
+  test("shows a full stop in the summary example without asking for one", () => {
     const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
-    expect(system).toContain("as a command such as ‘Add a flag’.")
+    expect(system).toContain("as a command such as ‘Add a flag.’.")
     expect(system).not.toContain("ending with a full stop")
   })
 
