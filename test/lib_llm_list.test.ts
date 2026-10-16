@@ -1,4 +1,5 @@
 import {afterAll, beforeAll, describe, expect, spyOn, test} from "#test-harness"
+import {ansi_strip} from "../src/lib_ansi.js"
 import {LF} from "../src/lib_char_control.js"
 import {EMPTY} from "../src/lib_char_empty.js"
 import type {LlmListLoaded} from "../src/lib_llm_list.js"
@@ -26,6 +27,7 @@ const detail: LlmModelDetail = {
   cents_output: 400,
   cents_cache_read: 100,
   cents_cache_write: undefined,
+  price_breakpoint: undefined,
   aaii_4_3_2: 30,
   default_reasoning: false,
   has_structured_json: true,
@@ -88,6 +90,12 @@ describe("llm_list_dollars_text", () => {
   })
 })
 
+// The first line of a rendered table that contains the given text, without its colour codes, so
+// that character positions line up between the heading and a row
+function list_line(table: string, text: string): string {
+  return ansi_strip(table.split(LF).find((line) => line.includes(text)) ?? EMPTY)
+}
+
 describe("llm_list_models", () => {
   let write: ReturnType<typeof spyOn>
   let info: ReturnType<typeof spyOn>
@@ -134,10 +142,40 @@ describe("llm_list_models", () => {
     expect(notes()).toContain("WORKLOAD is the cost of a million input tokens")
   })
 
+  test("shows a price breakpoint as its token count, and a dash for a model without one", () => {
+    const price_breakpoint = {
+      input_tokens: 272_000,
+      cents_input: 200,
+      cents_output: 600,
+      cents_cache_read: 20,
+      cents_cache_write: undefined,
+    }
+
+    expect(render({model: {...detail, price_breakpoint}, loaded: undefined})).toContain(" 272000 ")
+    expect(notes()).toContain("over BREAKPOINT tokens pays higher prices")
+
+    const table = render({model: detail, loaded: undefined})
+    const column = list_line(table, "NAME").indexOf("BREAKPOINT") + "BREAKPOINT".length - 1
+
+    expect(list_line(table, "test-model").charAt(column)).toBe("-")
+  })
+
   test("puts reasoning and the score after the context, and the loaded column last", () => {
     const table = render({model: detail, loaded: workload})
     const heading_line = table.split(LF).find((line) => line.includes("NAME")) ?? EMPTY
-    const order = ["NAME", "API", "CONTEXT", "REASONING", "AAII", "INPUT", "OUTPUT", "READ", "CODING", "WORKLOAD"]
+    const order = [
+      "NAME",
+      "API",
+      "CONTEXT",
+      "BREAKPOINT",
+      "REASONING",
+      "AAII",
+      "INPUT",
+      "OUTPUT",
+      "READ",
+      "CODING",
+      "WORKLOAD",
+    ]
     const positions = order.map((heading) => heading_line.indexOf(heading))
 
     expect(positions.every((position) => position >= 0)).toBe(true)

@@ -14,6 +14,7 @@ const llm_model_details: Array<LlmModelDetail> = [
     cents_output: 400,
     cents_cache_read: 10,
     cents_cache_write: undefined,
+    price_breakpoint: undefined,
     aaii_4_3_2: 30,
     default_reasoning: false,
     has_structured_json: true,

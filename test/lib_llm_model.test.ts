@@ -96,6 +96,7 @@ const fake_details: Array<LlmModelDetail> = [
     cents_output: 10,
     cents_cache_read: 0.5,
     cents_cache_write: undefined,
+    price_breakpoint: undefined,
     aaii_4_3_2: undefined,
     default_reasoning: false,
     has_structured_json: true,
@@ -112,6 +113,7 @@ const fake_details: Array<LlmModelDetail> = [
     cents_output: 20,
     cents_cache_read: 1.5,
     cents_cache_write: 30,
+    price_breakpoint: undefined,
     aaii_4_3_2: 40,
     default_reasoning: true,
     has_structured_json: false,
@@ -288,6 +290,78 @@ describe("llm_model_get_details", () => {
       {openrouter: {provider: {only: ["deepinfra"]}}},
       {openrouter: {provider: {only: ["alibaba"]}}},
     ])
+  })
+
+  test("records each provider’s input-size price breakpoint and the rates above it", () => {
+    const details = llm_model_get_details({
+      llm_model_names: [
+        "claude-haiku-5.5-none",
+        "gpt-5.6-luna-none",
+        "gpt-5.6-sol-none",
+        "gpt-5.6-terra-none",
+        "gpt-6-astra-medium",
+        "gpt-6-luna-none",
+        "gpt-6.1-sol-medium",
+        "grok-4.7-high",
+      ],
+    })
+
+    expect(details.map((detail) => [detail.llm_model_code, detail.price_breakpoint])).toEqual([
+      [
+        "claude-haiku-5-5",
+        {input_tokens: 100_000, cents_input: 50, cents_output: 250, cents_cache_read: 5, cents_cache_write: 100},
+      ],
+      [
+        "gpt-5.6-luna",
+        {input_tokens: 272_000, cents_input: 40, cents_output: 180, cents_cache_read: 4, cents_cache_write: 50},
+      ],
+      [
+        "gpt-5.6-sol",
+        {input_tokens: 272_000, cents_input: 800, cents_output: 3000, cents_cache_read: 80, cents_cache_write: 1000},
+      ],
+      [
+        "gpt-5.6-terra",
+        {input_tokens: 272_000, cents_input: 400, cents_output: 1800, cents_cache_read: 40, cents_cache_write: 500},
+      ],
+      [
+        "gpt-6-astra",
+        {input_tokens: 272_000, cents_input: 2000, cents_output: 7500, cents_cache_read: 200, cents_cache_write: 2500},
+      ],
+      [
+        "gpt-6-luna",
+        {input_tokens: 272_000, cents_input: 20, cents_output: 75, cents_cache_read: 2, cents_cache_write: 25},
+      ],
+      [
+        "gpt-6.1-sol",
+        {input_tokens: 272_000, cents_input: 400, cents_output: 1500, cents_cache_read: 20, cents_cache_write: 500},
+      ],
+      // xAI charges from 200,000 onwards rather than above it, so the breakpoint is one token lower
+      [
+        "x-ai/grok-4.7",
+        {
+          input_tokens: 199_999,
+          cents_input: 400,
+          cents_output: 1200,
+          cents_cache_read: 100,
+          cents_cache_write: undefined,
+        },
+      ],
+    ])
+  })
+
+  // The effort variants of one model are billed alike, so a breakpoint set on one must be set on them all
+  test("gives every entry for one model code the same price breakpoint", () => {
+    const breakpoints = new Map<string, LlmModelDetail["price_breakpoint"]>()
+
+    for (const detail of LLM_MODEL_DETAILS as ReadonlyArray<LlmModelDetail>) {
+      const key = `${detail.llm_api_code}:${detail.llm_model_code}`
+
+      if (!breakpoints.has(key)) {
+        breakpoints.set(key, detail.price_breakpoint)
+      }
+
+      expect([key, detail.price_breakpoint]).toEqual([key, breakpoints.get(key)])
+    }
   })
 
   test("carries the v4.3.2 intelligence index", () => {

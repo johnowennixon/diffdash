@@ -92,8 +92,8 @@ export function llm_list_models({
   llm_model_details: Array<LlmModelDetail>
   loaded: LlmListLoaded | undefined
 }): void {
-  const headings = ["NAME", "API", "CONTEXT", "REASONING", "AAII", "INPUT", "OUTPUT", "READ", "CODING"]
-  const alignments: Array<HorizontalAlignment> = [LEFT, LEFT, RIGHT, LEFT, RIGHT, RIGHT, RIGHT, RIGHT, RIGHT]
+  const headings = ["NAME", "API", "CONTEXT", "BREAKPOINT", "REASONING", "AAII", "INPUT", "OUTPUT", "READ", "CODING"]
+  const alignments: Array<HorizontalAlignment> = [LEFT, LEFT, RIGHT, RIGHT, LEFT, RIGHT, RIGHT, RIGHT, RIGHT, RIGHT]
 
   if (loaded !== undefined) {
     headings.push(loaded.heading)
@@ -108,6 +108,7 @@ export function llm_list_models({
     const tui_name = llm_model_name
     const tui_api = llm_api_code
     const tui_context = context_window.toString()
+    const tui_breakpoint = tui_none_dash(detail.price_breakpoint?.input_tokens)
     const tui_reasoning = default_reasoning ? "True" : "False"
     const tui_aaii = tui_none_dash(detail.aaii_4_3_2)
     const tui_input = llm_list_dollars_text(cents_input)
@@ -115,7 +116,18 @@ export function llm_list_models({
     const tui_read = llm_list_dollars_text_fine(detail.cents_cache_read)
     const tui_coding = llm_list_dollars_text_fine(llm_list_coding_cents(detail))
 
-    const row = [tui_name, tui_api, tui_context, tui_reasoning, tui_aaii, tui_input, tui_output, tui_read, tui_coding]
+    const row = [
+      tui_name,
+      tui_api,
+      tui_context,
+      tui_breakpoint,
+      tui_reasoning,
+      tui_aaii,
+      tui_input,
+      tui_output,
+      tui_read,
+      tui_coding,
+    ]
 
     if (loaded !== undefined) {
       row.push(llm_list_dollars_text(loaded.cents(detail)))
@@ -129,6 +141,7 @@ export function llm_list_models({
   tell_info(`This is a total of ${llm_model_details.length} models.`)
   tell_info("AAII is the Artificial Analysis Intelligence Index, version 4.3.2.")
   tell_info("Prices are per million tokens; READ is the prompt-cache read price.")
+  tell_info("A request whose input is over BREAKPOINT tokens pays higher prices, not shown here.")
   tell_info("CODING weights the prices as a coding-agent session spends them, mostly on cache reads.")
 
   if (loaded !== undefined) {

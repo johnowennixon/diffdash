@@ -33,7 +33,10 @@ export function llm_tokens_estimate_characters_from_tokens({
   return Math.round(tokens * llm_tokens_chars_per_token({llm_config}))
 }
 
-// The model detail prices are in cents per million tokens, so divide the token-weighted total by a million
+// The cost of one request. A provider with a price breakpoint charges its higher rates for the whole
+// of a request whose input passes it, so a run of requests has to be priced request by request and
+// the costs added, because a total can not show which requests passed the breakpoint. The model detail
+// prices are in cents per million tokens, so divide the token-weighted total by a million
 export function llm_tokens_calculate_cents({
   llm_config,
   input_tokens,
@@ -43,7 +46,11 @@ export function llm_tokens_calculate_cents({
   input_tokens: number
   output_tokens: number
 }): number {
-  const {cents_input, cents_output} = llm_config.llm_model_detail
+  const {llm_model_detail} = llm_config
+  const {price_breakpoint} = llm_model_detail
+
+  const above = price_breakpoint !== undefined && input_tokens > price_breakpoint.input_tokens
+  const {cents_input, cents_output} = above ? price_breakpoint : llm_model_detail
 
   return (input_tokens * cents_input + output_tokens * cents_output) / 1_000_000
 }
