@@ -1232,20 +1232,25 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_openrouter({only: "parasail"}),
   },
   {
-    llm_model_name: "llama-4-scout@groq",
+    // DeepInfra serves this through three endpoints at different prices (flex, fp8 and
+    // priority), and OpenRouter picks among them per request. Seven calls in October 2026 were
+    // all billed at the priority rate, which this records; the fp8 endpoint caps output at
+    // 16,384 tokens, and since none of them publishes a cache price a cached token costs the
+    // input price. Groq, the previous pin, no longer serves the model
+    llm_model_name: "llama-4-scout@deepinfra",
     llm_model_code: "meta-llama/llama-4-scout",
     llm_api_code: "openrouter",
-    context_window: 128_000,
-    max_output_tokens: 8000,
-    cents_input: 11,
-    cents_output: 34,
-    cents_cache_read: 5.5,
+    context_window: 320_000,
+    max_output_tokens: 16_000,
+    cents_input: 15,
+    cents_output: 45,
+    cents_cache_read: 15,
     cents_cache_write: undefined,
     aaii_4_3_2: 8,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "groq"}),
+    provider_options: llm_model_provider_options_openrouter({only: "deepinfra"}),
   },
   {
     llm_model_name: "mercury-2",
@@ -1351,20 +1356,21 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_openrouter({only: "meta"}),
   },
   {
-    llm_model_name: "qwen3.8-2.4t-a95b@deepinfra",
+    // DeepInfra, the previous pin, no longer serves the model
+    llm_model_name: "qwen3.8-2.4t-a95b@alibaba",
     llm_model_code: "qwen/qwen3.8-2.4t-a95b",
     llm_api_code: "openrouter",
-    context_window: 256_000,
+    context_window: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 200,
     cents_output: 600,
-    cents_cache_read: 20,
-    cents_cache_write: undefined,
+    cents_cache_read: 25,
+    cents_cache_write: 250,
     aaii_4_3_2: 40,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "deepinfra"}),
+    provider_options: llm_model_provider_options_openrouter({only: "alibaba"}),
   },
   {
     llm_model_name: "qwen3.8-flash@alibaba",

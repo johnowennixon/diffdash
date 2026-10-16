@@ -264,6 +264,32 @@ describe("llm_model_get_details", () => {
     ])
   })
 
+  test("pins Llama 4 Scout and Qwen3.8 2.4T to providers that still serve them", () => {
+    const details = llm_model_get_details({
+      llm_model_names: ["llama-4-scout@deepinfra", "qwen3.8-2.4t-a95b@alibaba"],
+    })
+
+    expect(
+      details.map((detail) => [
+        detail.llm_model_code,
+        detail.context_window,
+        detail.max_output_tokens,
+        detail.cents_input,
+        detail.cents_output,
+        detail.cents_cache_read,
+        detail.cents_cache_write,
+      ]),
+    ).toEqual([
+      ["meta-llama/llama-4-scout", 320_000, 16_000, 15, 45, 15, undefined],
+      ["qwen/qwen3.8-2.4t-a95b", 1_000_000, 128_000, 200, 600, 25, 250],
+    ])
+
+    expect(details.map((detail) => detail.provider_options)).toEqual([
+      {openrouter: {provider: {only: ["deepinfra"]}}},
+      {openrouter: {provider: {only: ["alibaba"]}}},
+    ])
+  })
+
   test("carries the v4.3.2 intelligence index", () => {
     const details = llm_model_get_details({
       llm_model_names: [
