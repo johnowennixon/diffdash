@@ -5,22 +5,17 @@ import {llm_model_get_choices, llm_model_get_details} from "./lib_llm_model.js"
 import type {ToolConfigDefault, ToolConfigValue} from "./lib_tool_config.js"
 import {tool_config_default_get} from "./lib_tool_config.js"
 
-const model_name_default: LlmModelName = "gpt-4.1-mini"
+// The verdicts below come from regenerating the 432 commits of one repository with each model in October 2026
+const model_name_default: LlmModelName = "gpt-6-luna-none"
 const model_name_options: Array<LlmModelName> = [
-  "claude-haiku-5.5-none",
-  "deepseek-v4.1-flash", // apparently the best so far, but not fully tested
-  "gemini-3.5-flash-lite",
-  "gpt-4.1-mini", // the default
-  "gpt-4.1-mini@openai", // the default, via OpenRouter
-  "gpt-5-mini-minimal",
-  // Promising but not fully tested. In September 2026 it wrote a well-formed message for all 22 commits of one
-  // small repository, and was nearly as accurate as the best models on sixteen harder commits, though its messages
-  // sometimes leave out a change a reader would want to know about. It has not yet been run across a larger history.
-  "gpt-5.6-luna-none",
-  // Not recommended. It was among the most accurate models in the September 2026 comparison, but on a fifth to a
-  // third of the commits in two repositories, mostly small ones, it wrote only a summary line with no explanation,
-  // so the message failed validation. Requiring two extra lines in the schema made it pad with empty or junk lines.
-  "gpt-6-luna-none",
+  "claude-haiku-5.5-none", // reliable and detailed, but wordy, and often says what did not change
+  "deepseek-v4.1-flash", // the most accurate, and the best at spotting real mistakes, but slower as it reasons
+  "gemini-3.5-flash-lite", // not yet compared
+  "gpt-4.1-mini", // reliable, but its messages were judged the worst, padded with generic benefits
+  "gpt-4.1-mini@openai", // as above, via OpenRouter
+  "gpt-5-mini-minimal", // mid-priced, with the second most false claims
+  "gpt-5.6-luna-none", // accurate and the most disciplined in style, but terse and twice the price of GPT-6 Luna
+  "gpt-6-luna-none", // the default: the cheapest, never failed in plain text, and among the most accurate, if terse
 ]
 
 // Weighted from forty recent commits: the diff DiffDash posts runs to around ten times
