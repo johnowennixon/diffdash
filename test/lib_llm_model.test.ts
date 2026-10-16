@@ -227,12 +227,40 @@ describe("llm_model_get_details", () => {
 
     expect(details.map((detail) => [detail.llm_model_code, detail.cents_input, detail.cents_output])).toEqual([
       ["inclusionai/ling-3.0-flash", 6, 18],
-      ["inception/mercury-2.5", 20, 75],
+      ["inception/mercury-2.5", 4, 15],
     ])
 
     expect(details.map((detail) => detail.provider_options)).toEqual([
       {openrouter: {provider: {only: ["deepinfra"]}}},
       {openrouter: {provider: {only: ["inception"]}}},
+    ])
+  })
+
+  test("prices the October 2026 audit corrections at their pinned providers’ rates", () => {
+    const details = llm_model_get_details({
+      llm_model_names: [
+        "claude-fable-5.1-high",
+        "gemma-4-26b-a4b@nextbit",
+        "gemma-4-31b@deepinfra",
+        "gpt-6-astra-medium",
+        "grok-4.7-high",
+      ],
+    })
+
+    expect(
+      details.map((detail) => [
+        detail.llm_model_name,
+        detail.cents_input,
+        detail.cents_output,
+        detail.cents_cache_read,
+        detail.cents_cache_write,
+      ]),
+    ).toEqual([
+      ["claude-fable-5.1-high", 1000, 5000, 25, 2000],
+      ["gemma-4-26b-a4b@nextbit", 9, 30, 5, undefined],
+      ["gemma-4-31b@deepinfra", 20, 40, 20, undefined],
+      ["gpt-6-astra-medium", 1000, 5000, 100, 1250],
+      ["grok-4.7-high", 200, 600, 50, undefined],
     ])
   })
 

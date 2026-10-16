@@ -175,7 +175,8 @@ export type LlmModelDetail = {
 export const LLM_MODEL_DETAILS = [
   {
     // Fable 5.1 can not have thinking turned off at all (an explicit ‘disabled’ is a 400), so
-    // unlike Sonnet 5 there is no ‘none’ variant to offer; effort is the one lever
+    // unlike Sonnet 5 there is no ‘none’ variant to offer; effort is the one lever. The cache
+    // write is the one-hour rate, twice the input price
     llm_model_name: "claude-fable-5.1-high",
     llm_model_code: "claude-fable-5-1",
     llm_api_code: "anthropic",
@@ -184,7 +185,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 1000,
     cents_output: 5000,
     cents_cache_read: 25,
-    cents_cache_write: undefined,
+    cents_cache_write: 2000,
     aaii_4_3_2: 53,
     default_reasoning: true,
     has_structured_json: true,
@@ -200,7 +201,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 1000,
     cents_output: 5000,
     cents_cache_read: 25,
-    cents_cache_write: undefined,
+    cents_cache_write: 2000,
     aaii_4_3_2: 53,
     default_reasoning: true,
     has_structured_json: true,
@@ -394,8 +395,8 @@ export const LLM_MODEL_DETAILS = [
     llm_api_code: "openrouter",
     context_window: 256_000,
     max_output_tokens: 200_000,
-    cents_input: 10,
-    cents_output: 40,
+    cents_input: 9,
+    cents_output: 30,
     cents_cache_read: 5,
     cents_cache_write: undefined,
     aaii_4_3_2: 17,
@@ -405,14 +406,19 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_openrouter({only: "nextbit"}),
   },
   {
+    // DeepInfra serves this through four endpoints at different prices (flex, fp8, priority
+    // and turbo), and OpenRouter picks among them per request, even when the pin names
+    // ‘deepinfra/fp8’. Seven calls in October 2026 were billed at the flex rate twice, the fp8
+    // rate four times and the priority rate once. This records the fp8 rate, the one billed
+    // most often, and since fp8 publishes no cache price a cached token costs the input price
     llm_model_name: "gemma-4-31b@deepinfra",
     llm_model_code: "google/gemma-4-31b-it",
     llm_api_code: "openrouter",
     context_window: 256_000,
     max_output_tokens: 16_000,
-    cents_input: 9,
-    cents_output: 34,
-    cents_cache_read: 5,
+    cents_input: 20,
+    cents_output: 40,
+    cents_cache_read: 20,
     cents_cache_write: undefined,
     aaii_4_3_2: 19,
     default_reasoning: false,
@@ -854,7 +860,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 1000,
     cents_output: 5000,
     cents_cache_read: 100,
-    cents_cache_write: undefined,
+    cents_cache_write: 1250,
     aaii_4_3_2: 53,
     default_reasoning: true,
     has_structured_json: true,
@@ -870,7 +876,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 1000,
     cents_output: 5000,
     cents_cache_read: 100,
-    cents_cache_write: undefined,
+    cents_cache_write: 1250,
     aaii_4_3_2: 53,
     default_reasoning: true,
     has_structured_json: true,
@@ -886,7 +892,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 1000,
     cents_output: 5000,
     cents_cache_read: 100,
-    cents_cache_write: undefined,
+    cents_cache_write: 1250,
     aaii_4_3_2: 53,
     default_reasoning: true,
     has_structured_json: true,
@@ -902,7 +908,7 @@ export const LLM_MODEL_DETAILS = [
     cents_input: 1000,
     cents_output: 5000,
     cents_cache_read: 100,
-    cents_cache_write: undefined,
+    cents_cache_write: 1250,
     aaii_4_3_2: 53,
     default_reasoning: true,
     has_structured_json: true,
@@ -1095,9 +1101,9 @@ export const LLM_MODEL_DETAILS = [
     llm_api_code: "openrouter",
     context_window: 500_000,
     max_output_tokens: 450_000,
-    cents_input: 160, // for input tokens < 200K; 320 above
-    cents_output: 480, // for input tokens < 200K; 960 above
-    cents_cache_read: 40,
+    cents_input: 200, // for prompts under 200K tokens; 400 at 200K or more
+    cents_output: 600, // for prompts under 200K tokens; 1200 at 200K or more
+    cents_cache_read: 50, // for prompts under 200K tokens; 100 at 200K or more
     cents_cache_write: undefined,
     aaii_4_3_2: 46,
     default_reasoning: true,
@@ -1111,9 +1117,9 @@ export const LLM_MODEL_DETAILS = [
     llm_api_code: "openrouter",
     context_window: 500_000,
     max_output_tokens: 450_000,
-    cents_input: 160, // for input tokens < 200K; 320 above
-    cents_output: 480, // for input tokens < 200K; 960 above
-    cents_cache_read: 40,
+    cents_input: 200, // for prompts under 200K tokens; 400 at 200K or more
+    cents_output: 600, // for prompts under 200K tokens; 1200 at 200K or more
+    cents_cache_read: 50, // for prompts under 200K tokens; 100 at 200K or more
     cents_cache_write: undefined,
     aaii_4_3_2: 46,
     default_reasoning: true,
@@ -1127,9 +1133,9 @@ export const LLM_MODEL_DETAILS = [
     llm_api_code: "openrouter",
     context_window: 500_000,
     max_output_tokens: 450_000,
-    cents_input: 160, // for input tokens < 200K; 320 above
-    cents_output: 480, // for input tokens < 200K; 960 above
-    cents_cache_read: 40,
+    cents_input: 200, // for prompts under 200K tokens; 400 at 200K or more
+    cents_output: 600, // for prompts under 200K tokens; 1200 at 200K or more
+    cents_cache_read: 50, // for prompts under 200K tokens; 100 at 200K or more
     cents_cache_write: undefined,
     aaii_4_3_2: 46,
     default_reasoning: true,
@@ -1143,9 +1149,9 @@ export const LLM_MODEL_DETAILS = [
     llm_api_code: "openrouter",
     context_window: 500_000,
     max_output_tokens: 450_000,
-    cents_input: 160, // for input tokens < 200K; 320 above
-    cents_output: 480, // for input tokens < 200K; 960 above
-    cents_cache_read: 40,
+    cents_input: 200, // for prompts under 200K tokens; 400 at 200K or more
+    cents_output: 600, // for prompts under 200K tokens; 1200 at 200K or more
+    cents_cache_read: 50, // for prompts under 200K tokens; 100 at 200K or more
     cents_cache_write: undefined,
     aaii_4_3_2: 46,
     default_reasoning: true,
@@ -1156,7 +1162,9 @@ export const LLM_MODEL_DETAILS = [
   {
     // OpenRouter describes a no-think default with ‘low’ and ‘high’ modes on top, but a plain
     // call returns reasoning tokens, so this is marked as reasoning by default. The endpoint
-    // does not accept ‘tools’, so this entry can not serve tool-calling work
+    // does not accept ‘tools’, so this entry can not serve tool-calling work. Tencent prices by
+    // time of day: these are the rates from 16:00 to midnight UTC, and from midnight to 16:00 it
+    // charges 13.2 for input, 52.8 for output and 3.3 for a cache read
     llm_model_name: "hy3@tencent",
     llm_model_code: "tencent/hy3",
     llm_api_code: "openrouter",
@@ -1256,17 +1264,17 @@ export const LLM_MODEL_DETAILS = [
     provider_options: undefined,
   },
   {
-    // Inception’s diffusion model, served only by Inception itself. These are the list prices;
-    // OpenRouter reports an 80% launch discount (‘pricing.discount’ 0.8, so $0.04 and $0.15)
-    // with no stated end, and a launch offer days old is not the standing rate
+    // Inception’s diffusion model, served only by Inception itself. OpenRouter reports an 80%
+    // discount on the list prices of $0.20 and $0.75 (‘pricing.discount’ 0.8) with no stated
+    // end. It has run since at least September 2026, so these are the discounted prices
     llm_model_name: "mercury-2.5",
     llm_model_code: "inception/mercury-2.5",
     llm_api_code: "openrouter",
     context_window: 260_000,
     max_output_tokens: 64_000,
-    cents_input: 20,
-    cents_output: 75,
-    cents_cache_read: 2,
+    cents_input: 4,
+    cents_output: 15,
+    cents_cache_read: 0.4,
     cents_cache_write: undefined,
     aaii_4_3_2: undefined,
     default_reasoning: true,
