@@ -35,6 +35,46 @@ describe("git_message_sentence_split", () => {
     ])
   })
 
+  test("does not split inside a quotation that is still open", () => {
+    expect(
+      git_message_sentence_split("It adds the header “Where the Past Is Lived. Not Observed.” to the page."),
+    ).toEqual(["It adds the header “Where the Past Is Lived. Not Observed.” to the page."])
+    expect(git_message_sentence_split("It renames 'Meet St Nic! Last Slots for 2026' to 'Meet St Nicholas'.")).toEqual([
+      "It renames 'Meet St Nic! Last Slots for 2026' to 'Meet St Nicholas'.",
+    ])
+    expect(git_message_sentence_split('It shows "Saved. Done." to the user.')).toEqual([
+      'It shows "Saved. Done." to the user.',
+    ])
+  })
+
+  test("splits after a quotation that closes at the sentence end", () => {
+    expect(git_message_sentence_split("It shows ‘Saved.’ Then it stops.")).toEqual([
+      "It shows ‘Saved.’",
+      "Then it stops.",
+    ])
+  })
+
+  test("treats an apostrophe inside a word as no quotation", () => {
+    expect(git_message_sentence_split("It reads Notion's timestamps. It then rounds them.")).toEqual([
+      "It reads Notion's timestamps.",
+      "It then rounds them.",
+    ])
+    expect(git_message_sentence_split("It reads Notion’s timestamps. It then rounds them.")).toEqual([
+      "It reads Notion’s timestamps.",
+      "It then rounds them.",
+    ])
+  })
+
+  test("does not split after an abbreviation", () => {
+    expect(git_message_sentence_split("It covers the folklore of St. John’s Water.")).toEqual([
+      "It covers the folklore of St. John’s Water.",
+    ])
+    expect(git_message_sentence_split("It handles other tools, e.g. Docker. It also handles Git.")).toEqual([
+      "It handles other tools, e.g. Docker.",
+      "It also handles Git.",
+    ])
+  })
+
   test("does not split a version number or a sentence end with no capital after it", () => {
     expect(git_message_sentence_split("It needs Node 24.1 Or later. then more.")).toEqual([
       "It needs Node 24.1 Or later. then more.",
