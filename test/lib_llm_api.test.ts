@@ -40,9 +40,9 @@ describe("llm_api_get_concurrency", () => {
     expect(llm_api_get_concurrency("anthropic")).toBeLessThan(llm_api_get_concurrency("deepseek"))
   })
 
-  test("allows OpenAI the fewest, as it counts each request’s maximum output tokens against its token limit", () => {
-    expect(llm_api_get_concurrency("openai")).toBe(4)
-    expect(llm_api_get_concurrency("openai")).toBeLessThan(llm_api_get_concurrency("anthropic"))
+  test("allows Anthropic and OpenAI the same, as both bind on tokens a minute", () => {
+    expect(llm_api_get_concurrency("openai")).toBe(8)
+    expect(llm_api_get_concurrency("openai")).toBe(llm_api_get_concurrency("anthropic"))
   })
 })
 
