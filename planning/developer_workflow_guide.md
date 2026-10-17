@@ -2,7 +2,8 @@
 
 ## Installing software
 
-* Please do not install NPM packages yourself - just ask for this to be done for you.
+* Do not install a completely new NPM package yourself - ask for this to be done for you.
+* An NPM package that jet or one of its subsets already depends on may be installed without asking. Use the exact version already in use there, for example with `jn_node_dependency.js --do-add <package>@<version>`.
 * Under no circumstances should you install system packages yourself - if you want this done then we can discuss it.
 
 ## Library Usage
