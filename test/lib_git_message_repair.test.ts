@@ -20,12 +20,14 @@ describe("git_message_repair_describe", () => {
         empty_bullets: 1,
         asterisk_bullets: 3,
         split_bullets: 2,
+        bullet_full_stops: 4,
         summary_full_stops: 1,
         summary_blank_lines: 1,
       }),
     ).toEqual([
       "added a full stop to the summary line",
       "added the blank line after the summary line",
+      "added a full stop to 4 bullets",
       "split 2 bullets",
       "dropped 1 empty bullet",
       "dropped 2 blank lines",
@@ -159,6 +161,46 @@ describe("git_message_repair", () => {
 
     expect(result.git_message).toBe("Add a feature to the tool.\n\n- It does this.")
     expect(result.repairs).toEqual({...git_message_repair_none(), trailing_whitespace: 1, summary_full_stops: 1})
+  })
+
+  test("adds a full stop to every bullet when none of them ends a sentence", () => {
+    // The shape a model returned in May 2025, with the summary’s full stop missing too
+    const result = git_message_repair(
+      'Add an ackrc file\n\n- Configure ack to skip directories named "out"\n- Ignore files with the `lock` extension',
+    )
+
+    expect(result.git_message).toBe(
+      'Add an ackrc file.\n\n- Configure ack to skip directories named "out".\n- Ignore files with the `lock` extension.',
+    )
+    expect(result.repairs).toEqual({...git_message_repair_none(), summary_full_stops: 1, bullet_full_stops: 2})
+    expect(git_message_validate_get_result(result.git_message).valid).toBe(true)
+  })
+
+  test("adds a full stop to a single bullet that is a whole sentence", () => {
+    const result = git_message_repair("Add a feature to the tool.\n\n- It does this")
+
+    expect(result.git_message).toBe("Add a feature to the tool.\n\n- It does this.")
+    expect(result.repairs).toEqual({...git_message_repair_none(), bullet_full_stops: 1})
+  })
+
+  test("leaves one unfinished bullet among finished ones for the validator", () => {
+    const message = "Add a feature to the tool.\n\n- It does this.\n- It does that"
+
+    expect(git_message_repair(message)).toEqual({git_message: message, repairs: git_message_repair_none()})
+  })
+
+  test("leaves bullets that read as one sentence broken across them", () => {
+    for (const message of [
+      "Add a feature to the tool.\n\n- It updates the config so that\n- The build uses Node 24",
+      "Add a feature to the tool.\n\n- It updates the config\n- and the build uses Node 24",
+      "Add a feature to the tool.\n\n- It updates the following settings:\n- The build uses Node 24",
+      "Add a feature to the tool.\n\n- It updates the config,\n- The build uses Node 24",
+    ]) {
+      const result = git_message_repair(message)
+
+      expect(result).toEqual({git_message: message, repairs: git_message_repair_none()})
+      expect(git_message_validate_get_result(result.git_message).valid).toBe(false)
+    }
   })
 
   test("leaves a summary ending in a question mark or a closing quote alone", () => {

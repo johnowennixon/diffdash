@@ -1,10 +1,41 @@
 import {LF} from "./lib_char_control.js"
 import {EMPTY} from "./lib_char_empty.js"
-import {ASTERISK, DASH, DOT, SPACE} from "./lib_char_punctuation.js"
+import {ASTERISK, COLON, COMMA, DASH, DOT, SEMICOLON, SPACE} from "./lib_char_punctuation.js"
 import {english_count} from "./lib_english.js"
 import {git_message_sentence_is_ended, git_message_sentence_split} from "./lib_git_message_sentence.js"
 
 const BULLET_PREFIX = DASH + SPACE
+
+// A bullet ending in one of these marks or words carries on into the next one, so it gains no full stop
+const BULLET_CONTINUING_ENDS = [COLON, COMMA, DASH, SEMICOLON]
+// Keep this list in codepoint order
+const BULLET_CONTINUING_WORDS = [
+  "a",
+  "an",
+  "and",
+  "as",
+  "at",
+  "because",
+  "but",
+  "by",
+  "for",
+  "from",
+  "in",
+  "into",
+  "of",
+  "on",
+  "or",
+  "so",
+  "than",
+  "that",
+  "the",
+  "to",
+  "which",
+  "while",
+  "with",
+]
+
+const UPPERCASE_START_REGEXP = /^\p{Lu}/u
 
 // Counts of each repair made to a generated message, so a caller can report how much fixing a model needed
 export type GitMessageRepairs = {
@@ -13,6 +44,7 @@ export type GitMessageRepairs = {
   empty_bullets: number
   asterisk_bullets: number
   split_bullets: number
+  bullet_full_stops: number
   summary_full_stops: number
   summary_blank_lines: number
 }
@@ -29,6 +61,7 @@ export function git_message_repair_none(): GitMessageRepairs {
     empty_bullets: 0,
     asterisk_bullets: 0,
     split_bullets: 0,
+    bullet_full_stops: 0,
     summary_full_stops: 0,
     summary_blank_lines: 0,
   }
@@ -42,6 +75,7 @@ export function git_message_repair_describe(repairs: GitMessageRepairs): Array<s
     empty_bullets,
     asterisk_bullets,
     split_bullets,
+    bullet_full_stops,
     summary_full_stops,
     summary_blank_lines,
   } = repairs
@@ -54,6 +88,10 @@ export function git_message_repair_describe(repairs: GitMessageRepairs): Array<s
 
   if (summary_blank_lines > 0) {
     phrases.push("added the blank line after the summary line")
+  }
+
+  if (bullet_full_stops > 0) {
+    phrases.push(`added a full stop to ${english_count("bullet", bullet_full_stops)}`)
   }
 
   if (split_bullets > 0) {
@@ -144,5 +182,45 @@ export function git_message_repair(git_message: string): GitMessageRepairResult 
     repaired_lines.push(repaired_line)
   }
 
+  git_message_repair_bullet_full_stops({lines: repaired_lines, repairs})
+
   return {git_message: repaired_lines.join(LF), repairs}
+}
+
+function git_message_repair_is_whole_bullet(text: string): boolean {
+  const last_word = text.split(SPACE).at(-1)?.toLowerCase() ?? EMPTY
+
+  return (
+    UPPERCASE_START_REGEXP.test(text) &&
+    !BULLET_CONTINUING_ENDS.includes(text.at(-1) ?? EMPTY) &&
+    !BULLET_CONTINUING_WORDS.includes(last_word)
+  )
+}
+
+// A model sometimes leaves off the final mark of every bullet while writing each as a whole sentence. One bullet
+// stopping short among finished ones is more likely a sentence broken across bullets, so that is left for the
+// validator, as is any bullet that starts in lower case or ends as if it carries on into the next one.
+function git_message_repair_bullet_full_stops({
+  lines,
+  repairs,
+}: {
+  lines: Array<string>
+  repairs: GitMessageRepairs
+}): void {
+  const bullet_indices = lines.flatMap((line, index) => (index >= 2 && line.startsWith(BULLET_PREFIX) ? [index] : []))
+
+  const bullet_texts = bullet_indices.map((index) => (lines[index] ?? EMPTY).slice(BULLET_PREFIX.length))
+
+  const is_repairable =
+    bullet_texts.length > 0 &&
+    bullet_texts.every((text) => !git_message_sentence_is_ended(text) && git_message_repair_is_whole_bullet(text))
+
+  if (!is_repairable) {
+    return
+  }
+
+  for (const index of bullet_indices) {
+    lines[index] += DOT
+    repairs.bullet_full_stops++
+  }
 }
