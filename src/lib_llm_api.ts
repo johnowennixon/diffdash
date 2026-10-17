@@ -31,19 +31,22 @@ export function llm_api_get_api_key_env(llm_api_code: LlmApiCode): string {
   }
 }
 
-// How many requests a program may have in flight at once with each provider. These are starting values rather than
-// measured limits: a request takes a few seconds, so each one in flight adds roughly 15 requests a minute, and
-// a request refused for its rate is retried by the AI SDK with a backoff. DeepSeek sets no rate limit.
+// How many requests a program may have in flight at once with each provider. A request of a few thousand input tokens
+// takes 2 to 3.5 seconds, so each one in flight makes 17 to 30 requests a minute. Anthropic and OpenAI publish no limit
+// on requests in flight, and their per-minute token limits bind first: 2,000,000 at their entry paid tiers. Anthropic
+// counts input tokens, so 8 in flight use under half of that. OpenAI counts at least a request’s maximum output tokens,
+// so 4 in flight stay under half. DeepSeek allows 2,500 requests in flight, while Google and OpenRouter publish no
+// figures to work from, so their values are judgement rather than calculation.
 export function llm_api_get_concurrency(llm_api_code: LlmApiCode): number {
   switch (llm_api_code) {
     case "anthropic":
-      return 4
+      return 8
     case "deepseek":
       return 16
     case "google":
       return 8
     case "openai":
-      return 8
+      return 4
     case "openrouter":
       return 8
     default:

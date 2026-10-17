@@ -35,9 +35,14 @@ describe("llm_api_get_concurrency", () => {
     }
   })
 
-  test("allows DeepSeek the most, as it sets no rate limit", () => {
+  test("allows DeepSeek the most, as it allows thousands of requests in flight", () => {
     expect(llm_api_get_concurrency("deepseek")).toBe(16)
     expect(llm_api_get_concurrency("anthropic")).toBeLessThan(llm_api_get_concurrency("deepseek"))
+  })
+
+  test("allows OpenAI the fewest, as it counts each request’s maximum output tokens against its token limit", () => {
+    expect(llm_api_get_concurrency("openai")).toBe(4)
+    expect(llm_api_get_concurrency("openai")).toBeLessThan(llm_api_get_concurrency("anthropic"))
   })
 })
 
