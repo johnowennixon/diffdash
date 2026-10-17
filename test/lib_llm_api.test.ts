@@ -1,6 +1,7 @@
 import {afterEach, describe, expect, test} from "#test-harness"
 
-import {llm_api_get_api_key, llm_api_get_api_key_env} from "../src/lib_llm_api.js"
+import type {LlmApiCode} from "../src/lib_llm_api.js"
+import {llm_api_get_api_key, llm_api_get_api_key_env, llm_api_get_concurrency} from "../src/lib_llm_api.js"
 
 const saved_value = process.env["OPENAI_API_KEY"]
 
@@ -19,6 +20,24 @@ describe("llm_api_get_api_key_env", () => {
     expect(llm_api_get_api_key_env("google")).toBe("GEMINI_API_KEY")
     expect(llm_api_get_api_key_env("openai")).toBe("OPENAI_API_KEY")
     expect(llm_api_get_api_key_env("openrouter")).toBe("OPENROUTER_API_KEY")
+  })
+})
+
+describe("llm_api_get_concurrency", () => {
+  test("gives every API code a whole number of at least one", () => {
+    const llm_api_codes: Array<LlmApiCode> = ["anthropic", "deepseek", "google", "openai", "openrouter"]
+
+    for (const llm_api_code of llm_api_codes) {
+      const concurrency = llm_api_get_concurrency(llm_api_code)
+
+      expect(Number.isInteger(concurrency)).toBe(true)
+      expect(concurrency).toBeGreaterThanOrEqual(1)
+    }
+  })
+
+  test("allows DeepSeek the most, as it sets no rate limit", () => {
+    expect(llm_api_get_concurrency("deepseek")).toBe(16)
+    expect(llm_api_get_concurrency("anthropic")).toBeLessThan(llm_api_get_concurrency("deepseek"))
   })
 })
 

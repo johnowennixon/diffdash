@@ -31,6 +31,26 @@ export function llm_api_get_api_key_env(llm_api_code: LlmApiCode): string {
   }
 }
 
+// How many requests a program may have in flight at once with each provider. These are starting values rather than
+// measured limits: a request takes a few seconds, so each one in flight adds roughly 15 requests a minute, and
+// a request refused for its rate is retried by the AI SDK with a backoff. DeepSeek sets no rate limit.
+export function llm_api_get_concurrency(llm_api_code: LlmApiCode): number {
+  switch (llm_api_code) {
+    case "anthropic":
+      return 4
+    case "deepseek":
+      return 16
+    case "google":
+      return 8
+    case "openai":
+      return 8
+    case "openrouter":
+      return 8
+    default:
+      abort_with_error("Unknown LLM API")
+  }
+}
+
 export function llm_api_get_api_key(llm_api_code: LlmApiCode): string | null {
   const env = llm_api_get_api_key_env(llm_api_code)
 

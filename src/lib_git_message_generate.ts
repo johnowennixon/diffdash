@@ -67,8 +67,8 @@ export function git_message_build_prompts({
 // the footer) seen on real runs; it is converted to tokens using the model ratio for display.
 export const GIT_MESSAGE_ESTIMATED_OUTPUT_CHARACTERS = 446
 
-// Messages are generated one at a time. Short runs took approx 2 to 3 seconds each, but a full run of 429 messages
-// with DeepSeek V4.1 Flash averaged approx 3.5 including its retries, so 4 is used to estimate how long a run takes
+// The time to generate one message, measured one at a time. Short runs took approx 2 to 3 seconds each, but a full
+// run of 429 messages with DeepSeek V4.1 Flash averaged approx 3.5 including its retries, so 4 is used
 export const GIT_MESSAGE_ESTIMATED_SECONDS = 4
 
 // The character length of the prompt that would be (or was) sent for these inputs. This is exact, not an
