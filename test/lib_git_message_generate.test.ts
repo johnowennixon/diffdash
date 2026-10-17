@@ -1,6 +1,12 @@
 import {afterAll, beforeEach, describe, expect, spyOn, test} from "#test-harness"
 
-import {git_message_build_prompts, git_message_generate_retried} from "../src/lib_git_message_generate.js"
+import {
+  GIT_MESSAGE_MAX_OUTPUT_TOKENS_NON_REASONING,
+  GIT_MESSAGE_MAX_OUTPUT_TOKENS_REASONING,
+  git_message_build_prompts,
+  git_message_generate_retried,
+  git_message_max_output_tokens,
+} from "../src/lib_git_message_generate.js"
 import {git_message_repair_none} from "../src/lib_git_message_repair.js"
 import type {LlmChatGenerateTextOutputs} from "../src/lib_llm_chat.js"
 import * as llm_chat from "../src/lib_llm_chat.js"
@@ -78,6 +84,34 @@ afterAll(() => {
 async function run_retried(): ReturnType<typeof git_message_generate_retried> {
   return git_message_generate_retried({llm_config, system_prompt: "system", user_prompt: "user"})
 }
+
+describe("git_message_max_output_tokens", () => {
+  const reasoning_config: LlmConfig = {
+    ...llm_config,
+    llm_model_detail: {...llm_config.llm_model_detail, default_reasoning: true},
+  }
+
+  test("gives a model that does not reason the small allowance", () => {
+    expect(git_message_max_output_tokens(llm_config)).toBe(GIT_MESSAGE_MAX_OUTPUT_TOKENS_NON_REASONING)
+  })
+
+  test("gives a model that reasons the large allowance, for its reasoning as well as the message", () => {
+    expect(git_message_max_output_tokens(reasoning_config)).toBe(GIT_MESSAGE_MAX_OUTPUT_TOKENS_REASONING)
+    expect(GIT_MESSAGE_MAX_OUTPUT_TOKENS_REASONING).toBeGreaterThan(GIT_MESSAGE_MAX_OUTPUT_TOKENS_NON_REASONING)
+  })
+
+  test("passes the allowance to the model call", async () => {
+    replies = [GOOD_MESSAGE, GOOD_MESSAGE]
+
+    await run_retried()
+    await git_message_generate_retried({llm_config: reasoning_config, system_prompt: "system", user_prompt: "user"})
+
+    expect(generate_spy.mock.calls.map((call) => call[0].max_output_tokens)).toEqual([
+      GIT_MESSAGE_MAX_OUTPUT_TOKENS_NON_REASONING,
+      GIT_MESSAGE_MAX_OUTPUT_TOKENS_REASONING,
+    ])
+  })
+})
 
 describe("git_message_generate_retried", () => {
   test("calls the model once when the first message is valid", async () => {

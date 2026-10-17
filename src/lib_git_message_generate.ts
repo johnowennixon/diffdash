@@ -97,6 +97,19 @@ export type GitMessageGenerateOutputs = LlmChatGenerateTextOutputs & {
   repairs: GitMessageRepairs
 }
 
+// A message is a few hundred characters, so a model that does not reason needs only a small output allowance. A model
+// that reasons spends output tokens on its reasoning too, so it gets more, 8,192 being the most some models allow.
+// A provider that counts a request’s maximum output tokens against its rate limit, as OpenAI does, then charges a
+// model that does not reason far less for each request.
+export const GIT_MESSAGE_MAX_OUTPUT_TOKENS_REASONING = 8192
+export const GIT_MESSAGE_MAX_OUTPUT_TOKENS_NON_REASONING = 2048
+
+export function git_message_max_output_tokens(llm_config: LlmConfig): number {
+  return llm_config.llm_model_detail.default_reasoning
+    ? GIT_MESSAGE_MAX_OUTPUT_TOKENS_REASONING
+    : GIT_MESSAGE_MAX_OUTPUT_TOKENS_NON_REASONING
+}
+
 async function git_message_generate_outputs({
   llm_config,
   system_prompt,
@@ -106,7 +119,7 @@ async function git_message_generate_outputs({
   system_prompt: string
   user_prompt: string
 }): Promise<GitMessageGenerateOutputs> {
-  const max_output_tokens = 8192 // This is the maximum for some models
+  const max_output_tokens = git_message_max_output_tokens(llm_config)
 
   llm_tokens_debug_usage({name: "Inputs", llm_config, text: system_prompt + user_prompt})
 
