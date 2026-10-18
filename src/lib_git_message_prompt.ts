@@ -67,10 +67,13 @@ const portion_format = (has_structured_json: boolean): string => {
 // without the line, against 30 of 173 with it. “Focus on why things were changed” is gone because it asked for reasons
 // the diff can not show: without it, hedged bullets roughly halved and claims of general benefit fell for every model.
 // “Be humble” stays because dropping it turned the same guesses into statements of fact. The line asking for mistakes in
-// the added lines to be named lifted DeepSeek from 4 to 32 of 33 replays flagging a known mistake, with no false alarm
+// the added lines to be named lifted DeepSeek from 4 to 32 of 33 replays flagging a known mistake, with no false alarm.
+// It asks for a plain statement, and the bullets ask for the third person, because “say so plainly” drew Haiku into
+// writing about itself: it used “I” in 19 of 40 messages, against 3 with both changes. The cost is DeepSeek flagging 49
+// of 66 known mistakes rather than 63
 const portion_instructions =
   `
-Write the summary line in the imperative mood and present tense, and the additional sentences in the present tense as plain statements.
+Write the summary line in the imperative mood and present tense, and the additional sentences in the present tense as plain statements in the third person.
 Please write in full sentences that start with a capital letter.
 Write prose rather than making lists.
 Keep each sentence no longer than about twenty words.
@@ -79,7 +82,7 @@ Things that are being added are more relevant than things that are being deleted
 Code changes are more important than documentation changes.
 Be humble - you don’t really know why the change was made.
 Don’t assume the change is always an improvement - it might be making things worse.
-If a line that the change adds is itself a mistake, such as a syntax error or a typo in a name, say so plainly.
+If a line that the change adds is itself a mistake, such as a syntax error or a typo in a name, describe the mistake in a plain statement.
 The number of additional sentences should depend upon the complexity of the change.
 A simple change needs only two additional sentences scaling up to a complex change with five additional sentences.
 If there are a lot of changes, you will need to summarize even more.

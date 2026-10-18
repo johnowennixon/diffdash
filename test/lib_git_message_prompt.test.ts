@@ -52,7 +52,7 @@ describe("git_message_prompt_get_system", () => {
   test("keeps the imperative mood to the summary line, with the bullets as statements", () => {
     const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
     expect(system).toContain("Write the summary line in the imperative mood and present tense")
-    expect(system).toContain("the additional sentences in the present tense as plain statements")
+    expect(system).toContain("the additional sentences in the present tense as plain statements in the third person")
     expect(system).not.toContain("Use the imperative mood")
   })
 
@@ -71,6 +71,7 @@ describe("git_message_prompt_get_system", () => {
   test("asks for a mistake in the added lines to be named plainly", () => {
     const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
     expect(system).toContain("If a line that the change adds is itself a mistake")
+    expect(system).toContain("describe the mistake in a plain statement")
   })
 
   test("reminds the model that a name the diff uses may be defined out of sight", () => {
