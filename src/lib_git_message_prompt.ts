@@ -62,7 +62,9 @@ const portion_format = (has_structured_json: boolean): string => {
 
 // Only the summary line is a command. Asking for the imperative throughout, alongside “Be humble”, gave bullets that
 // order the reader to doubt, such as “Suspect that…” and “Hope that…”: DeepSeek wrote 15 across 432 commits in October
-// 2026, and none once the bullets became statements
+// 2026, and none once the bullets became statements. “Write prose rather than making lists” stays, although the output
+// is a list, because GPT-4.1 mini behaves badly without it: in October 2026 it wrote 57 of 164 bullets as commands
+// without the line, against 30 of 173 with it
 const portion_instructions =
   `
 Write the summary line in the imperative mood and present tense, and the additional sentences in the present tense as plain statements.
