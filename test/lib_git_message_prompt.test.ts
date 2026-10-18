@@ -49,70 +49,23 @@ describe("git_message_prompt_get_system", () => {
     expect(system).toContain("Keep it terse")
   })
 
-  test("keeps the imperative mood to the summary line", () => {
+  test("keeps the long-standing instructions on mood, prose, reasons and humility", () => {
     const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
-    expect(system).toContain("Write the summary line in the imperative mood")
-    expect(system).not.toContain("Use the imperative mood")
+    expect(system).toContain("Use the imperative mood and present tense.")
+    expect(system).toContain("Write prose rather than making lists.")
+    expect(system).toContain("Focus on why things were changed, not how or what.")
+    expect(system).toContain("Be humble - you don’t really know why the change was made.")
+    expect(system).toContain("A simple change needs only two additional sentences")
   })
 
-  test("asks for a reason only when the diff shows one, with no first person", () => {
+  test("reminds the model that a name the diff uses may be defined out of sight", () => {
     const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
-    expect(system).toContain("only when the diff makes one evident")
-    expect(system).toContain("Never write in the first person.")
-    expect(system).not.toContain("Be humble")
+    expect(system).toContain("usually defined in one of those gaps, or in another file")
   })
 
-  test("gives no example hedge word, so the models do not all copy it", () => {
+  test("reminds the model that a binary file has no readable content", () => {
     const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
-    expect(system).toContain("and then hedge it once.")
-    expect(system).not.toContain("probably")
-  })
-
-  test("allows one to five additional sentences in both formats", () => {
-    for (const has_structured_json of [false, true]) {
-      const system = git_message_prompt_get_system({has_structured_json, inputs: base_inputs})
-      expect(system).toContain("between one and five additional sentences")
-      expect(system).toContain("never write more than five additional sentences")
-      expect(system).not.toContain("at least two additional sentences")
-    }
-  })
-
-  test("demands at least one additional sentence, so no model returns the summary alone", () => {
-    const system = git_message_prompt_get_system({has_structured_json: true, inputs: base_inputs})
-    expect(system).toContain("Always write at least one additional sentence, even for the smallest change")
-  })
-
-  test("shows a full stop in the summary example without asking for one", () => {
-    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
-    expect(system).toContain("as a command such as ‘Add a flag.’.")
-    expect(system).not.toContain("ending with a full stop")
-  })
-
-  test("puts the word limit in the format block, which the user prompt repeats", () => {
-    const user = git_message_prompt_get_user({has_structured_json: true, inputs: base_inputs, max_length: 10_000})
-    expect(user).toContain("each of no more than twenty words")
-  })
-
-  test("asks for statements rather than commands in the additional sentences", () => {
-    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
-    expect(system).toContain("as a statement about the code, never as a command")
-  })
-
-  test("bans any mention of a lockfile that follows a dependency change", () => {
-    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
-    expect(system).toContain("do not mention the lockfile at all")
-    expect(system).not.toContain("needs no sentence of its own")
-  })
-
-  test("warns against reasoning from code the diff does not show", () => {
-    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
-    expect(system).toContain("usually defined in one of those gaps")
-    expect(system).toContain("Never claim that something is missing, undefined, unused or will fail")
-  })
-
-  test("does not describe the input as staged, since history rewriting sends commits", () => {
-    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
-    expect(system).not.toContain("--staged")
+    expect(system).toContain("A file shown as ‘Binary files differ’ has no readable content in the diff.")
   })
 
   test("is trimmed of leading and trailing whitespace", () => {

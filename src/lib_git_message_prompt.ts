@@ -26,8 +26,8 @@ The user does not want Conventional Commits - the summary line must be a normal 
 
 const portion_inputs =
   `
-The user will send you a <diffstat> block, listing the files that one change touches and how many lines each gains or loses.
-The user will send you a <diff> block, in the format of ‘git diff’, holding the changed lines of those files with a little context.
+The user will send you a <diffstat> block, the output of a ‘git diff --staged --stat’ command.
+The user will send you a <diff> block, the output of a ‘git diff --staged’ command.
 `.trim() + LF_LF
 
 const portion_reminders =
@@ -43,16 +43,16 @@ Some reminders of how diffs work:
 const portion_format_structured =
   `
 You must output in the following format (this will be forced):
-- summary_line: a single sentence of no more than twenty words giving a concise summary of the changes.
-- extra_lines: between one and five additional sentences, each of no more than twenty words, giving more information about the changes.
+- summary_line: a single sentence giving a concise summary of the changes.
+- extra_lines: additional sentences giving more information about the changes.
 `.trim() + LF_LF
 
 const portion_format_unstructured =
   `
 You must output in the following format - without any preamble or conclusion:
-- First line: a single sentence of no more than twenty words giving a concise summary of the changes.
+- First line: a single sentence giving a concise summary of the changes.
 - Second line: completely blank - not even any spaces.
-- Then an unordered list (with a dash prefix) of between one and five additional sentences, one to each line, each of no more than twenty words, giving more information about the changes.
+- Then an unordered list (with a dash prefix) of additional sentences giving more information about the changes.
 - And nothing else.
 `.trim() + LF_LF
 
@@ -60,36 +60,21 @@ const portion_format = (has_structured_json: boolean): string => {
   return has_structured_json ? portion_format_structured : portion_format_unstructured
 }
 
-// The summary example shows a full stop but does not ask for one. Asking, as “‘Add a flag.’, ending with a full stop”,
-// cost DeepSeek its catch of a real bug in October 2026, finding it in 1 of 15 replays against 7 of 15 without, and
-// the repair adds a missing full stop to the summary anyway. Names are only formatted, never asked for: “Name the
-// files, functions, options and values that matter” made GPT-6 Luna put a name in the first three words of 63% of its
-// bullets in October 2026, against 29% without, while DeepSeek still flagged real mistakes in 21 of 33 replays
-// against 23 with it
 const portion_instructions =
   `
-Write the summary line in the imperative mood and present tense, as a command such as ‘Add a flag.’.
-Write each additional sentence in the present tense as a statement about the code, never as a command: write ‘The flag now defaults to off.’, not ‘Make the flag default to off.’
-Write full sentences that start with a capital letter.
-Use smart quotes instead of straight quotes and apostrophes in prose, but copy anything inside backticks exactly as the diff shows it.
-Wrap any file, function, option or value that you mention in backticks, never in quotation marks.
-Give a reason for the change only when the diff makes one evident, and then hedge it once.
-Never guess at a motive, never claim a general benefit such as clarity, consistency or maintainability, and never call a version the latest.
-Never say that the reason is unknown, unstated or unclear.
-Never write in the first person.
-Never comment on what the diff does or does not show, and never give the reader advice, such as checks to run.
-Do not describe anything the change leaves alone.
-Do not repeat the summary line in the additional sentences.
-If a line that the change adds is itself a mistake, such as a syntax error or a typo in a name, say so plainly.
-Never claim that something is missing, undefined, unused or will fail, because the code you can not see may provide it.
-Text that only moves from one place to another has been moved, so say that it moved rather than that it was added.
+Use the imperative mood and present tense.
+Please write in full sentences that start with a capital letter.
+Write prose rather than making lists.
+Keep each sentence no longer than about twenty words.
+Use smart quotes instead of straight quotes and apostrophes.
+Focus on why things were changed, not how or what.
 Things that are being added are more relevant than things that are being deleted.
 Code changes are more important than documentation changes.
-When a dependency change also updates a lockfile, do not mention the lockfile at all.
-When a file shows only as ‘Binary files differ’, say only that it changed, and never guess at what changed inside it.
+Be humble - you don’t really know why the change was made.
 Don’t assume the change is always an improvement - it might be making things worse.
-Always write at least one additional sentence, even for the smallest change, and for a simple change one or two are enough.
-However large the change, never write more than five additional sentences: group related changes and describe them at a higher level.
+The number of additional sentences should depend upon the complexity of the change.
+A simple change needs only two additional sentences scaling up to a complex change with five additional sentences.
+If there are a lot of changes, you will need to summarize even more.
 `.trim() + LF_LF
 
 const portion_extra = (extra_prompts: Array<string> | undefined): string => {
