@@ -68,6 +68,11 @@ describe("git_message_prompt_get_system", () => {
     expect(system).not.toContain("Focus on why")
   })
 
+  test("asks for a mistake in the added lines to be named plainly", () => {
+    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
+    expect(system).toContain("If a line that the change adds is itself a mistake")
+  })
+
   test("reminds the model that a name the diff uses may be defined out of sight", () => {
     const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
     expect(system).toContain("usually defined in one of those gaps, or in another file")
