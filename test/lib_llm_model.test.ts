@@ -466,6 +466,20 @@ describe("llm_model_get_details", () => {
     expect(details.map((detail) => detail.default_reasoning)).toEqual([false])
   })
 
+  test("names DeepSeek V4.1 Flash for its 1017 snapshot, still unscored", () => {
+    const details = llm_model_get_details({llm_model_names: ["deepseek-v4.1-flash-1017"]})
+
+    expect(
+      details.map((detail) => [
+        detail.llm_model_code,
+        detail.cents_input,
+        detail.cents_output,
+        detail.cents_cache_read,
+        detail.aaii_4_3_2,
+      ]),
+    ).toEqual([["deepseek-flash", 15, 60, 0.3, undefined]])
+  })
+
   test("prices GPT-5.6 Sol at OpenAI’s list rate", () => {
     const details = llm_model_get_details({llm_model_names: ["gpt-5.6-sol-medium", "gpt-5.6-sol-none"]})
 

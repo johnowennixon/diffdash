@@ -9,7 +9,8 @@ import {tool_config_default_get} from "./lib_tool_config.js"
 const model_name_default: LlmModelName = "gpt-6-luna-none"
 const model_name_options: Array<LlmModelName> = [
   "claude-haiku-5.5-none", // reliable, detailed and second on accuracy, but wordy, and says what did not change
-  "deepseek-v4.1-flash", // the most accurate, and the best at spotting real mistakes, but slower as it reasons
+  // DeepSeek’s verdict was given to the September release of V4.1 Flash, before the 1017 snapshot replaced it
+  "deepseek-v4.1-flash-1017", // the most accurate, and the best at spotting real mistakes, but slower as it reasons
   "gemini-3.5-flash-lite", // reliable, the fastest and keeps to the rules, but thin, and dearer than most
   "gpt-4.1-mini", // reliable, but its messages were judged the worst, padded with generic benefits
   "gpt-5-mini-minimal", // mid-priced and wordy, with more false claims than most

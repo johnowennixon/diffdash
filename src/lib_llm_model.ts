@@ -377,12 +377,14 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_anthropic_effort({effort: "low"}),
   },
   {
-    // ‘deepseek-flash’ is DeepSeek’s id for V4.1 Flash; the retired ‘deepseek-v4-flash’ name
-    // is still accepted but routes here and is billed at this price. DeepSeek bills peak and
-    // off-peak (peak 01:00-04:00 and 06:00-10:00 UTC on weekdays, double these rates), and
-    // these are the off-peak rates, so a UK weekday morning costs double. V4 Pro is superseded: it
-    // is less capable than this model and several times the price, so it is not catalogued
-    llm_model_name: "deepseek-v4.1-flash",
+    // ‘deepseek-flash’ is DeepSeek’s id for V4.1 Flash, which has served the 1017 snapshot since
+    // 17 October 2026 and offers no dated id for the September release it replaced; the retired
+    // ‘deepseek-v4-flash’ name is still accepted but routes here and is billed at this price.
+    // DeepSeek bills peak and off-peak (peak 01:00-04:00 and 06:00-10:00 UTC on weekdays, double
+    // these rates), and these are the off-peak rates, so a UK weekday morning costs double. V4 Pro
+    // is superseded: it is less capable than this model and several times the price, so it is not
+    // catalogued. Artificial Analysis has not yet scored the 1017 snapshot
+    llm_model_name: "deepseek-v4.1-flash-1017",
     llm_model_code: "deepseek-flash",
     llm_api_code: "deepseek",
     context_window_input: 1_000_000,
@@ -392,7 +394,7 @@ export const LLM_MODEL_DETAILS = [
     cents_cache_read: 0.3,
     cents_cache_write: undefined,
     price_breakpoint: undefined,
-    aaii_4_3_2: 39,
+    aaii_4_3_2: undefined,
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
