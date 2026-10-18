@@ -62,14 +62,17 @@ const portion_format = (has_structured_json: boolean): string => {
 
 // The summary example shows a full stop but does not ask for one. Asking, as “‘Add a flag.’, ending with a full stop”,
 // cost DeepSeek its catch of a real bug in October 2026, finding it in 1 of 15 replays against 7 of 15 without, and
-// the repair adds a missing full stop to the summary anyway
+// the repair adds a missing full stop to the summary anyway. Names are only formatted, never asked for: “Name the
+// files, functions, options and values that matter” made GPT-6 Luna put a name in the first three words of 63% of its
+// bullets in October 2026, against 29% without, while DeepSeek still flagged real mistakes in 21 of 33 replays
+// against 23 with it
 const portion_instructions =
   `
 Write the summary line in the imperative mood and present tense, as a command such as ‘Add a flag.’.
 Write each additional sentence in the present tense as a statement about the code, never as a command: write ‘The flag now defaults to off.’, not ‘Make the flag default to off.’
 Write full sentences that start with a capital letter.
 Use smart quotes instead of straight quotes and apostrophes in prose, but copy anything inside backticks exactly as the diff shows it.
-Name the files, functions, options and values that matter, wrapped in backticks, never in quotation marks.
+Wrap any file, function, option or value that you mention in backticks, never in quotation marks.
 Give a reason for the change only when the diff makes one evident, and then hedge it once.
 Never guess at a motive, never claim a general benefit such as clarity, consistency or maintainability, and never call a version the latest.
 Never say that the reason is unknown, unstated or unclear.
