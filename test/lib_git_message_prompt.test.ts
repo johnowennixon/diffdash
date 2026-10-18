@@ -49,9 +49,15 @@ describe("git_message_prompt_get_system", () => {
     expect(system).toContain("Keep it terse")
   })
 
-  test("keeps the long-standing instructions on mood, prose, reasons and humility", () => {
+  test("keeps the imperative mood to the summary line, with the bullets as statements", () => {
     const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
-    expect(system).toContain("Use the imperative mood and present tense.")
+    expect(system).toContain("Write the summary line in the imperative mood and present tense")
+    expect(system).toContain("the additional sentences in the present tense as plain statements")
+    expect(system).not.toContain("Use the imperative mood")
+  })
+
+  test("keeps the long-standing instructions on prose, reasons and humility", () => {
+    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
     expect(system).toContain("Write prose rather than making lists.")
     expect(system).toContain("Focus on why things were changed, not how or what.")
     expect(system).toContain("Be humble - you don’t really know why the change was made.")

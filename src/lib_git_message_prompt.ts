@@ -60,9 +60,12 @@ const portion_format = (has_structured_json: boolean): string => {
   return has_structured_json ? portion_format_structured : portion_format_unstructured
 }
 
+// Only the summary line is a command. Asking for the imperative throughout, alongside “Be humble”, gave bullets that
+// order the reader to doubt, such as “Suspect that…” and “Hope that…”: DeepSeek wrote 15 across 432 commits in October
+// 2026, and none once the bullets became statements
 const portion_instructions =
   `
-Use the imperative mood and present tense.
+Write the summary line in the imperative mood and present tense, and the additional sentences in the present tense as plain statements.
 Please write in full sentences that start with a capital letter.
 Write prose rather than making lists.
 Keep each sentence no longer than about twenty words.
