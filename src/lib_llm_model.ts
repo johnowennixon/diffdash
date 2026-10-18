@@ -1651,6 +1651,28 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_openrouter({only: "minimax"}),
   },
   {
+    // A public preview. These are the list rates: launch pricing of half these ran for two weeks
+    // from 2026-10-06, so it lapses around 2026-10-20. Mistral serves it through three endpoints
+    // and OpenRouter picks among them per request; the EU one caps the window at 524,288, so that
+    // is the figure recorded. With no effort set it reasons
+    llm_model_name: "mistral-large-4",
+    llm_model_code: "mistralai/mistral-large-4-0",
+    llm_api_code: "openrouter",
+    context_window_input: 500_000,
+    max_output_tokens: 256_000,
+    cents_input: 136,
+    cents_output: 418,
+    cents_cache_read: 14,
+    cents_cache_write: undefined,
+    price_breakpoint: undefined,
+    aaii_4_3_2: 38,
+    chars_per_token: 3.4,
+    default_reasoning: true,
+    has_structured_json: true,
+    recommended_temperature: undefined,
+    provider_options: llm_model_provider_options_openrouter({only: "mistral"}),
+  },
+  {
     // The contributor tier of Muse Spark 1.3, priced far below the standard tier in exchange
     // for Meta training future models on the prompts and completions sent to it, so keep real
     // content off this entry. The standard tier is ‘meta/muse-spark-1.3’ at 125/425 and is not
@@ -1666,6 +1688,27 @@ export const LLM_MODEL_DETAILS = [
     cents_cache_write: undefined,
     price_breakpoint: undefined,
     aaii_4_3_2: 48,
+    default_reasoning: true,
+    has_structured_json: true,
+    recommended_temperature: undefined,
+    provider_options: llm_model_provider_options_openrouter({only: "meta"}),
+  },
+  {
+    // With no effort set the model chooses its own, and it can not be told not to reason. Meta
+    // publishes no output cap; OpenRouter’s 943,718 is just 90% of the window, so this follows
+    // the Muse Spark entry
+    llm_model_name: "muse-wonder",
+    llm_model_code: "meta/muse-wonder",
+    llm_api_code: "openrouter",
+    context_window_input: 1_000_000,
+    max_output_tokens: 128_000,
+    cents_input: 400,
+    cents_output: 2000,
+    cents_cache_read: 20,
+    cents_cache_write: undefined,
+    price_breakpoint: undefined,
+    aaii_4_3_2: 52,
+    chars_per_token: 3.4,
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,

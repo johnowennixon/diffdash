@@ -484,6 +484,26 @@ describe("llm_model_get_details", () => {
     ).toEqual([["gemini-4-argon", "google", 200, 1000, 10, undefined, 53, 3, undefined]])
   })
 
+  test("prices Mistral Large 4 and Muse Wonder at their list rates, pinned to their makers", () => {
+    const details = llm_model_get_details({llm_model_names: ["mistral-large-4", "muse-wonder"]})
+
+    expect(
+      details.map((detail) => [
+        detail.llm_model_code,
+        detail.context_window_input,
+        detail.cents_input,
+        detail.cents_output,
+        detail.cents_cache_read,
+        detail.aaii_4_3_2,
+        detail.chars_per_token,
+        detail.provider_options,
+      ]),
+    ).toEqual([
+      ["mistralai/mistral-large-4-0", 500_000, 136, 418, 14, 38, 3.4, {openrouter: {provider: {only: ["mistral"]}}}],
+      ["meta/muse-wonder", 1_000_000, 400, 2000, 20, 52, 3.4, {openrouter: {provider: {only: ["meta"]}}}],
+    ])
+  })
+
   test("names DeepSeek V4.1 Flash for its 1017 snapshot, still unscored", () => {
     const details = llm_model_get_details({llm_model_names: ["deepseek-v4.1-flash-1017"]})
 
