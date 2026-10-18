@@ -436,6 +436,27 @@ export const LLM_MODEL_DETAILS = [
     provider_options: undefined,
   },
   {
+    // Introductory pricing until 2026-11-30; standard pricing is 400/2000 with a cache read of 20
+    // from 2026-12-01. Caching is implicit only, so there is no write price. With no thinking level
+    // set it thinks at ‘medium’, and it offers no level that turns thinking off
+    llm_model_name: "gemini-4-argon",
+    llm_model_code: "gemini-4-argon",
+    llm_api_code: "google",
+    context_window_input: 1_000_000,
+    max_output_tokens: 64_000,
+    cents_input: 200,
+    cents_output: 1000,
+    cents_cache_read: 10,
+    cents_cache_write: undefined,
+    price_breakpoint: undefined,
+    aaii_4_3_2: 53,
+    chars_per_token: 3,
+    default_reasoning: true,
+    has_structured_json: true,
+    recommended_temperature: undefined,
+    provider_options: undefined,
+  },
+  {
     llm_model_name: "gemma-4-26b-a4b@nextbit",
     llm_model_code: "google/gemma-4-26b-a4b-it",
     llm_api_code: "openrouter",

@@ -466,6 +466,24 @@ describe("llm_model_get_details", () => {
     expect(details.map((detail) => detail.default_reasoning)).toEqual([false])
   })
 
+  test("prices Gemini 4 Argon at Google’s introductory rate with its measured token density", () => {
+    const details = llm_model_get_details({llm_model_names: ["gemini-4-argon"]})
+
+    expect(
+      details.map((detail) => [
+        detail.llm_model_code,
+        detail.llm_api_code,
+        detail.cents_input,
+        detail.cents_output,
+        detail.cents_cache_read,
+        detail.cents_cache_write,
+        detail.aaii_4_3_2,
+        detail.chars_per_token,
+        detail.provider_options,
+      ]),
+    ).toEqual([["gemini-4-argon", "google", 200, 1000, 10, undefined, 53, 3, undefined]])
+  })
+
   test("names DeepSeek V4.1 Flash for its 1017 snapshot, still unscored", () => {
     const details = llm_model_get_details({llm_model_names: ["deepseek-v4.1-flash-1017"]})
 
