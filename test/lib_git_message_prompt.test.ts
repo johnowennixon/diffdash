@@ -1,6 +1,7 @@
 import {describe, expect, spyOn, test} from "#test-harness"
 
 import {git_message_prompt_get_system, git_message_prompt_get_user} from "../src/lib_git_message_prompt.js"
+import {SECRET_CHECK_REDACTED} from "../src/lib_secret_check.js"
 import * as tell from "../src/lib_tell.js"
 
 const base_inputs = {
@@ -8,6 +9,7 @@ const base_inputs = {
   diff: "@@ -1 +1 @@\n-old\n+new",
   extra_prompts: undefined,
   language_name: "English",
+  has_redactions: false,
 }
 
 describe("git_message_prompt_get_system", () => {
@@ -131,5 +133,28 @@ describe("git_message_prompt_get_user", () => {
     expect(user).toContain("has been truncated")
     expect(warn).toHaveBeenCalled()
     warn.mockRestore()
+  })
+
+  test("explains the redaction marker after the diff when values were redacted", () => {
+    const redacted_inputs = {...base_inputs, diff: `+key=${SECRET_CHECK_REDACTED}`, has_redactions: true}
+    const user = git_message_prompt_get_user({has_structured_json: false, inputs: redacted_inputs, max_length: 10_000})
+    const note = `Please note: each ‘${SECRET_CHECK_REDACTED}’ in the Diff above replaces a secret-like value`
+    expect(user).toContain(note)
+    expect(user.indexOf(note)).toBeGreaterThan(user.indexOf("</diff>"))
+    expect(user).toContain("never present it as the value")
+  })
+
+  test("says nothing about redaction when no values were redacted", () => {
+    const user = git_message_prompt_get_user({has_structured_json: false, inputs: base_inputs, max_length: 10_000})
+    expect(user).not.toContain(SECRET_CHECK_REDACTED)
+  })
+
+  test("leaves the system prompt the same whether or not values were redacted", () => {
+    const system_plain = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
+    const system_redacted = git_message_prompt_get_system({
+      has_structured_json: false,
+      inputs: {...base_inputs, has_redactions: true},
+    })
+    expect(system_redacted).toBe(system_plain)
   })
 })

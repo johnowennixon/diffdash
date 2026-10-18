@@ -212,7 +212,13 @@ describe("plain text for every model", () => {
   })
 
   test("asks for the plain-text layout even when the model offers structured output", () => {
-    const inputs = {diffstat: "file.ts | 2 +-", diff: "-old\n+new", extra_prompts: undefined, language_name: "English"}
+    const inputs = {
+      diffstat: "file.ts | 2 +-",
+      diff: "-old\n+new",
+      extra_prompts: undefined,
+      language_name: "English",
+      has_redactions: false,
+    }
 
     const {system_prompt, user_prompt} = git_message_build_prompts({llm_config: structured_config, inputs})
 

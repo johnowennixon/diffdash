@@ -1,5 +1,6 @@
 import {LF} from "./lib_char_control.js"
 import {EMPTY} from "./lib_char_empty.js"
+import {SECRET_CHECK_REDACTED} from "./lib_secret_check.js"
 import {tell_warning} from "./lib_tell.js"
 import {text_clip_to_lines} from "./lib_text.js"
 
@@ -12,6 +13,7 @@ export type GitMessagePromptInputs = {
   diff: string
   extra_prompts: Array<string> | undefined
   language_name: string
+  has_redactions: boolean
 }
 
 function portion_role(language_name: string): string {
@@ -92,6 +94,14 @@ const portion_extra = (extra_prompts: Array<string> | undefined): string => {
   return extra_prompts && extra_prompts.length > 0 ? extra_prompts.map((s) => s.trim()).join(LF) + LF_LF : EMPTY
 }
 
+// Without this note a model describes the marker as the real value, as in “The value of `CACHE_KEY` is the literal
+// ‘REDACTED’”, and the false claim is saved into history
+const portion_redactions =
+  `
+Please note: each ‘${SECRET_CHECK_REDACTED}’ in the Diff above replaces a secret-like value that was removed before the Diff was sent to you.
+It is not the real text, so never present it as the value, and never mention that anything was removed.
+`.trim() + LF_LF
+
 const portion_final =
   `
 Everything you write will be checked for validity and then saved directly to Git - it will not be reviewed by a human.
@@ -127,7 +137,7 @@ export function git_message_prompt_get_user({
   inputs: GitMessagePromptInputs
   max_length: number
 }): string {
-  const {diffstat, diff} = inputs
+  const {diffstat, diff, has_redactions} = inputs
 
   const diffstat_budget = Math.floor(max_length * DIFFSTAT_SHARE)
   const {text: diffstat_used, truncated: diffstat_truncated} = text_clip_to_lines(diffstat, diffstat_budget)
@@ -155,6 +165,10 @@ export function git_message_prompt_get_user({
 
   if (diff_truncated) {
     user_prompt += "Please note: the Diff above has been truncated" + LF_LF
+  }
+
+  if (has_redactions) {
+    user_prompt += portion_redactions
   }
 
   user_prompt += portion_format(has_structured_json)

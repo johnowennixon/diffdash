@@ -21,6 +21,8 @@ export type SecretCheckRedactResult = {
   redactions: Array<string>
 }
 
+export const SECRET_CHECK_REDACTED = "REDACTED"
+
 const REDACTION_DISPLAY_WIDTH = 50
 
 const SUSPICIOUS_SEGMENT_MIN_LENGTH = 20
@@ -257,7 +259,7 @@ export function secret_check_redact({identified}: {identified: SecretCheckIdenti
 
     for (const [start, length] of ranges) {
       redactions.push(line.slice(start, start + length))
-      pieces.push(line.slice(cursor, start), "REDACTED")
+      pieces.push(line.slice(cursor, start), SECRET_CHECK_REDACTED)
       cursor = start + length
     }
 

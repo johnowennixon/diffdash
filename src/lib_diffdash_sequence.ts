@@ -152,7 +152,13 @@ async function phase_status({config, git}: {config: DiffDashConfig; git: SimpleG
   }
 }
 
-async function phase_secrets({config, diff}: {config: DiffDashConfig; diff: string}): Promise<string> {
+async function phase_secrets({
+  config,
+  diff,
+}: {
+  config: DiffDashConfig
+  diff: string
+}): Promise<{diff: string; has_redactions: boolean}> {
   const {approve_secrets, no_redact_secrets, show_redacted, just_output, silent, non_interactive} = config
 
   const identified = secret_check_identify(diff)
@@ -166,7 +172,7 @@ async function phase_secrets({config, diff}: {config: DiffDashConfig; diff: stri
   }
 
   if (no_redact_secrets) {
-    return diff
+    return {diff, has_redactions: false}
   }
 
   const {text: redacted_diff, redactions} = secret_check_redact({identified})
@@ -181,7 +187,7 @@ async function phase_secrets({config, diff}: {config: DiffDashConfig; diff: stri
     tell_info(`Redacted ${redactions.length} secret-like substring(s) from the diff before sending it to the LLM`)
   }
 
-  return redacted_diff
+  return {diff: redacted_diff, has_redactions: redactions.length > 0}
 }
 
 async function phase_compare({config, git}: {config: DiffDashConfig; git: SimpleGit}): Promise<void> {
@@ -192,9 +198,9 @@ async function phase_compare({config, git}: {config: DiffDashConfig; git: Simple
   const diffstat = await git_simple_staging_get_staged_diffstat(git)
   const staged_diff = await git_simple_staging_get_staged_diff(git)
 
-  const diff = await phase_secrets({config, diff: staged_diff})
+  const {diff, has_redactions} = await phase_secrets({config, diff: staged_diff})
 
-  const inputs: GitMessagePromptInputs = {diffstat, diff, extra_prompts, language_name}
+  const inputs: GitMessagePromptInputs = {diffstat, diff, extra_prompts, language_name, has_redactions}
 
   if (!silent) {
     tell_action("Generating Git commit messages using all models in parallel")
@@ -266,9 +272,9 @@ async function phase_generate({config, git}: {config: DiffDashConfig; git: Simpl
   const diffstat = await git_simple_staging_get_staged_diffstat(git)
   const staged_diff = await git_simple_staging_get_staged_diff(git)
 
-  const diff = await phase_secrets({config, diff: staged_diff})
+  const {diff, has_redactions} = await phase_secrets({config, diff: staged_diff})
 
-  const inputs: GitMessagePromptInputs = {diffstat, diff, extra_prompts, language_name}
+  const inputs: GitMessagePromptInputs = {diffstat, diff, extra_prompts, language_name, has_redactions}
 
   if (!silent && !just_output) {
     tell_action(`Generating the Git commit message using ${qss(llm_model_name)}`)
