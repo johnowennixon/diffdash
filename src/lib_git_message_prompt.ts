@@ -64,7 +64,9 @@ const portion_format = (has_structured_json: boolean): string => {
 // order the reader to doubt, such as “Suspect that…” and “Hope that…”: DeepSeek wrote 15 across 432 commits in October
 // 2026, and none once the bullets became statements. “Write prose rather than making lists” stays, although the output
 // is a list, because GPT-4.1 mini behaves badly without it: in October 2026 it wrote 57 of 164 bullets as commands
-// without the line, against 30 of 173 with it
+// without the line, against 30 of 173 with it. “Focus on why things were changed” is gone because it asked for reasons
+// the diff can not show: without it, hedged bullets roughly halved and claims of general benefit fell for every model.
+// “Be humble” stays because dropping it turned the same guesses into statements of fact
 const portion_instructions =
   `
 Write the summary line in the imperative mood and present tense, and the additional sentences in the present tense as plain statements.
@@ -72,7 +74,6 @@ Please write in full sentences that start with a capital letter.
 Write prose rather than making lists.
 Keep each sentence no longer than about twenty words.
 Use smart quotes instead of straight quotes and apostrophes.
-Focus on why things were changed, not how or what.
 Things that are being added are more relevant than things that are being deleted.
 Code changes are more important than documentation changes.
 Be humble - you don’t really know why the change was made.

@@ -56,12 +56,16 @@ describe("git_message_prompt_get_system", () => {
     expect(system).not.toContain("Use the imperative mood")
   })
 
-  test("keeps the long-standing instructions on prose, reasons and humility", () => {
+  test("keeps the long-standing instructions on prose and humility", () => {
     const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
     expect(system).toContain("Write prose rather than making lists.")
-    expect(system).toContain("Focus on why things were changed, not how or what.")
     expect(system).toContain("Be humble - you don’t really know why the change was made.")
     expect(system).toContain("A simple change needs only two additional sentences")
+  })
+
+  test("does not ask for the reason behind a change, which the diff can not show", () => {
+    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
+    expect(system).not.toContain("Focus on why")
   })
 
   test("reminds the model that a name the diff uses may be defined out of sight", () => {
