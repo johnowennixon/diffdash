@@ -1,7 +1,6 @@
 import {LF} from "./lib_char_control.js"
 import {EMPTY} from "./lib_char_empty.js"
 import {SECRET_CHECK_REDACTED} from "./lib_secret_check.js"
-import {tell_warning} from "./lib_tell.js"
 import {text_clip_to_lines} from "./lib_text.js"
 
 const LF_LF = LF + LF
@@ -128,6 +127,32 @@ export function git_message_prompt_get_system({
   return system_prompt.trim()
 }
 
+export type GitMessagePromptTruncations = {
+  diffstat_truncated: boolean
+  diff_truncated: boolean
+}
+
+export type GitMessagePromptUserResult = {
+  user_prompt: string
+  truncations: GitMessagePromptTruncations
+}
+
+// The warnings are returned rather than told, so a caller generating several messages at once can say which one
+// they belong to and show them in its own order
+export function git_message_prompt_truncation_warnings(truncations: GitMessagePromptTruncations): Array<string> {
+  const warnings: Array<string> = []
+
+  if (truncations.diffstat_truncated) {
+    warnings.push("The Diffstat is too long to fit in the user prompt - it is being truncated")
+  }
+
+  if (truncations.diff_truncated) {
+    warnings.push("The Diff is too long to fit in the user prompt - it is being truncated")
+  }
+
+  return warnings
+}
+
 export function git_message_prompt_get_user({
   has_structured_json,
   inputs,
@@ -137,6 +162,18 @@ export function git_message_prompt_get_user({
   inputs: GitMessagePromptInputs
   max_length: number
 }): string {
+  return git_message_prompt_get_user_result({has_structured_json, inputs, max_length}).user_prompt
+}
+
+export function git_message_prompt_get_user_result({
+  has_structured_json,
+  inputs,
+  max_length,
+}: {
+  has_structured_json: boolean
+  inputs: GitMessagePromptInputs
+  max_length: number
+}): GitMessagePromptUserResult {
   const {diffstat, diff, has_redactions} = inputs
 
   const diffstat_budget = Math.floor(max_length * DIFFSTAT_SHARE)
@@ -144,14 +181,6 @@ export function git_message_prompt_get_user({
 
   const diff_budget = max_length - diffstat_used.length
   const {text: diff_used, truncated: diff_truncated} = text_clip_to_lines(diff, diff_budget)
-
-  if (diffstat_truncated) {
-    tell_warning("The Diffstat is too long to fit in the user prompt - it is being truncated")
-  }
-
-  if (diff_truncated) {
-    tell_warning("The Diff is too long to fit in the user prompt - it is being truncated")
-  }
 
   let user_prompt = EMPTY
 
@@ -173,5 +202,5 @@ export function git_message_prompt_get_user({
 
   user_prompt += portion_format(has_structured_json)
 
-  return user_prompt.trim()
+  return {user_prompt: user_prompt.trim(), truncations: {diffstat_truncated, diff_truncated}}
 }

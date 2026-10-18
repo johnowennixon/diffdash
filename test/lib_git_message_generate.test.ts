@@ -11,6 +11,7 @@ import {git_message_repair_none} from "../src/lib_git_message_repair.js"
 import type {LlmChatGenerateTextOutputs} from "../src/lib_llm_chat.js"
 import * as llm_chat from "../src/lib_llm_chat.js"
 import type {LlmConfig} from "../src/lib_llm_config.js"
+import * as tell from "../src/lib_tell.js"
 
 const llm_config: LlmConfig = {
   llm_model_name: "plain-model",
@@ -225,5 +226,27 @@ describe("plain text for every model", () => {
     expect(system_prompt).toContain("Second line: completely blank")
     expect(system_prompt).not.toContain("summary_line:")
     expect(user_prompt).toContain("Second line: completely blank")
+  })
+
+  test("returns the truncations to the caller rather than telling them", () => {
+    const inputs = {
+      diffstat: "file.ts | 2 +-",
+      diff: "-old\n+new",
+      extra_prompts: undefined,
+      language_name: "English",
+      has_redactions: false,
+    }
+
+    // A window too small for even the system prompt leaves no room for either part
+    const tiny_config: LlmConfig = {...llm_config, effective_context_window_input: 0}
+
+    const warn = spyOn(tell, "tell_warning").mockImplementation(tell.tell_nowhere)
+
+    const {user_prompt, truncations} = git_message_build_prompts({llm_config: tiny_config, inputs})
+
+    expect(user_prompt).toContain("has been truncated")
+    expect(truncations).toEqual({diffstat_truncated: true, diff_truncated: true})
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
   })
 })

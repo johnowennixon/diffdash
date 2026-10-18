@@ -1,8 +1,8 @@
 import {char_smart_dash_to_hyphen} from "./lib_char_smart.js"
 import {Duration} from "./lib_duration.js"
 import {error_get_text} from "./lib_error.js"
-import type {GitMessagePromptInputs} from "./lib_git_message_prompt.js"
-import {git_message_prompt_get_system, git_message_prompt_get_user} from "./lib_git_message_prompt.js"
+import type {GitMessagePromptInputs, GitMessagePromptTruncations} from "./lib_git_message_prompt.js"
+import {git_message_prompt_get_system, git_message_prompt_get_user_result} from "./lib_git_message_prompt.js"
 import type {GitMessageRepairResult, GitMessageRepairs} from "./lib_git_message_repair.js"
 import {git_message_repair} from "./lib_git_message_repair.js"
 import {git_message_validate_get_result} from "./lib_git_message_validate.js"
@@ -36,6 +36,7 @@ export function git_message_build_prompts({
 }): {
   system_prompt: string
   user_prompt: string
+  truncations: GitMessagePromptTruncations
 } {
   const {effective_context_window_input} = llm_config
   const has_structured_json = GIT_MESSAGE_GENERATE_HAS_STRUCTURED_JSON
@@ -53,13 +54,13 @@ export function git_message_build_prompts({
     llm_tokens_estimate_characters_from_tokens({llm_config, tokens: available_tokens}) / PROMPT_TRUNCATION_FUDGE,
   )
 
-  const user_prompt = git_message_prompt_get_user({
+  const {user_prompt, truncations} = git_message_prompt_get_user_result({
     has_structured_json,
     inputs,
     max_length: user_length,
   })
 
-  return {system_prompt, user_prompt}
+  return {system_prompt, user_prompt, truncations}
 }
 
 // Generated messages are bounded by the prompt rules (one summary plus a few short bullets), so output

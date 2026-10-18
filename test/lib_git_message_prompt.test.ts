@@ -1,6 +1,11 @@
 import {describe, expect, spyOn, test} from "#test-harness"
 
-import {git_message_prompt_get_system, git_message_prompt_get_user} from "../src/lib_git_message_prompt.js"
+import {
+  git_message_prompt_get_system,
+  git_message_prompt_get_user,
+  git_message_prompt_get_user_result,
+  git_message_prompt_truncation_warnings,
+} from "../src/lib_git_message_prompt.js"
 import {SECRET_CHECK_REDACTED} from "../src/lib_secret_check.js"
 import * as tell from "../src/lib_tell.js"
 
@@ -10,6 +15,12 @@ const base_inputs = {
   extra_prompts: undefined,
   language_name: "English",
   has_redactions: false,
+}
+
+const big_inputs = {
+  ...base_inputs,
+  diffstat: "x".repeat(500),
+  diff: "y".repeat(500),
 }
 
 describe("git_message_prompt_get_system", () => {
@@ -122,16 +133,11 @@ describe("git_message_prompt_get_user", () => {
     expect(user).not.toContain("has been truncated")
   })
 
-  test("announces truncation when the budget is tiny", () => {
-    const big_inputs = {
-      ...base_inputs,
-      diffstat: "x".repeat(500),
-      diff: "y".repeat(500),
-    }
+  test("announces truncation in the prompt when the budget is tiny, but tells nothing", () => {
     const warn = spyOn(tell, "tell_warning").mockImplementation(tell.tell_nowhere)
     const user = git_message_prompt_get_user({has_structured_json: false, inputs: big_inputs, max_length: 20})
     expect(user).toContain("has been truncated")
-    expect(warn).toHaveBeenCalled()
+    expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
   })
 
@@ -156,5 +162,63 @@ describe("git_message_prompt_get_user", () => {
       inputs: {...base_inputs, has_redactions: true},
     })
     expect(system_redacted).toBe(system_plain)
+  })
+})
+
+describe("git_message_prompt_get_user_result", () => {
+  test("returns the same prompt as git_message_prompt_get_user", () => {
+    const {user_prompt} = git_message_prompt_get_user_result({
+      has_structured_json: false,
+      inputs: big_inputs,
+      max_length: 20,
+    })
+    const user = git_message_prompt_get_user({has_structured_json: false, inputs: big_inputs, max_length: 20})
+    expect(user_prompt).toBe(user)
+  })
+
+  test("reports no truncation when content fits", () => {
+    const {truncations} = git_message_prompt_get_user_result({
+      has_structured_json: false,
+      inputs: base_inputs,
+      max_length: 10_000,
+    })
+    expect(truncations).toEqual({diffstat_truncated: false, diff_truncated: false})
+  })
+
+  test("reports a truncated diffstat apart from the diff", () => {
+    const {truncations} = git_message_prompt_get_user_result({
+      has_structured_json: false,
+      inputs: {...base_inputs, diffstat: "x".repeat(500)},
+      max_length: 600,
+    })
+    expect(truncations).toEqual({diffstat_truncated: true, diff_truncated: false})
+  })
+
+  test("reports a truncated diff apart from the diffstat", () => {
+    const {truncations} = git_message_prompt_get_user_result({
+      has_structured_json: false,
+      inputs: {...base_inputs, diff: "y".repeat(500)},
+      max_length: 100,
+    })
+    expect(truncations).toEqual({diffstat_truncated: false, diff_truncated: true})
+  })
+})
+
+describe("git_message_prompt_truncation_warnings", () => {
+  test("returns nothing when nothing was truncated", () => {
+    expect(git_message_prompt_truncation_warnings({diffstat_truncated: false, diff_truncated: false})).toEqual([])
+  })
+
+  test("returns one warning for each truncated part, the diffstat first", () => {
+    const warnings = git_message_prompt_truncation_warnings({diffstat_truncated: true, diff_truncated: true})
+    expect(warnings).toEqual([
+      "The Diffstat is too long to fit in the user prompt - it is being truncated",
+      "The Diff is too long to fit in the user prompt - it is being truncated",
+    ])
+  })
+
+  test("names only the part that was truncated", () => {
+    const warnings = git_message_prompt_truncation_warnings({diffstat_truncated: false, diff_truncated: true})
+    expect(warnings).toEqual(["The Diff is too long to fit in the user prompt - it is being truncated"])
   })
 })

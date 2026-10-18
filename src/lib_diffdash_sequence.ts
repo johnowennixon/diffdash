@@ -12,6 +12,7 @@ import {
   git_message_generate_retried,
 } from "./lib_git_message_generate.js"
 import type {GitMessagePromptInputs} from "./lib_git_message_prompt.js"
+import {git_message_prompt_truncation_warnings} from "./lib_git_message_prompt.js"
 import {git_message_repair_describe} from "./lib_git_message_repair.js"
 import {git_message_validate_check, git_message_validate_get_result} from "./lib_git_message_validate.js"
 import type {SimpleGit} from "./lib_git_simple_open.js"
@@ -206,15 +207,19 @@ async function phase_compare({config, git}: {config: DiffDashConfig; git: Simple
     tell_action("Generating Git commit messages using all models in parallel")
   }
 
-  const result_promises = all_llm_configs.map((llm_config) => {
-    const {system_prompt, user_prompt} = git_message_build_prompts({llm_config, inputs})
+  // Each model has its own context window and token ratio, so whether the prompt was truncated is kept with each
+  // model’s result
+  const comparison_promises = all_llm_configs.map(async (llm_config) => {
+    const {system_prompt, user_prompt, truncations} = git_message_build_prompts({llm_config, inputs})
 
-    return git_message_generate_result({llm_config, system_prompt, user_prompt})
+    const result = await git_message_generate_result({llm_config, system_prompt, user_prompt})
+
+    return {result, truncation_warnings: git_message_prompt_truncation_warnings(truncations)}
   })
 
-  const all_results: Array<GitMessageGenerateResult> = await Promise.all(result_promises)
+  const all_comparisons = await Promise.all(comparison_promises)
 
-  for (const result of all_results) {
+  for (const {result, truncation_warnings} of all_comparisons) {
     const {llm_config, seconds, error_text} = result
 
     const {llm_model_name} = llm_config
@@ -227,6 +232,12 @@ async function phase_compare({config, git}: {config: DiffDashConfig; git: Simple
     }
 
     tell_info(`Git commit message in ${seconds} seconds using ${qss(llm_model_name)}:`)
+
+    // Shown only beneath a model’s heading, where it qualifies the message that follows. After a failure line it
+    // would read as the start of the next model’s entry, and there is no message for it to qualify
+    for (const warning of truncation_warnings) {
+      tell_warning(warning)
+    }
 
     const {outputs} = result
 
@@ -249,6 +260,8 @@ async function phase_compare({config, git}: {config: DiffDashConfig; git: Simple
       tell_info(`Repaired: ${tui_list_string_array_comma_separated(repair_phrases)}`)
     }
   }
+
+  const all_results: Array<GitMessageGenerateResult> = all_comparisons.map(({result}) => result)
 
   llm_results_summary(all_results)
 }
@@ -280,7 +293,11 @@ async function phase_generate({config, git}: {config: DiffDashConfig; git: Simpl
     tell_action(`Generating the Git commit message using ${qss(llm_model_name)}`)
   }
 
-  const {system_prompt, user_prompt} = git_message_build_prompts({llm_config, inputs})
+  const {system_prompt, user_prompt, truncations} = git_message_build_prompts({llm_config, inputs})
+
+  for (const warning of git_message_prompt_truncation_warnings(truncations)) {
+    tell_warning(warning)
+  }
 
   const {result, rejections} = await git_message_generate_retried({llm_config, system_prompt, user_prompt})
 
