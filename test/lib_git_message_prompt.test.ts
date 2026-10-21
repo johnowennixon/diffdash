@@ -56,6 +56,11 @@ describe("git_message_prompt_get_system", () => {
     expect(system).not.toContain("Use the imperative mood")
   })
 
+  test("asks for the additional sentences to begin in varied ways", () => {
+    const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
+    expect(system).toContain("Vary how the additional sentences begin.")
+  })
+
   test("keeps the long-standing instructions on prose and humility", () => {
     const system = git_message_prompt_get_system({has_structured_json: false, inputs: base_inputs})
     expect(system).toContain("Write prose rather than making lists.")
