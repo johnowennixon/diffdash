@@ -148,6 +148,8 @@ Many of these coding style rules are enforced using linters and other tools.
 * If an error is unrecoverable, prefer to immediately abort rather than throwing exceptions.
 * If a function call can be reasonably expected to throw an exception, the exception should be caught and converted to a boolean result.
 * Conversely, if a function call might throw an exception but this is not expected, prefer to let the exception pass up the call chain and be printed out by the top-level program.
+* When a function runs a child process or another step that can fail, return whether it succeeded, and have each caller pass that result on rather than discard it. The program records each failure with `okay_failed` and ends through `okay_show_exit`, so a failure always ends in a non-zero exit. Where a program works through several items, such as sites or repositories, it carries on after a failure and still exits non-zero.
+* Do not swallow a child’s stderr to hide routine noise, because that hides its errors too. Remove the noise at its source instead, for example with an option that silences the tool’s status output.
 
 ## Other
 
