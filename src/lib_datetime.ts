@@ -96,6 +96,11 @@ export function datetime_format_utc_iso_ym(date: Date): string {
   return date.toISOString().slice(0, 7)
 }
 
+// For a reader, where the zone the time was recorded in is unknown.
+export function datetime_format_utc_iso_ymd_hms_zone(date: Date): string {
+  return datetime_format_utc_iso_ymd_hms(date) + SPACE + ZONE_UTC
+}
+
 export function datetime_format_utc_iso_ymd_hms_offset(date: Date): string {
   return datetime_format_utc_iso_ymd_hms(date) + UTC_SUFFIX
 }

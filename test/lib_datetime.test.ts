@@ -12,6 +12,7 @@ import {
   datetime_format_utc_iso_ym,
   datetime_format_utc_iso_ymd,
   datetime_format_utc_iso_ymd_hms,
+  datetime_format_utc_iso_ymd_hms_zone,
   datetime_format_utc_iso_ymdthms,
   datetime_format_utc_timestamp_alpha,
   datetime_format_utc_timestamp_numeric,
@@ -44,6 +45,12 @@ describe("datetime_format_utc_iso_ymdthms", () => {
 describe("datetime_format_utc_iso_ymd_hms", () => {
   test("formats with a space separator", () => {
     expect(datetime_format_utc_iso_ymd_hms(sample)).toBe("2024-03-09 14:25:36")
+  })
+})
+
+describe("datetime_format_utc_iso_ymd_hms_zone", () => {
+  test("names UTC after the reading", () => {
+    expect(datetime_format_utc_iso_ymd_hms_zone(sample)).toBe("2024-03-09 14:25:36 UTC")
   })
 })
 
