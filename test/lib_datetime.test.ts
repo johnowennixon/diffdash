@@ -1,10 +1,13 @@
-import {describe, expect, test} from "#test-harness"
+import {afterEach, describe, expect, test} from "#test-harness"
 
 import {
   datetime_format_local_filename_ymd,
   datetime_format_local_filename_ymdthms,
   datetime_format_local_iso_ymd_hms,
+  datetime_format_local_iso_ymd_hms_zone,
   datetime_format_local_timestamp_numeric,
+  datetime_format_local_utc_offset,
+  datetime_format_local_zone,
   datetime_format_utc_iso_hms,
   datetime_format_utc_iso_ym,
   datetime_format_utc_iso_ymd,
@@ -97,6 +100,69 @@ describe("datetime_format_local_iso_ymd_hms", () => {
     const date = `${summer.getFullYear()}-${pad(summer.getMonth() + 1)}-${pad(summer.getDate())}`
     const time = `${pad(summer.getHours())}:${pad(summer.getMinutes())}:${pad(summer.getSeconds())}`
     expect(datetime_format_local_iso_ymd_hms(summer)).toBe(`${date} ${time}`)
+  })
+})
+
+const SAVED_TZ = process.env["TZ"]
+
+// Assigning undefined would store the string ‘undefined’, so an unset zone is deleted instead.
+function restore_tz(): void {
+  if (SAVED_TZ === undefined) {
+    delete process.env["TZ"]
+  } else {
+    process.env["TZ"] = SAVED_TZ
+  }
+}
+
+describe("datetime_format_local_zone", () => {
+  afterEach(restore_tz)
+
+  test("names British Summer Time in summer", () => {
+    process.env["TZ"] = "Europe/London"
+    expect(datetime_format_local_zone(new Date("2026-07-01T12:00:00Z"))).toBe("BST")
+  })
+
+  test("names Greenwich Mean Time in winter", () => {
+    process.env["TZ"] = "Europe/London"
+    expect(datetime_format_local_zone(new Date("2026-01-01T12:00:00Z"))).toBe("GMT")
+  })
+
+  test("gives a UTC offset for a zone with no common abbreviation", () => {
+    process.env["TZ"] = "Asia/Tokyo"
+    expect(datetime_format_local_zone(new Date("2026-07-01T12:00:00Z"))).toBe("UTC+9")
+  })
+
+  test("names UTC itself", () => {
+    process.env["TZ"] = "UTC"
+    expect(datetime_format_local_zone(new Date("2026-07-01T12:00:00Z"))).toBe("UTC")
+  })
+})
+
+describe("datetime_format_local_utc_offset", () => {
+  afterEach(restore_tz)
+
+  test("gives whole hours without minutes", () => {
+    process.env["TZ"] = "Asia/Tokyo"
+    expect(datetime_format_local_utc_offset(new Date("2026-07-01T12:00:00Z"))).toBe("UTC+9")
+  })
+
+  test("gives a negative offset with its minutes", () => {
+    process.env["TZ"] = "America/St_Johns"
+    expect(datetime_format_local_utc_offset(new Date("2026-01-01T12:00:00Z"))).toBe("UTC-3:30")
+  })
+
+  test("gives zero as a positive offset", () => {
+    process.env["TZ"] = "UTC"
+    expect(datetime_format_local_utc_offset(new Date("2026-07-01T12:00:00Z"))).toBe("UTC+0")
+  })
+})
+
+describe("datetime_format_local_iso_ymd_hms_zone", () => {
+  afterEach(restore_tz)
+
+  test("follows the local reading with the zone name", () => {
+    process.env["TZ"] = "Europe/London"
+    expect(datetime_format_local_iso_ymd_hms_zone(new Date("2026-10-21T09:15:30Z"))).toBe("2026-10-21 10:15:30 BST")
   })
 })
 

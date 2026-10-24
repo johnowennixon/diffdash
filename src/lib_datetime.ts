@@ -1,11 +1,18 @@
 import {abort_with_error} from "./lib_abort.js"
+import {DIGIT_0} from "./lib_char_digit.js"
 import {EMPTY} from "./lib_char_empty.js"
-import {COLON, DASH, SPACE} from "./lib_char_punctuation.js"
+import {COLON, DASH, MINUS, PLUS, SPACE} from "./lib_char_punctuation.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
 const UTC_SUFFIX = "+00:00"
+
+const ZONE_NAME_LOCALE = "en-GB"
+
+const ZONE_NAME_PATTERN = /^[A-Z]+$/
+
+const ZONE_UTC = "UTC"
 
 const HOUR_MILLISECONDS = 3_600_000
 
@@ -121,6 +128,37 @@ export function datetime_format_local_iso_ymdthms(date: Date): string {
 
 export function datetime_format_local_iso_ymd_hms(date: Date): string {
   return datetime_format_utc_iso_ymd_hms(datetime_localize(date))
+}
+
+// The local offset from UTC at that instant, such as ‘UTC+9’ or ‘UTC-3:30’.
+export function datetime_format_local_utc_offset(date: Date): string {
+  const offset_minutes = -date.getTimezoneOffset()
+  const sign = offset_minutes < 0 ? MINUS : PLUS
+  const hours = Math.floor(Math.abs(offset_minutes) / 60)
+  const minutes = Math.abs(offset_minutes) % 60
+  const minutes_part = minutes === 0 ? EMPTY : COLON + String(minutes).padStart(2, DIGIT_0)
+
+  return `${ZONE_UTC}${sign}${hours}${minutes_part}`
+}
+
+// The short name of the local time zone in force at that instant, such as ‘BST’ or ‘GMT’ in
+// London. The British locale is what supplies those names, since the American one renders London
+// as ‘GMT+1’. A zone with no common abbreviation, which the locale renders as ‘GMT+2’ or the like,
+// is given as an offset from UTC instead.
+export function datetime_format_local_zone(date: Date): string {
+  const parts = new Intl.DateTimeFormat(ZONE_NAME_LOCALE, {timeZoneName: "short"}).formatToParts(date)
+  const zone = parts.find((part) => part.type === "timeZoneName")?.value
+
+  if (zone === undefined || !ZONE_NAME_PATTERN.test(zone)) {
+    return datetime_format_local_utc_offset(date)
+  }
+
+  return zone
+}
+
+// For a reader, who could otherwise take a local reading for UTC.
+export function datetime_format_local_iso_ymd_hms_zone(date: Date): string {
+  return datetime_format_local_iso_ymd_hms(date) + SPACE + datetime_format_local_zone(date)
 }
 
 export function datetime_format_local_iso_ymd(date: Date): string {
