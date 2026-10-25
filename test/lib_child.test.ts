@@ -1,7 +1,12 @@
+import {closeSync, mkdtempSync, openSync, readFileSync, rmSync} from "node:fs"
+import {tmpdir} from "node:os"
+import {join} from "node:path"
+
 import {describe, expect, test} from "#test-harness"
 
 import {
   child_result_timed_out,
+  child_run_console,
   child_run_output_promise,
   child_run_output_result,
   child_timeout_seconds,
@@ -82,5 +87,23 @@ describe("child_run_output_result", () => {
 
     expect(child_result_timed_out(result)).toBe(true)
     expect(result.output).toBe("partial-out\npartial-err\n")
+  })
+})
+
+describe("child_run_console", () => {
+  test("sends stdout to the given file descriptor", () => {
+    const root = mkdtempSync(join(tmpdir(), "lib-child-"))
+    const file_path = join(root, "stdout.txt")
+    const stdout_fd = openSync(file_path, "w")
+
+    try {
+      expect(child_run_console(["bash", "-c", "echo one; echo two"], {stdout_fd})).toBe(true)
+    } finally {
+      closeSync(stdout_fd)
+    }
+
+    expect(readFileSync(file_path, "utf8")).toBe("one\ntwo\n")
+
+    rmSync(root, {recursive: true, force: true})
   })
 })

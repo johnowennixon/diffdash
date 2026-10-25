@@ -46,6 +46,7 @@ export type ChildOptions = {
   shell?: boolean
   swallow?: boolean
   swallow_stderr?: boolean
+  stdout_fd?: number // send stdout to this open file descriptor, for output too large to hold in a string
   timeout?: number | undefined
   warn?: boolean
 }
@@ -141,7 +142,7 @@ export function child_run_generic_result(argu: ArgUnion, options: ChildOptions):
   const merge = merging ? child_merge_open() : undefined
 
   const iotype_stdin: IOType = input ? "pipe" : interactive ? "inherit" : "ignore"
-  const iotype_stdout: IOType = options.output ? "pipe" : swallow ? "ignore" : "inherit"
+  const iotype_stdout: IOType | number = options.stdout_fd ?? (options.output ? "pipe" : swallow ? "ignore" : "inherit")
   const iotype_stderr: IOType = options.output ? "pipe" : swallow || swallow_stderr ? "ignore" : "inherit"
 
   const stdio: StdioOptions = merge
