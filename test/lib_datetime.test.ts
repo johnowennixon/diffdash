@@ -18,6 +18,7 @@ import {
   datetime_format_utc_timestamp_numeric,
   datetime_from_iso_date_string_utc,
   datetime_parse,
+  datetime_parse_input,
   datetime_parse_timestamp,
 } from "../src/lib_datetime.js"
 
@@ -170,6 +171,64 @@ describe("datetime_format_local_iso_ymd_hms_zone", () => {
   test("follows the local reading with the zone name", () => {
     process.env["TZ"] = "Europe/London"
     expect(datetime_format_local_iso_ymd_hms_zone(new Date("2026-10-21T09:15:30Z"))).toBe("2026-10-21 10:15:30 BST")
+  })
+})
+
+function iso(text: string): string | undefined {
+  return datetime_parse_input(text)?.toISOString()
+}
+
+describe("datetime_parse_input", () => {
+  afterEach(restore_tz)
+
+  test("reads a date as local midnight", () => {
+    process.env["TZ"] = "Europe/London"
+    expect(iso("2026-07-01")).toBe("2026-06-30T23:00:00.000Z")
+  })
+
+  test("reads a date and time as local time, with a space or a T", () => {
+    process.env["TZ"] = "Europe/London"
+    expect(iso("2026-10-21 09:15")).toBe("2026-10-21T08:15:00.000Z")
+    expect(iso("2026-10-21T09:15:30")).toBe("2026-10-21T08:15:30.000Z")
+  })
+
+  test("reads a winter time with no offset from UTC in London", () => {
+    process.env["TZ"] = "Europe/London"
+    expect(iso("2026-01-21 09:15")).toBe("2026-01-21T09:15:00.000Z")
+  })
+
+  test("honours a Z or an offset over the local zone", () => {
+    process.env["TZ"] = "Asia/Tokyo"
+    expect(iso("2026-10-21 09:15Z")).toBe("2026-10-21T09:15:00.000Z")
+    expect(iso("2026-10-21T09:15:00+01:00")).toBe("2026-10-21T08:15:00.000Z")
+    expect(iso("2026-10-21T09:15:00-03:30")).toBe("2026-10-21T12:45:00.000Z")
+  })
+
+  test("reads a time alone as that time today", () => {
+    process.env["TZ"] = "Europe/London"
+    const now = new Date()
+    const expected = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 30, 0)
+    expect(datetime_parse_input("09:30")?.getTime()).toBe(expected.getTime())
+  })
+
+  test("rejects an impossible date or time", () => {
+    expect(iso("2026-02-30")).toBeUndefined()
+    expect(iso("2026-13-01 09:00")).toBeUndefined()
+    expect(iso("2026-10-21 24:00")).toBeUndefined()
+    expect(iso("25:00")).toBeUndefined()
+    expect(iso("2026-10-21 09:15+24:00")).toBeUndefined()
+  })
+
+  test("rejects a local time skipped when the clocks go forward", () => {
+    process.env["TZ"] = "Europe/London"
+    expect(iso("2026-03-29 01:30")).toBeUndefined()
+  })
+
+  test("rejects other forms", () => {
+    expect(iso("")).toBeUndefined()
+    expect(iso("yesterday")).toBeUndefined()
+    expect(iso("2026-10-21 9:15")).toBeUndefined()
+    expect(iso("21/10/2026")).toBeUndefined()
   })
 })
 

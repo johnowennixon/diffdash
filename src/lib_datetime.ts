@@ -16,6 +16,14 @@ const ZONE_UTC = "UTC"
 
 const HOUR_MILLISECONDS = 3_600_000
 
+const MINUTE_MILLISECONDS = 60_000
+
+const INPUT_DATETIME_PATTERN = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?(Z|[+-]\d{2}:\d{2})?)?$/
+
+const INPUT_TIME_PATTERN = /^(\d{2}):(\d{2})(?::(\d{2}))?$/
+
+const INPUT_ZONE_UTC = "Z"
+
 export const DATETIME_WEEKDAYS = {
   SUNDAY: 0,
   MONDAY: 1,
@@ -64,6 +72,108 @@ export function datetime_from_iso_date_string_utc(date_string: string): Date {
   }
 
   return date
+}
+
+type DatetimeFields = {
+  year: number
+  month: number
+  day: number
+  hours: number
+  minutes: number
+  seconds: number
+}
+
+// Built from local fields, then read back, so that an impossible day such as 30 February, and a
+// local time skipped when the clocks go forward, both come back undefined rather than rolled over
+function datetime_from_local_fields(fields: DatetimeFields): Date | undefined {
+  const {year, month, day, hours, minutes, seconds} = fields
+
+  const date = new Date(year, month - 1, day, hours, minutes, seconds)
+
+  const valid =
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day &&
+    date.getHours() === hours &&
+    date.getMinutes() === minutes &&
+    date.getSeconds() === seconds
+
+  return valid ? date : undefined
+}
+
+// The zone is ‘Z’ or an offset such as ‘+01:00’, which the fields are read in
+function datetime_from_zoned_fields({fields, zone}: {fields: DatetimeFields; zone: string}): Date | undefined {
+  const {year, month, day, hours, minutes, seconds} = fields
+
+  const date = new Date(Date.UTC(year, month - 1, day, hours, minutes, seconds))
+
+  const valid =
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day &&
+    date.getUTCHours() === hours &&
+    date.getUTCMinutes() === minutes &&
+    date.getUTCSeconds() === seconds
+
+  if (!valid) {
+    return undefined
+  }
+
+  if (zone === INPUT_ZONE_UTC) {
+    return date
+  }
+
+  const offset_hours = Number(zone.slice(1, 3))
+  const offset_minutes = Number(zone.slice(4, 6))
+
+  if (offset_hours > 23 || offset_minutes > 59) {
+    return undefined
+  }
+
+  const sign = zone.startsWith(MINUS) ? -1 : 1
+  const offset = sign * (offset_hours * 60 + offset_minutes)
+
+  return new Date(date.valueOf() - offset * MINUTE_MILLISECONDS)
+}
+
+// A time typed by a person, such as on a command line: ‘2026-10-28’, ‘2026-10-28 09:30’ (or with
+// a ‘T’ and seconds), or ‘09:30’ alone for that time today. It is read as local time, the zone
+// times are shown to that person in, unless it ends with ‘Z’ or an offset such as ‘+01:00’.
+// Anything else is undefined, including an impossible date and a local time that never happened.
+export function datetime_parse_input(text: string): Date | undefined {
+  const time_match = INPUT_TIME_PATTERN.exec(text)
+
+  if (time_match !== null) {
+    const today = datetime_now()
+
+    return datetime_from_local_fields({
+      year: today.getFullYear(),
+      month: today.getMonth() + 1,
+      day: today.getDate(),
+      hours: Number(time_match[1]),
+      minutes: Number(time_match[2]),
+      seconds: Number(time_match[3] ?? 0),
+    })
+  }
+
+  const match = INPUT_DATETIME_PATTERN.exec(text)
+
+  if (match === null) {
+    return undefined
+  }
+
+  const fields: DatetimeFields = {
+    year: Number(match[1]),
+    month: Number(match[2]),
+    day: Number(match[3]),
+    hours: Number(match[4] ?? 0),
+    minutes: Number(match[5] ?? 0),
+    seconds: Number(match[6] ?? 0),
+  }
+
+  const zone = match[7]
+
+  return zone === undefined ? datetime_from_local_fields(fields) : datetime_from_zoned_fields({fields, zone})
 }
 
 export function datetime_parse_timestamp(timestamp: string): Date {
