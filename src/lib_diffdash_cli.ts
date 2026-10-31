@@ -82,6 +82,46 @@ const diffdash_cli_schema = {
   debug_llm_outputs: cli_boolean_always({help: "debug outputs object received from the LLM"}),
 }
 
+// Paragraphs are wrapped by lib_cli, so the prose stays flush left. Only the example lines are indented. The examples
+// name the command literally, because the usage line shows the built file’s name, which is not what users type.
+const DIFFDASH_CLI_EPILOG = `
+DiffDash commits the changes staged in the current Git repository, with a message written by an LLM from the staged diff, then pushes the commit. It asks before staging, committing and pushing, unless the matching --auto- option is given, and --disable-add, --disable-commit and --disable-push each stop the run before their step.
+
+If nothing is staged, it offers to stage every change in the working tree, including untracked files and deletions, wherever in the repository it is run. --auto-add stages them without asking, and --disable-add stops instead. If anything is already staged, only that is committed, and unstaged changes are left alone.
+
+The staged files are listed, then the diff and its summary of changed files are sent to the LLM. The diff is cut short, with a warning, when it would not fit the model’s input. A reply that breaks the layout rules is repaired where no text would be lost, and generated afresh up to two more times if it still fails. If it fails a third time, or the LLM call fails, the run stops with the changes still staged, unless --fallback gives a message to use instead. Every generated message gets a footer naming DiffDash, its version, the time and the model, but a fallback message does not. --add-issue, --add-prefix and --add-suffix then change the summary line.
+
+The push is a plain git push with --follow-tags, so where it goes depends on Git’s own push settings, and a branch without an upstream fails to push unless Git is set to create one. A failed push leaves the commit in place, and the run exits with failure.
+
+Things to know before running it:
+
+The message is paid for before the commit is confirmed, so declining the commit throws away a message that has already been paid for. Changes that DiffDash staged itself stay staged whenever the run stops.
+
+Without a terminal, or with --non-interactive, any question stops the run instead. If the commit would need confirming, the run stops before it stages or generates anything, so give --auto-commit or --disable-commit. A push that would need confirming stops only after the commit has been made, and the run then exits with failure, so a script should give --auto-push or --disable-push as well.
+
+The run refuses to start in a bare repository or while a merge has unresolved conflicts.
+
+--no-verify skips the Git hooks of both the commit and the push. To skip only those of the push, give --disable-push and then run git push --no-verify.
+
+Secret-looking strings are redacted from the diff before it is sent, and the run says how many there were. Redacting changes only what the LLM sees, so the secrets are still committed and pushed. --show-redacted lists each one, which prints it to the terminal, and --approve-secrets stops the run when the diff holds a recognised secret.
+
+--llm-compare sends the staged diff to every model DiffDash offers whose provider key is set, prints each message, and commits nothing. When nothing is staged, it still stages changes as a normal run does, and leaves them staged. --llm-excludes drops a model when a value names the model’s provider, such as openai, or appears anywhere in the model’s name.
+
+--just-output prints only the message, for a script to capture. It needs changes to be staged already, and never stages, commits or pushes.
+
+Each provider’s API key is read from its environment variable, such as OPENAI_API_KEY, and the run stops if the chosen model’s key is missing.
+
+A .diffdash.json5 file is read from the home directory and from the top of the repository, wherever in it DiffDash is run, and the repository’s file wins. It may set llm_model, language, extra_prompts, which are added to the instructions the LLM is given, and env, whose entries override variables already set in the shell. Any other key stops the run. The model comes from --llm-model, then the DIFFDASH_LLM_MODEL variable, then a config file, then the built-in default, and the help for --llm-model names the one a run would use and where it came from.
+
+Examples:
+  diffdash
+  diffdash --auto-add --auto-commit --auto-push
+  diffdash --non-interactive --auto-commit --auto-push --add-issue ABC-123
+  diffdash --disable-commit --llm-model claude-haiku-5.5-none
+  diffdash --llm-compare --llm-excludes deepseek gpt-5-mini
+  git commit -m "$(diffdash --just-output)"
+`
+
 // The default language and model are known only once the config files are read, so the caller supplies their
 // descriptions. Replacing an existing key keeps its place, so each option stays where the schema lists it in the help.
 export function diffdash_cli_parse({
@@ -97,7 +137,11 @@ export function diffdash_cli_parse({
     llm_model: diffdash_cli_llm_model_option(`${LLM_MODEL_HELP} (defaults to ${llm_model_default})`),
   }
 
-  const parser = cli_make_parser({cli_schema, description: "DiffDash - generate Git commit messages using AI"})
+  const parser = cli_make_parser({
+    cli_schema,
+    description: "DiffDash - generate Git commit messages using AI",
+    epilog: DIFFDASH_CLI_EPILOG,
+  })
 
   return parser.parsed_args
 }
