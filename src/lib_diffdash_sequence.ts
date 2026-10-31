@@ -16,7 +16,11 @@ import {git_message_prompt_truncation_warnings} from "./lib_git_message_prompt.j
 import {git_message_repair_describe} from "./lib_git_message_repair.js"
 import {git_message_validate_check, git_message_validate_get_result} from "./lib_git_message_validate.js"
 import type {SimpleGit} from "./lib_git_simple_open.js"
-import {git_simple_open_check_not_bare, git_simple_open_git_repo} from "./lib_git_simple_open.js"
+import {
+  git_simple_open_check_no_conflicts,
+  git_simple_open_check_not_bare,
+  git_simple_open_git_repo,
+} from "./lib_git_simple_open.js"
 import {
   git_simple_staging_create_commit,
   git_simple_staging_get_staged_diff,
@@ -44,6 +48,9 @@ async function phase_open(): Promise<SimpleGit> {
   const git = await git_simple_open_git_repo()
 
   await git_simple_open_check_not_bare(git)
+
+  // Staging every change during an unresolved merge would commit the conflict markers
+  await git_simple_open_check_no_conflicts(git)
 
   return git
 }
