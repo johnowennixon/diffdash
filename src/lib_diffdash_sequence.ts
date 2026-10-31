@@ -27,6 +27,7 @@ import {
   git_simple_staging_get_staged_diffstat,
   git_simple_staging_has_staged_changes,
   git_simple_staging_has_unstaged_changes,
+  git_simple_staging_index_is_staged,
   git_simple_staging_push_to_remote,
   git_simple_staging_stage_all_changes,
 } from "./lib_git_simple_staging.js"
@@ -126,15 +127,12 @@ async function phase_status({config, git}: {config: DiffDashConfig; git: SimpleG
   const files_added = status.files.filter((file) => file.index === "A")
   const files_deleted = status.files.filter((file) => file.index === "D")
   const files_renamed = status.files.filter((file) => file.index === "R")
+  const files_copied = status.files.filter((file) => file.index === "C")
   const files_modified = status.files.filter((file) => file.index === "M")
+  const files_type_changed = status.files.filter((file) => file.index === "T")
 
-  const files_staged = [
-    // All the possible staged index codes
-    ...files_added,
-    ...files_deleted,
-    ...files_renamed,
-    ...files_modified,
-  ]
+  const files_staged = status.files.filter((file) => git_simple_staging_index_is_staged(file.index))
+
   const max_length = Math.max(...files_staged.map((file) => file.path.length), 10)
 
   for (const file of files_added) {
@@ -145,9 +143,19 @@ async function phase_status({config, git}: {config: DiffDashConfig; git: SimpleG
     stdio_write_stdout_linefeed(`  ${tui_justify_left({width: max_length, text: file.path})}  (modified)`)
   }
 
+  for (const file of files_type_changed) {
+    stdio_write_stdout_linefeed(`  ${tui_justify_left({width: max_length, text: file.path})}  (type changed)`)
+  }
+
   for (const file of files_renamed) {
     stdio_write_stdout_linefeed(
       `  ${tui_justify_left({width: max_length, text: file.path})}  (renamed from ${file.from})`,
+    )
+  }
+
+  for (const file of files_copied) {
+    stdio_write_stdout_linefeed(
+      `  ${tui_justify_left({width: max_length, text: file.path})}  (copied from ${file.from})`,
     )
   }
 

@@ -1,17 +1,19 @@
 import type {Options, SimpleGit} from "simple-git"
 
-import {SPACE} from "./lib_char_punctuation.js"
+import {EXCLAMATION, QUESTION, SPACE} from "./lib_char_punctuation.js"
+
+// Every index code other than these marks a staged change, including a type change (T) or a copy (C), which are as
+// much a part of the next commit as the commoner codes
+const GIT_SIMPLE_STAGING_UNSTAGED_INDEX_CODES = [SPACE, QUESTION, EXCLAMATION]
+
+export function git_simple_staging_index_is_staged(index: string): boolean {
+  return !GIT_SIMPLE_STAGING_UNSTAGED_INDEX_CODES.includes(index)
+}
 
 export async function git_simple_staging_has_staged_changes(git: SimpleGit): Promise<boolean> {
   const status = await git.status()
 
-  for (const file of status.files) {
-    if ("ADMR".includes(file.index)) {
-      return true
-    }
-  }
-
-  return false
+  return status.files.some((file) => git_simple_staging_index_is_staged(file.index))
 }
 
 export async function git_simple_staging_has_unstaged_changes(git: SimpleGit): Promise<boolean> {
