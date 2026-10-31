@@ -95,4 +95,17 @@ describe("diffdash_sequence_normal", () => {
     expect(result.stderr).toContain("Cannot operate on a repository with conflicts")
     expect(git_output(["rev-parse", "HEAD"], repo)).toBe(head_before)
   })
+
+  test("refuses before generating a message when the commit could not be confirmed", () => {
+    const repo = make_repo("unconfirmable")
+
+    fs.writeFileSync(path.join(repo, "file.txt"), "second\n")
+    run_git(["add", "file.txt"], repo)
+
+    const result = run_diffdash(repo, ["--non-interactive", "--fallback", "Change the file."])
+
+    expect(result.status).toBe(1)
+    expect(result.stderr).toContain("Cannot confirm the commit because stdin is not interactive")
+    expect(result.stdout + result.stderr).not.toContain("Generating")
+  })
 })

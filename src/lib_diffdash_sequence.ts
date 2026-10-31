@@ -56,6 +56,20 @@ async function phase_open(): Promise<SimpleGit> {
   return git
 }
 
+// A commit that will need confirming can not get it without a terminal, so the run stops before it stages anything
+// or pays for a message it could never commit
+function phase_check_commit_confirmable(config: DiffDashConfig): void {
+  const {auto_commit, disable_commit, non_interactive} = config
+
+  if (disable_commit || auto_commit) {
+    return
+  }
+
+  if (non_interactive || !process.stdin.isTTY) {
+    abort_with_warning("Cannot confirm the commit because stdin is not interactive - use --auto-commit")
+  }
+}
+
 async function phase_add({config, git}: {config: DiffDashConfig; git: SimpleGit}): Promise<void> {
   const {auto_add, disable_add, expect_clean, silent, non_interactive} = config
 
@@ -383,7 +397,7 @@ async function phase_commit({
   git: SimpleGit
   git_message: string
 }): Promise<void> {
-  const {auto_commit, disable_commit, user_name, user_email, no_verify, silent, non_interactive} = config
+  const {auto_commit, disable_commit, user_name, user_email, no_verify, silent} = config
 
   if (disable_commit) {
     return
@@ -394,9 +408,7 @@ async function phase_commit({
       tell_action("Auto-committing changes")
     }
   } else {
-    if (non_interactive || !process.stdin.isTTY) {
-      abort_with_warning("Cannot confirm the commit because stdin is not interactive - use --auto-commit")
-    }
+    phase_check_commit_confirmable(config)
 
     const commit_confirmed = await tui_confirm({
       question: "Do you want to commit these changes?",
@@ -456,6 +468,8 @@ async function phase_push({config, git}: {config: DiffDashConfig; git: SimpleGit
 
 export async function diffdash_sequence_normal(config: DiffDashConfig): Promise<void> {
   const git = await phase_open()
+
+  phase_check_commit_confirmable(config)
 
   await phase_add({config, git})
   await phase_status({config, git})
