@@ -33,7 +33,9 @@ const diffdash_cli_schema = {
   disable_commit: cli_boolean_always({help: "disable committing changes - exit after generating the message"}),
   disable_push: cli_boolean_always({help: "disable pushing changes - exit after making the commit"}),
 
-  expect_clean: cli_boolean_always({help: "exit silently when there is nothing to commit"}),
+  expect_clean: cli_boolean_always({
+    help: "exit successfully rather than with a warning when the repository has no changes at all",
+  }),
 
   add_issue: cli_string_optional({
     help: "add an issue key in square brackets to the start of the commit message summary line",
@@ -42,7 +44,10 @@ const diffdash_cli_schema = {
   add_prefix: cli_string_optional({help: "add a prefix to the commit message summary line", metavar: "PREFIX"}),
   add_suffix: cli_string_optional({help: "add a suffix to the commit message summary line", metavar: "SUFFIX"}),
 
-  fallback: cli_string_optional({help: "commit message to use if the LLM fails to generate one", metavar: "MESSAGE"}),
+  fallback: cli_string_optional({
+    help: "commit message to use if the LLM fails to generate a valid one",
+    metavar: "MESSAGE",
+  }),
 
   // No default here, so that a language named in a config file can apply when this flag is not given
   language: diffdash_cli_language_option(LANGUAGE_HELP),
@@ -53,7 +58,9 @@ const diffdash_cli_schema = {
   llm_model: diffdash_cli_llm_model_option(LLM_MODEL_HELP),
   llm_excludes: cli_list_space_optional({help: "models to exclude from comparison", metavar: "MODEL"}),
 
-  approve_secrets: cli_boolean_always({help: "request approval before committing suspected secrets"}),
+  approve_secrets: cli_boolean_always({
+    help: "stop if the diff holds a secret, and ask before going on if it holds a possible one",
+  }),
   no_redact_secrets: cli_boolean_always({help: "bypass redacting suspected secrets in diffs sent to the LLM"}),
   show_redacted: cli_boolean_always({help: "list each redacted secret as well as reporting how many there were"}),
 
