@@ -481,6 +481,11 @@ export async function diffdash_sequence_normal(config: DiffDashConfig): Promise<
 export async function diffdash_sequence_output(config: DiffDashConfig): Promise<void> {
   const git = await phase_open()
 
+  // This sequence never stages anything itself, so an empty index would send the LLM an empty diff to describe
+  if (!(await git_simple_staging_has_staged_changes(git))) {
+    abort_with_warning("No staged changes found - stage changes before asking for a message")
+  }
+
   await phase_generate({config, git})
 }
 

@@ -56,19 +56,19 @@ function run_diffdash(cwd: string, args: Array<string>): {status: number; stderr
   return {status: result.status ?? -1, stderr: result.stderr, stdout: result.stdout}
 }
 
+beforeAll(() => {
+  root = fs.mkdtempSync(path.join(os.tmpdir(), "diffdash-sequence-"))
+  fs.mkdirSync(path.join(root, "home"))
+
+  // The built artefact rather than the source, so it works whichever runtime the harness spawns
+  program = path.join(import.meta.dirname, "..", "dist", "src", "diffdash.js")
+})
+
+afterAll(() => {
+  fs.rmSync(root, {recursive: true, force: true})
+})
+
 describe("diffdash_sequence_normal", () => {
-  beforeAll(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "diffdash-sequence-"))
-    fs.mkdirSync(path.join(root, "home"))
-
-    // The built artefact rather than the source, so it works whichever runtime the harness spawns
-    program = path.join(import.meta.dirname, "..", "dist", "src", "diffdash.js")
-  })
-
-  afterAll(() => {
-    fs.rmSync(root, {recursive: true, force: true})
-  })
-
   test("refuses to run during an unresolved merge rather than committing the conflict markers", () => {
     const repo = make_repo("conflict")
 
@@ -107,5 +107,19 @@ describe("diffdash_sequence_normal", () => {
     expect(result.status).toBe(1)
     expect(result.stderr).toContain("Cannot confirm the commit because stdin is not interactive")
     expect(result.stdout + result.stderr).not.toContain("Generating")
+  })
+})
+
+describe("diffdash_sequence_output", () => {
+  test("refuses to describe an empty diff when nothing is staged", () => {
+    const repo = make_repo("nothing_staged")
+
+    fs.writeFileSync(path.join(repo, "file.txt"), "unstaged\n")
+
+    const result = run_diffdash(repo, ["--just-output"])
+
+    expect(result.status).toBe(1)
+    expect(result.stderr).toContain("No staged changes found")
+    expect(result.stdout + result.stderr).not.toContain("Failed to generate")
   })
 })
