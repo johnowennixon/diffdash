@@ -4,7 +4,7 @@ import path from "node:path"
 
 import {afterAll, beforeAll, describe, expect, test} from "#test-harness"
 
-import {file_sync_copy, file_sync_rename} from "../src/lib_file_sync.js"
+import {file_sync_copy, file_sync_realpath, file_sync_rename} from "../src/lib_file_sync.js"
 
 let root = ""
 
@@ -73,5 +73,45 @@ describe("file_sync_copy", () => {
 
     expect(fs.lstatSync(copied).isDirectory()).toBe(true)
     expect(fs.readFileSync(path.join(copied, "inner.txt"), "utf8")).toBe("inner")
+  })
+
+  test("rewrites a relative symlink inside the copy as an absolute one by default", () => {
+    const source = path.join(root, "copy-default-source")
+    const copied = path.join(root, "copy-default-result")
+
+    fs.mkdirSync(source)
+    fs.writeFileSync(path.join(source, "inner.txt"), "inner")
+    fs.symlinkSync("inner.txt", path.join(source, "sibling"))
+
+    file_sync_copy({source_path: source, target_path: copied, recursive: true})
+
+    expect(fs.readlinkSync(path.join(copied, "sibling"))).toBe(path.join(source, "inner.txt"))
+  })
+
+  test("keeps a relative symlink inside the copy as written with verbatim_symlinks", () => {
+    const source = path.join(root, "copy-verbatim-source")
+    const copied = path.join(root, "copy-verbatim-result")
+
+    fs.mkdirSync(source)
+    fs.writeFileSync(path.join(source, "inner.txt"), "inner")
+    fs.symlinkSync("inner.txt", path.join(source, "sibling"))
+
+    file_sync_copy({source_path: source, target_path: copied, recursive: true, verbatim_symlinks: true})
+
+    expect(fs.readlinkSync(path.join(copied, "sibling"))).toBe("inner.txt")
+  })
+})
+
+describe("file_sync_realpath", () => {
+  test("follows a chain of symlinks to the real path", () => {
+    const target = path.join(root, "realpath-target")
+    const first = path.join(root, "realpath-first")
+    const second = path.join(root, "realpath-second")
+
+    fs.mkdirSync(target)
+    fs.symlinkSync("realpath-target", first)
+    fs.symlinkSync("realpath-first", second)
+
+    expect(file_sync_realpath(second)).toBe(fs.realpathSync(target))
   })
 })

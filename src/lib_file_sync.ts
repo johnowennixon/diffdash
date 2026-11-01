@@ -9,6 +9,7 @@ export type FileSyncCopyOptions = {
   force?: boolean
   preserve_timestamps?: boolean
   recursive?: boolean
+  verbatim_symlinks?: boolean
 }
 
 export function file_sync_make_dir(dir_path: string): void {
@@ -39,6 +40,10 @@ export function file_sync_readlink(file_path: string): string {
   return fs.readlinkSync(file_path)
 }
 
+export function file_sync_realpath(file_path: string): string {
+  return fs.realpathSync(file_path)
+}
+
 export function file_sync_rename({old_path, new_path}: {old_path: string; new_path: string}): void {
   fs.renameSync(old_path, new_path)
 }
@@ -59,11 +64,14 @@ export function file_sync_copy({
   force = false,
   preserve_timestamps = false,
   recursive = false,
+  verbatim_symlinks = false,
 }: FileSyncCopyOptions): void {
+  // Without verbatim_symlinks, a relative symlink inside the copy is rewritten as an absolute path into the source
   fs.cpSync(source_path, target_path, {
     dereference,
     force,
     preserveTimestamps: preserve_timestamps,
     recursive,
+    verbatimSymlinks: verbatim_symlinks,
   })
 }
