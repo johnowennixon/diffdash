@@ -1,7 +1,7 @@
 import {abort_with_error} from "./lib_abort.js"
+import {arg_convert_quote_shell} from "./lib_arg_convert.js"
 import {LF} from "./lib_char_control.js"
 import {EMPTY} from "./lib_char_empty.js"
-import {QUOTE_SINGLE} from "./lib_char_punctuation.js"
 import {child_result_failed, child_run_output_result} from "./lib_child.js"
 import {dir_sub_level_1_file_names} from "./lib_dir_sub.js"
 import {HOME} from "./lib_dir_user.js"
@@ -335,12 +335,6 @@ export function credentials_read(): StringObject {
   return credentials
 }
 
-// Single quotes make the shell take the value literally, so the only character
-// needing care is the single quote itself, which is closed, escaped and reopened.
-function credentials_bash_quote(value: string): string {
-  return `'${value.replaceAll(QUOTE_SINGLE, String.raw`'\''`)}'`
-}
-
 // One invocation for the whole store: a per-value command substitution in a profile
 // script costs a process each, which measured over eleven seconds for every shell.
 // Given names, only those are read, so a profile that exports a handful does not
@@ -356,7 +350,7 @@ export function credentials_bash_array(array_name: string, names?: Array<string>
       ? Object.entries(credentials_read())
       : string_array_dedupe(names).map((name) => [name, credentials_value(name)] as const)
 
-  const lines = entries.map(([name, value]) => `${array_name}[${name}]=${credentials_bash_quote(value)}`)
+  const lines = entries.map(([name, value]) => `${array_name}[${name}]=${arg_convert_quote_shell(value)}`)
 
   return [`declare -gA ${array_name}`, ...lines].join(LF)
 }

@@ -1,6 +1,8 @@
+import {spawnSync} from "node:child_process"
+
 import {describe, expect, test} from "#test-harness"
 
-import {arg_convert_to_string, arg_convert_to_vector} from "../src/lib_arg_convert.js"
+import {arg_convert_quote_shell, arg_convert_to_string, arg_convert_to_vector} from "../src/lib_arg_convert.js"
 
 describe("arg_convert_to_string", () => {
   test("returns a string argument unchanged", () => {
@@ -27,5 +29,18 @@ describe("arg_convert_to_vector", () => {
 
   test("returns a single element for a string with no spaces", () => {
     expect(arg_convert_to_vector("solo")).toEqual(["solo"])
+  })
+})
+
+describe("arg_convert_quote_shell", () => {
+  // Each value must reach the command exactly as it was, however hostile to a shell
+  test("passes awkward values through a shell unchanged", () => {
+    const values = ["plain", "with space", "it's", "a;b", "$HOME", "`date`", "*", "", "'", String.raw`back\slash`]
+
+    for (const value of values) {
+      const result = spawnSync("sh", ["-c", `printf '%s' ${arg_convert_quote_shell(value)}`], {encoding: "utf8"})
+
+      expect(result.stdout).toBe(value)
+    }
   })
 })
