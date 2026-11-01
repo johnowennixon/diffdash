@@ -441,15 +441,15 @@ class CliHelpFormatter extends HelpFormatter {
 export function cli_make_argument_parser({
   cli_schema,
   description,
-  epilog,
+  epilogue,
 }: {
   cli_schema: CliSchema
   description: string
-  epilog?: string
+  epilogue?: string
 }): ArgumentParser {
   const argument_parser_options = {
     description,
-    epilog,
+    epilog: epilogue,
     formatter_class: CliHelpFormatter,
     allow_abbrev: false,
   } as unknown as ArgumentParserOptions
@@ -466,15 +466,15 @@ export function cli_make_argument_parser({
 export function cli_make_parser<T extends CliSchema>({
   cli_schema,
   description,
-  epilog,
+  epilogue,
 }: {
   cli_schema: T
   description: string
-  epilog?: string
+  epilogue?: string
 }): {
   parsed_args: CliParsedArgs<T>
 } {
-  const parser = cli_make_argument_parser({cli_schema, description, epilog})
+  const parser = cli_make_argument_parser({cli_schema, description, epilogue})
 
   const namespace = parser.parse_args()
 

@@ -84,7 +84,7 @@ const diffdash_cli_schema = {
 
 // Paragraphs are wrapped by lib_cli, so the prose stays flush left. Only the example lines are indented. The examples
 // name the command literally, because the usage line shows the built file’s name, which is not what users type.
-const DIFFDASH_CLI_EPILOG = `
+const DIFFDASH_CLI_EPILOGUE = `
 DiffDash commits the changes staged in the current Git repository, with a message written by an LLM from the staged diff, then pushes the commit. It asks before staging, committing and pushing, unless the matching --auto- option is given, and --disable-add, --disable-commit and --disable-push each stop the run before their step.
 
 If nothing is staged, it offers to stage every change in the working tree, including untracked files and deletions, wherever in the repository it is run. --auto-add stages them without asking, and --disable-add stops instead. If anything is already staged, only that is committed, and unstaged changes are left alone.
@@ -140,7 +140,7 @@ export function diffdash_cli_parse({
   const parser = cli_make_parser({
     cli_schema,
     description: "DiffDash - generate Git commit messages using AI",
-    epilog: DIFFDASH_CLI_EPILOG,
+    epilogue: DIFFDASH_CLI_EPILOGUE,
   })
 
   return parser.parsed_args

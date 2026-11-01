@@ -320,7 +320,7 @@ describe("cli_fill_paragraphs", () => {
 // argparse reads the help width from this, so pinning it makes the wrapping the same on every terminal
 const COLUMNS = "COLUMNS"
 
-describe("cli_make_argument_parser with an epilog", () => {
+describe("cli_make_argument_parser with an epilogue", () => {
   let columns_saved: string | undefined
 
   beforeAll(() => {
@@ -343,7 +343,7 @@ describe("cli_make_argument_parser with an epilog", () => {
     ),
   }
 
-  const epilog = `The first paragraph is long enough that it has to be wrapped onto more than one line at this width.
+  const epilogue = `The first paragraph is long enough that it has to be wrapped onto more than one line at this width.
 
 The second paragraph stands apart.
 
@@ -351,12 +351,12 @@ Examples:
   demo --do-alpha --with-a-very-long-option-that-must-never-be-wrapped`
 
   function make_help(): string {
-    const parser = cli_make_argument_parser({cli_schema, description: "Test - parser", epilog})
+    const parser = cli_make_argument_parser({cli_schema, description: "Test - parser", epilogue})
     parser.color = false
     return parser.format_help()
   }
 
-  test("wraps each epilog paragraph to the width and keeps the blank lines between them", () => {
+  test("wraps each epilogue paragraph to the width and keeps the blank lines between them", () => {
     const help = make_help()
     expect(help).toContain(
       "The first paragraph is long enough that it has to\nbe wrapped onto more than one line at this width.\n\nThe second paragraph stands apart.\n\nExamples:\n",
@@ -367,7 +367,7 @@ Examples:
     expect(make_help()).toContain("\n  demo --do-alpha --with-a-very-long-option-that-must-never-be-wrapped\n")
   })
 
-  test("puts the epilog after the group sections", () => {
+  test("puts the epilogue after the group sections", () => {
     const help = make_help()
     expect(help.indexOf("commands:")).toBeLessThan(help.indexOf("The first paragraph"))
   })
