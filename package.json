@@ -58,7 +58,7 @@
     "lint:tsgo": "echo 'Linting with tsgo' && tsgo --noEmit",
     "lint:tsgolint": "echo 'Linting with tsgolint' && candide-tsgolint",
     "test": "run-s -ls lint build test:bun",
-    "test:bun": "echo 'Testing with Bun' && bun test ./test",
+    "test:bun": "echo 'Testing with Bun' && bun test --parallel ./test",
     "test:vitest": "echo 'Testing with Vitest' && vitest run test"
   },
   "dependencies": {
