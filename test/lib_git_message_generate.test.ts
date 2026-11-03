@@ -27,6 +27,7 @@ const llm_config: LlmConfig = {
     cents_cache_write: undefined,
     price_breakpoint: undefined,
     aaii_4_3_2: undefined,
+    aaii_5_0: undefined,
     default_reasoning: false,
     has_structured_json: false,
     recommended_temperature: undefined,

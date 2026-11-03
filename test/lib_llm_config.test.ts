@@ -17,6 +17,7 @@ function make_detail(llm_model_name: string): LlmModelDetail {
     cents_cache_write: undefined,
     price_breakpoint: undefined,
     aaii_4_3_2: 30,
+    aaii_5_0: 20,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,

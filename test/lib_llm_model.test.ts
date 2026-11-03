@@ -98,6 +98,7 @@ const fake_details: Array<LlmModelDetail> = [
     cents_cache_write: undefined,
     price_breakpoint: undefined,
     aaii_4_3_2: undefined,
+    aaii_5_0: undefined,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -115,6 +116,7 @@ const fake_details: Array<LlmModelDetail> = [
     cents_cache_write: 30,
     price_breakpoint: undefined,
     aaii_4_3_2: 40,
+    aaii_5_0: 30,
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: 0.5,
@@ -378,6 +380,20 @@ describe("llm_model_get_details", () => {
 
     // The details come back in catalogue order rather than the order requested
     expect(details.map((detail) => detail.aaii_4_3_2)).toEqual([53, 58, 53, undefined, 38, 45])
+  })
+
+  test("carries the v5.0 intelligence index, unscored for deprecated models", () => {
+    const details = llm_model_get_details({
+      llm_model_names: ["claude-fable-5.1-high", "deepseek-v4.1-flash-1017", "gpt-5.6-sol-medium", "kimi-k3@moonshot"],
+    })
+
+    // GPT-5.6 Sol and Kimi K3 were deprecated before the index moved on, so they have no score
+    expect(details.map((detail) => [detail.aaii_4_3_2, detail.aaii_5_0])).toEqual([
+      [53, 49],
+      [undefined, 32],
+      [47, undefined],
+      [44, undefined],
+    ])
   })
 
   test("prices Haiku 5.5 at its short-prompt rate and offers a non-reasoning variant", () => {
