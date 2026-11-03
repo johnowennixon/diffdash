@@ -229,6 +229,19 @@ describe("llm_list_models", () => {
     expect(notes()).not.toContain("is the cost of a million input tokens")
     expect(notes()).toContain("CODING weights the prices")
   })
+
+  test("counts the models in the singular for one and the plural otherwise", () => {
+    render({model: detail, loaded: undefined})
+    expect(notes()).toContain("This is a total of 1 model.")
+
+    info.mockClear()
+    llm_list_models({llm_model_details: [detail, detail], loaded: undefined})
+    expect(notes()).toContain("This is a total of 2 models.")
+
+    info.mockClear()
+    llm_list_models({llm_model_details: [], loaded: undefined})
+    expect(notes()).toContain("This is a total of 0 models.")
+  })
 })
 
 describe("llm_list_loaded_cents", () => {
