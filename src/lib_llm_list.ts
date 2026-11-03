@@ -110,7 +110,7 @@ export function llm_list_sort_coding(llm_model_details: Array<LlmModelDetail>): 
 // Highest score first. A model Artificial Analysis has not scored counts as below every score, so
 // it goes to the end, and the stable sort keeps equal scores in catalogue order
 export function llm_list_sort_aaii(llm_model_details: Array<LlmModelDetail>): Array<LlmModelDetail> {
-  return llm_model_details.toSorted((a, b) => (b.aaii_4_3_2 ?? -1) - (a.aaii_4_3_2 ?? -1))
+  return llm_model_details.toSorted((a, b) => (b.aaii_5_0 ?? -1) - (a.aaii_5_0 ?? -1))
 }
 
 // A context window as people say it: ‘1M’, ‘500K’, ‘128K’. The catalogue already holds metric
@@ -160,7 +160,7 @@ export function llm_list_models({
     const tui_context = context_window_input.toString()
     const tui_breakpoint = tui_none_dash(detail.price_breakpoint?.input_tokens)
     const tui_reasoning = default_reasoning ? "True" : "False"
-    const tui_aaii = tui_none_dash(detail.aaii_4_3_2)
+    const tui_aaii = tui_none_dash(detail.aaii_5_0)
     const tui_input = llm_list_dollars_text(cents_input)
     const tui_output = llm_list_dollars_text(cents_output)
     const tui_read = llm_list_dollars_text_fine(detail.cents_cache_read)
