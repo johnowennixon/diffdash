@@ -113,6 +113,22 @@ export function llm_list_sort_aaii(llm_model_details: Array<LlmModelDetail>): Ar
   return llm_model_details.toSorted((a, b) => (b.aaii_5_0 ?? -1) - (a.aaii_5_0 ?? -1))
 }
 
+// Case-insensitive, matching anywhere in the model name or the API code, in catalogue order
+export function llm_list_filter_text({
+  llm_model_details,
+  text,
+}: {
+  llm_model_details: Array<LlmModelDetail>
+  text: string
+}): Array<LlmModelDetail> {
+  const needle = text.toLowerCase()
+
+  return llm_model_details.filter(
+    (detail) =>
+      detail.llm_model_name.toLowerCase().includes(needle) || detail.llm_api_code.toLowerCase().includes(needle),
+  )
+}
+
 // A context window as people say it: ‘1M’, ‘500K’, ‘128K’. The catalogue already holds metric
 // figures, so this is division rather than rounding
 export function llm_list_context_text(context_window_input: number): string {

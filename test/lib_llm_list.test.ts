@@ -8,6 +8,7 @@ import {
   llm_list_context_text,
   llm_list_dollars_text,
   llm_list_dollars_text_fine,
+  llm_list_filter_text,
   llm_list_loaded_cents,
   llm_list_models,
   llm_list_sort_aaii,
@@ -275,5 +276,25 @@ describe("llm_list_sort_aaii", () => {
 
     expect(names(llm_list_sort_aaii(models))).toEqual(["high-a", "high-b", "low", "zero", "unscored"])
     expect(names(models)).toEqual(["unscored", "low", "high-a", "zero", "high-b"])
+  })
+})
+
+describe("llm_list_filter_text", () => {
+  const models = [
+    named("claude-opus", {llm_api_code: "anthropic"}),
+    named("gpt-mini", {llm_api_code: "openai"}),
+    named("kimi-pro", {llm_api_code: "openrouter"}),
+  ]
+
+  test("matches the model name case-insensitively", () => {
+    expect(names(llm_list_filter_text({llm_model_details: models, text: "OPUS"}))).toEqual(["claude-opus"])
+  })
+
+  test("matches the API code case-insensitively and keeps catalogue order", () => {
+    expect(names(llm_list_filter_text({llm_model_details: models, text: "Open"}))).toEqual(["gpt-mini", "kimi-pro"])
+  })
+
+  test("returns nothing when no name or API code contains the text", () => {
+    expect(llm_list_filter_text({llm_model_details: models, text: "gemini"})).toEqual([])
   })
 })
