@@ -384,15 +384,53 @@ describe("llm_model_get_details", () => {
 
   test("carries the v5.0 intelligence index, unscored for deprecated models", () => {
     const details = llm_model_get_details({
-      llm_model_names: ["claude-fable-5.1-high", "deepseek-v4.1-flash-1017", "gpt-5.6-sol-medium", "kimi-k3@moonshot"],
+      llm_model_names: [
+        "claude-fable-5.1-high",
+        "deepseek-v4.1-flash-1017",
+        "gpt-5.6-sol-medium",
+        "gpt-5.6-terra-medium",
+      ],
     })
 
-    // GPT-5.6 Sol and Kimi K3 were deprecated before the index moved on, so they have no score
+    // GPT-5.6 Sol and Terra were deprecated before the index moved on, so they have no score
     expect(details.map((detail) => [detail.aaii_4_3_2, detail.aaii_5_0])).toEqual([
       [53, 49],
       [undefined, 32],
       [47, undefined],
-      [44, undefined],
+      [42, undefined],
+    ])
+  })
+
+  test("adds GPT-6.1 Terra at five efforts and three single-provider successors", () => {
+    const names = LLM_MODEL_DETAILS.map((detail) => detail.llm_model_name)
+
+    expect(names.filter((name) => name.startsWith("gpt-6.1-terra-"))).toEqual([
+      "gpt-6.1-terra-medium",
+      "gpt-6.1-terra-high",
+      "gpt-6.1-terra-low",
+      "gpt-6.1-terra-max",
+      "gpt-6.1-terra-none",
+    ])
+
+    const details = llm_model_get_details({
+      llm_model_names: ["gpt-6.1-terra-none", "kimi-k3.1-pro@moonshot", "ling-3.1-flash@novita", "minimax-m3.1-flash"],
+    })
+
+    expect(
+      details.map((detail) => [
+        detail.llm_model_code,
+        detail.cents_input,
+        detail.cents_output,
+        detail.cents_cache_read,
+        detail.aaii_5_0,
+        detail.default_reasoning,
+        detail.provider_options,
+      ]),
+    ).toEqual([
+      ["gpt-6.1-terra", 100, 500, 5, 51, false, {openai: {reasoningEffort: "none"}}],
+      ["moonshotai/kimi-k3.1-pro", 200, 1000, 20, 46, true, {openrouter: {provider: {only: ["moonshotai"]}}}],
+      ["inclusionai/ling-3.1-flash", 30, 90, 6, undefined, true, {openrouter: {provider: {only: ["novita"]}}}],
+      ["minimax/minimax-m3.1-flash", 7.5, 30, 0.75, 29, true, {openrouter: {provider: {only: ["minimax"]}}}],
     ])
   })
 
