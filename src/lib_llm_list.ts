@@ -189,7 +189,7 @@ export function llm_list_models({
   stdio_write_stdout_linefeed(table.toString())
 
   tell_info(`This is a total of ${llm_model_details.length} models.`)
-  tell_info("AAII is the Artificial Analysis Intelligence Index, version 4.3.2.")
+  tell_info("AAII is the Artificial Analysis Intelligence Index, version 5.0.")
   tell_info("Prices are per million tokens; READ is the prompt-cache read price.")
   tell_info("A request whose input is over BREAKPOINT tokens pays higher prices than INPUT, OUTPUT and READ.")
   tell_info("CODING weights the prices as a coding-agent session spends them, mostly on cache reads.")

@@ -212,6 +212,7 @@ describe("llm_list_models", () => {
     )
     expect(scored).toContain(" 37 ")
     expect(scored).not.toContain(" 44 ")
+    expect(notes()).toContain("Intelligence Index, version 5.0.")
 
     const table = render({model: {...detail, aaii_4_3_2: 44, aaii_5_0: undefined}, loaded: undefined})
     const column = list_line(table, "NAME").indexOf("AAII") + "AAII".length - 1
