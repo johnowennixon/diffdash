@@ -16,6 +16,9 @@ export const ansi_blue: AnsiColourizer = (message: string): string => ansis.blue
 export const ansi_magenta: AnsiColourizer = (message: string): string => ansis.magentaBright(message)
 export const ansi_grey: AnsiColourizer = (message: string): string => ansis.gray(message)
 
+// The basic sixteen colours have no orange, so this is the 256-colour palette’s, which needs no truecolour support
+export const ansi_orange: AnsiColourizer = (message: string): string => ansis.fg(208)(message)
+
 export function ansi_boolean(bool: boolean): AnsiColourizer {
   return bool ? ansi_green : ansi_red
 }

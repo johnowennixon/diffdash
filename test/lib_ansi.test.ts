@@ -1,6 +1,6 @@
 import {describe, expect, test} from "#test-harness"
 
-import {ansi_boolean, ansi_green, ansi_normal, ansi_red, ansi_strip} from "../src/lib_ansi.js"
+import {ansi_boolean, ansi_green, ansi_normal, ansi_orange, ansi_red, ansi_strip} from "../src/lib_ansi.js"
 import {ESC} from "../src/lib_char_control.js"
 
 describe("ansi_normal", () => {
@@ -52,5 +52,11 @@ describe("ansi_strip", () => {
 
   test("measures a coloured string at its visible width", () => {
     expect(ansi_strip(ansi_green("abc")).length).toBe(3)
+  })
+})
+
+describe("ansi_orange", () => {
+  test("keeps the message intact once its colour is stripped", () => {
+    expect(ansi_strip(ansi_orange("gitlab"))).toBe("gitlab")
   })
 })
