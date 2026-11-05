@@ -1,0 +1,1 @@
+Checks if the standard output or error streams are interactive terminals. Provides the number of columns available for the output streams if they are terminals. Does nothing else beyond these simple checks.

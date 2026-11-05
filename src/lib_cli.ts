@@ -1,10 +1,30 @@
-import type {ArgumentGroup, ArgumentOptions, ArgumentParserOptions, MutuallyExclusiveGroup, Namespace} from "argparse"
+import type {
+  ArgumentGroup,
+  ArgumentOptions,
+  ArgumentParserOptions,
+  HelpFormatterOptions,
+  MutuallyExclusiveGroup,
+  Namespace,
+} from "argparse"
 import {ArgumentParser, HelpFormatter} from "argparse"
 
 import {LF} from "./lib_char_control.js"
 import {EMPTY} from "./lib_char_empty.js"
-import {ASTERISK, COMMA, DASH, PLUS, QUESTION, SPACE, UNDERSCORE} from "./lib_char_punctuation.js"
+import {
+  ASTERISK,
+  BACKSLASH,
+  COMMA,
+  DASH,
+  PLUS,
+  QUESTION,
+  QUOTE_DOUBLE,
+  QUOTE_SINGLE,
+  SPACE,
+  UNDERSCORE,
+} from "./lib_char_punctuation.js"
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
+import {env_get} from "./lib_env.js"
+import {stdio_tty_get_columns_stdout} from "./lib_stdio_tty.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 import type {TypeInferExpand} from "./lib_type_infer.js"
 
@@ -387,17 +407,120 @@ type CliFillText = (text: string, width: number, indent: string) => string
 // its RawDescriptionHelpFormatter overrides in the same way, to keep the width and indent it chooses
 const cli_fill_text_base = (HelpFormatter.prototype as unknown as {_fill_text: CliFillText})._fill_text
 
+// The width assumed when help is not going to a terminal, such as when it is piped
+const CLI_HELP_COLUMNS_FALLBACK = 160
+
+// argparse leaves this many columns unused at the right-hand edge
+const CLI_HELP_COLUMNS_MARGIN = 2
+
+// A continuation line is indented this much further than the line it continues
+const CLI_COMMAND_CONTINUATION_INDENT = SPACE + SPACE
+
+const CLI_COMMAND_CONTINUATION = SPACE + BACKSLASH
+
+export function cli_help_width_choose({
+  columns_env,
+  columns_tty,
+}: {
+  columns_env: string | null
+  columns_tty: number | undefined
+}): number {
+  // The same order as argparse’s own, which ends in 80 rather than in our fallback
+  const columns = Number(columns_env) || columns_tty || CLI_HELP_COLUMNS_FALLBACK
+  return columns - CLI_HELP_COLUMNS_MARGIN
+}
+
+function cli_help_width(): number {
+  return cli_help_width_choose({columns_env: env_get("COLUMNS"), columns_tty: stdio_tty_get_columns_stdout()})
+}
+
+export function cli_split_command(command: string): Array<string> {
+  // Splits at runs of spaces outside quotes, so a quoted argument such as ‘'SELECT 1'’ stays one word
+  const words: Array<string> = []
+  let word = EMPTY
+  let quote: string | undefined
+  let escaped = false
+
+  for (const char of command) {
+    if (escaped) {
+      word += char
+      escaped = false
+    } else if (quote !== undefined) {
+      word += char
+      if (char === quote) {
+        quote = undefined
+      }
+    } else if (char === BACKSLASH) {
+      word += char
+      escaped = true
+    } else if (char === QUOTE_SINGLE || char === QUOTE_DOUBLE) {
+      word += char
+      quote = char
+    } else if (char === SPACE) {
+      if (word !== EMPTY) {
+        words.push(word)
+        word = EMPTY
+      }
+    } else {
+      word += char
+    }
+  }
+
+  if (word !== EMPTY) {
+    words.push(word)
+  }
+
+  return words
+}
+
+export function cli_wrap_command({line, width}: {line: string; width: number}): Array<string> {
+  // A command wider than the width is broken between words into shell continuations, each ending in a
+  // backslash, so that it still copies and runs as one command. A single word too wide stays whole.
+  if (line.length <= width) {
+    return [line]
+  }
+
+  const command = line.trimStart()
+  const leading = line.slice(0, line.length - command.length)
+  const words = cli_split_command(command)
+  const lines: Array<string> = []
+  let current = leading + (words[0] ?? EMPTY)
+
+  for (const [index, word] of words.entries()) {
+    if (index === 0) {
+      continue
+    }
+
+    // Every line but the last must leave room for the continuation
+    const reserve = index === words.length - 1 ? 0 : CLI_COMMAND_CONTINUATION.length
+
+    if (current.length + SPACE.length + word.length + reserve <= width) {
+      current += SPACE + word
+    } else {
+      lines.push(current + CLI_COMMAND_CONTINUATION)
+      current = leading + CLI_COMMAND_CONTINUATION_INDENT + word
+    }
+  }
+
+  lines.push(current)
+
+  return lines
+}
+
 export function cli_fill_paragraphs({
   text,
+  width,
   indent,
   fill_prose,
 }: {
   text: string
+  width: number
   indent: string
   fill_prose: (prose: string) => string
 }): string {
   // Blank lines separate paragraphs, and a line starting with whitespace (such as an example) is kept as
-  // written. Every other run of lines is joined and wrapped.
+  // written unless it is wider than the width, when it is wrapped as a command. Every other run of lines is
+  // joined and wrapped as prose.
   const parts: Array<string> = []
   let prose: Array<string> = []
 
@@ -416,7 +539,7 @@ export function cli_fill_paragraphs({
       }
     } else if (/^\s/.test(line)) {
       cli_fill_paragraphs_flush()
-      parts.push(indent + line.trimEnd())
+      parts.push(...cli_wrap_command({line: indent + line.trimEnd(), width}))
     } else {
       prose.push(line.trim())
     }
@@ -432,9 +555,13 @@ export function cli_fill_paragraphs({
 }
 
 class CliHelpFormatter extends HelpFormatter {
+  constructor(options: HelpFormatterOptions) {
+    super({...options, width: options.width ?? cli_help_width()})
+  }
+
   _fill_text(text: string, width: number, indent: string): string {
     const fill_prose = (prose: string): string => cli_fill_text_base.call(this, prose, width, indent)
-    return cli_fill_paragraphs({text, indent, fill_prose})
+    return cli_fill_paragraphs({text, width, indent, fill_prose})
   }
 }
 

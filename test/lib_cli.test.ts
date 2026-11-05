@@ -7,6 +7,7 @@ import {
   cli_boolean_always,
   cli_boolean_default,
   cli_fill_paragraphs,
+  cli_help_width_choose,
   cli_integer_default,
   cli_list_append_optional,
   cli_list_positional,
@@ -14,10 +15,12 @@ import {
   cli_make_argument_parser,
   cli_meg_optional,
   cli_meg_required,
+  cli_split_command,
   cli_string_default,
   cli_string_optional,
   cli_string_positional_required,
   cli_string_required,
+  cli_wrap_command,
 } from "../src/lib_cli.js"
 
 describe("cli_string_optional", () => {
@@ -300,20 +303,121 @@ function fill_prose(prose: string): string {
 
 describe("cli_fill_paragraphs", () => {
   test("joins a run of prose lines and fills it as one paragraph", () => {
-    expect(cli_fill_paragraphs({text: "one\ntwo", indent: "", fill_prose})).toBe("<one two>")
+    expect(cli_fill_paragraphs({text: "one\ntwo", width: 80, indent: "", fill_prose})).toBe("<one two>")
   })
 
   test("separates paragraphs with a single blank line, however many were written", () => {
-    expect(cli_fill_paragraphs({text: "one\n\n\n\ntwo", indent: "", fill_prose})).toBe("<one>\n\n<two>")
+    expect(cli_fill_paragraphs({text: "one\n\n\n\ntwo", width: 80, indent: "", fill_prose})).toBe("<one>\n\n<two>")
   })
 
   test("keeps indented lines as written, behind the section indent", () => {
     const text = "Examples:\n  prog --alpha\n  prog --beta"
-    expect(cli_fill_paragraphs({text, indent: "  ", fill_prose})).toBe("<Examples:>\n    prog --alpha\n    prog --beta")
+    expect(cli_fill_paragraphs({text, width: 80, indent: "  ", fill_prose})).toBe(
+      "<Examples:>\n    prog --alpha\n    prog --beta",
+    )
   })
 
   test("drops blank lines at either end", () => {
-    expect(cli_fill_paragraphs({text: "\n\none\n\n", indent: "", fill_prose})).toBe("<one>")
+    expect(cli_fill_paragraphs({text: "\n\none\n\n", width: 80, indent: "", fill_prose})).toBe("<one>")
+  })
+
+  test("wraps an indented line wider than the width as a command, counting the section indent", () => {
+    const text = "  prog --alpha --beta"
+    expect(cli_fill_paragraphs({text, width: 20, indent: "  ", fill_prose})).toBe("    prog --alpha \\\n      --beta")
+  })
+})
+
+describe("cli_split_command", () => {
+  test("splits at runs of spaces", () => {
+    expect(cli_split_command("prog  --alpha   one")).toEqual(["prog", "--alpha", "one"])
+  })
+
+  test("keeps single and double quoted arguments whole", () => {
+    expect(cli_split_command(`prog --sql 'SELECT 1' --name "a b"`)).toEqual([
+      "prog",
+      "--sql",
+      "'SELECT 1'",
+      "--name",
+      '"a b"',
+    ])
+  })
+
+  test("keeps a quote of the other kind inside a quoted argument", () => {
+    expect(cli_split_command(`prog --parameter "'VALUE ONE'" --next`)).toEqual([
+      "prog",
+      "--parameter",
+      `"'VALUE ONE'"`,
+      "--next",
+    ])
+  })
+
+  test("keeps a backslash-escaped space inside its word", () => {
+    expect(cli_split_command(String.raw`prog a\ b c`)).toEqual(["prog", String.raw`a\ b`, "c"])
+  })
+
+  test("keeps a quoted command substitution whole", () => {
+    expect(cli_split_command(`eval "$(prog --do-output A B)"`)).toEqual(["eval", `"$(prog --do-output A B)"`])
+  })
+})
+
+describe("cli_wrap_command", () => {
+  test("leaves a line that fits unchanged, including one exactly the width", () => {
+    expect(cli_wrap_command({line: "  prog --alpha", width: 14})).toEqual(["  prog --alpha"])
+  })
+
+  test("breaks a wide line into continuations indented two spaces further", () => {
+    expect(cli_wrap_command({line: "  prog --alpha one --beta two", width: 20})).toEqual([
+      "  prog --alpha one \\",
+      "    --beta two",
+    ])
+  })
+
+  test("leaves room for the backslash on every line but the last", () => {
+    // ‘prog --alpha --beta’ is exactly 19 wide, so ‘--beta’ fits only on the last line
+    expect(cli_wrap_command({line: "prog --alpha --beta", width: 18})).toEqual(["prog --alpha \\", "  --beta"])
+    expect(cli_wrap_command({line: "prog --alpha --beta --gamma", width: 19})).toEqual([
+      "prog --alpha \\",
+      "  --beta --gamma",
+    ])
+  })
+
+  test("keeps every line within the width when every word fits", () => {
+    const line = "  prog --one alpha --two beta --three gamma --four delta --five epsilon"
+    for (const wrapped of cli_wrap_command({line, width: 24})) {
+      expect(wrapped.length).toBeLessThanOrEqual(24)
+    }
+  })
+
+  test("never breaks inside a quoted argument", () => {
+    expect(cli_wrap_command({line: "prog --sql 'SELECT COUNT(*) FROM tickets'", width: 30})).toEqual([
+      "prog --sql \\",
+      "  'SELECT COUNT(*) FROM tickets'",
+    ])
+  })
+
+  test("leaves a single word wider than the width whole", () => {
+    expect(cli_wrap_command({line: "prog --a-very-long-option-name", width: 10})).toEqual([
+      "prog \\",
+      "  --a-very-long-option-name",
+    ])
+  })
+})
+
+describe("cli_help_width_choose", () => {
+  test("prefers the COLUMNS environment variable, less argparse’s margin", () => {
+    expect(cli_help_width_choose({columns_env: "100", columns_tty: 120})).toBe(98)
+  })
+
+  test("falls back to the terminal’s own width", () => {
+    expect(cli_help_width_choose({columns_env: null, columns_tty: 120})).toBe(118)
+  })
+
+  test("assumes 160 columns when help is not going to a terminal", () => {
+    expect(cli_help_width_choose({columns_env: null, columns_tty: undefined})).toBe(158)
+  })
+
+  test("ignores a COLUMNS value that is not a number", () => {
+    expect(cli_help_width_choose({columns_env: "wide", columns_tty: undefined})).toBe(158)
   })
 })
 
@@ -363,8 +467,8 @@ Examples:
     )
   })
 
-  test("keeps an indented example line whole, however long", () => {
-    expect(make_help()).toContain("\n  demo --do-alpha --with-a-very-long-option-that-must-never-be-wrapped\n")
+  test("wraps an indented example line wider than the terminal, keeping a too-long word whole", () => {
+    expect(make_help()).toContain("\n  demo --do-alpha \\\n    --with-a-very-long-option-that-must-never-be-wrapped\n")
   })
 
   test("puts the epilogue after the group sections", () => {
