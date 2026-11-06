@@ -18,6 +18,7 @@ const HOUR_MILLISECONDS = 3_600_000
 
 const MINUTE_MILLISECONDS = 60_000
 
+// eslint-disable-next-line sonarjs/regex-complexity -- splitting the ISO 8601 form would make it harder to read
 const INPUT_DATETIME_PATTERN = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?(Z|[+-]\d{2}:\d{2})?)?$/
 
 const INPUT_TIME_PATTERN = /^(\d{2}):(\d{2})(?::(\d{2}))?$/

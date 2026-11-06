@@ -405,6 +405,7 @@ type CliFillText = (text: string, width: number, indent: string) => string
 
 // argparse publishes no hook for reflowing paragraphs, so this borrows its own filler, the method that
 // its RawDescriptionHelpFormatter overrides in the same way, to keep the width and indent it chooses
+// eslint-disable-next-line no-underscore-dangle -- the name is argparse’s
 const cli_fill_text_base = (HelpFormatter.prototype as unknown as {_fill_text: CliFillText})._fill_text
 
 // The width assumed when help is not going to a terminal, such as when it is piped
@@ -425,7 +426,9 @@ export function cli_help_width_choose({
   columns_env: string | null
   columns_tty: number | undefined
 }): number {
-  // The same order as argparse’s own, which ends in 80 rather than in our fallback
+  // The same order as argparse’s own, which ends in 80 rather than in our fallback. A zero or an unreadable
+  // ‘COLUMNS’ falls through to the next choice, as it does there.
+  // eslint-disable-next-line @typescript-eslint/strict-boolean-expressions -- the falling through is the point
   const columns = Number(columns_env) || columns_tty || CLI_HELP_COLUMNS_FALLBACK
   return columns - CLI_HELP_COLUMNS_MARGIN
 }
@@ -450,6 +453,7 @@ export function cli_split_command(command: string): Array<string> {
       if (char === quote) {
         quote = undefined
       }
+      // eslint-disable-next-line unicorn/prefer-switch -- the first two tests are on the state, not on the character
     } else if (char === BACKSLASH) {
       word += char
       escaped = true
@@ -559,6 +563,7 @@ class CliHelpFormatter extends HelpFormatter {
     super({...options, width: options.width ?? cli_help_width()})
   }
 
+  // eslint-disable-next-line unicorn/prefer-private-class-fields -- this overrides argparse’s own method
   _fill_text(text: string, width: number, indent: string): string {
     const fill_prose = (prose: string): string => cli_fill_text_base.call(this, prose, width, indent)
     return cli_fill_paragraphs({text, width, indent, fill_prose})

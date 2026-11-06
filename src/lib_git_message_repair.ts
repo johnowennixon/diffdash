@@ -207,7 +207,7 @@ function git_message_repair_bullet_full_stops({
   lines: Array<string>
   repairs: GitMessageRepairs
 }): void {
-  const bullet_indices = lines.flatMap((line, index) => (index >= 2 && line.startsWith(BULLET_PREFIX) ? [index] : []))
+  const bullet_indices = lines.flatMap((line, index) => (index >= 2 && line.startsWith(BULLET_PREFIX) ? index : []))
 
   const bullet_texts = bullet_indices.map((index) => (lines[index] ?? EMPTY).slice(BULLET_PREFIX.length))
 

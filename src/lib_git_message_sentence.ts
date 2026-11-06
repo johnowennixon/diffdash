@@ -77,25 +77,34 @@ function git_message_sentence_quotes_step({
   const before = text.charAt(index - 1)
   const after = text.charAt(index + 1)
 
-  if (char === QUOTE_DOUBLE) {
-    quotes.double_straight = !quotes.double_straight
-  } else if (char === LEFT_DOUBLE_QUOTATION_MARK) {
-    quotes.double_smart++
-  } else if (char === RIGHT_DOUBLE_QUOTATION_MARK) {
-    quotes.double_smart = Math.max(0, quotes.double_smart - 1)
-  } else if (char === QUOTE_SINGLE || char === LEFT_SINGLE_QUOTATION_MARK || char === RIGHT_SINGLE_QUOTATION_MARK) {
-    if (quotes.single) {
-      if (char !== LEFT_SINGLE_QUOTATION_MARK && before !== SPACE && !WORD_CHAR_REGEXP.test(after)) {
-        quotes.single = false
+  switch (char) {
+    case QUOTE_DOUBLE:
+      quotes.double_straight = !quotes.double_straight
+      break
+    case LEFT_DOUBLE_QUOTATION_MARK:
+      quotes.double_smart++
+      break
+    case RIGHT_DOUBLE_QUOTATION_MARK:
+      quotes.double_smart = Math.max(0, quotes.double_smart - 1)
+      break
+    case QUOTE_SINGLE:
+    case LEFT_SINGLE_QUOTATION_MARK:
+    case RIGHT_SINGLE_QUOTATION_MARK:
+      if (quotes.single) {
+        if (char !== LEFT_SINGLE_QUOTATION_MARK && before !== SPACE && !WORD_CHAR_REGEXP.test(after)) {
+          quotes.single = false
+        }
+      } else if (
+        char !== RIGHT_SINGLE_QUOTATION_MARK &&
+        SENTENCE_QUOTE_OPENER_BEFORE.includes(before) &&
+        after !== EMPTY &&
+        after !== SPACE
+      ) {
+        quotes.single = true
       }
-    } else if (
-      char !== RIGHT_SINGLE_QUOTATION_MARK &&
-      SENTENCE_QUOTE_OPENER_BEFORE.includes(before) &&
-      after !== EMPTY &&
-      after !== SPACE
-    ) {
-      quotes.single = true
-    }
+      break
+    default:
+      break
   }
 }
 

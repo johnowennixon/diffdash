@@ -65,6 +65,7 @@ describe("secret_check_identify", () => {
 })
 
 // Assembled from pieces so that no webhook-shaped literal appears in the source for a push scanner to flag
+// eslint-disable-next-line unicorn/no-useless-concat -- the split is the point, as above
 const SLACK_WEBHOOK_PREFIX = "https://hooks.slack" + ".com/services/"
 const SLACK_WEBHOOK_PATH = ["T" + "0".repeat(10), "B" + "0".repeat(10), "x".repeat(24)].join("/")
 

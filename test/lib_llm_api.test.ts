@@ -30,7 +30,7 @@ describe("llm_api_get_concurrency", () => {
     for (const llm_api_code of llm_api_codes) {
       const concurrency = llm_api_get_concurrency(llm_api_code)
 
-      expect(Number.isInteger(concurrency)).toBe(true)
+      expect(Number.isSafeInteger(concurrency)).toBe(true)
       expect(concurrency).toBeGreaterThanOrEqual(1)
     }
   })

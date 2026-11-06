@@ -23,7 +23,7 @@ export const git_message_schema = z.object({
     .describe("At least one and at most five sentences, never none, giving more information about the changes."),
 })
 
-export type GitMessageSchema = z.TypeOf<typeof git_message_schema>
+export type GitMessageSchema = z.infer<typeof git_message_schema>
 
 export function git_message_schema_format(git_message_object: GitMessageSchema): string {
   return [

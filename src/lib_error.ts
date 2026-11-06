@@ -2,7 +2,7 @@ import {abort_with_error} from "./lib_abort.js"
 import {LF} from "./lib_char_control.js"
 
 export function error_ignore(_error: Error): void {
-  /* intentionally left empty */
+  // intentionally left empty
 }
 
 export function error_console(error: Error): void {
