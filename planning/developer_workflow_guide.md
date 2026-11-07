@@ -88,9 +88,9 @@ The local trunk is unreachable from inside the worktree, so treat `origin/master
 
 If you are in a worktree, you should not attempt to link the local binaries into the PATH or expect them to be on the PATH.  Any binary in package.json that you invoke without a path will runs the main checkout’s compiled code, so it does not exercise your edits. Never run `jn_node_bin.js --do-link` or `--do-shim` from a worktree - that would repoint the shared shims at the worktree’s dist and break the main checkout and every other session.
 
-### Do not try to keep the subsets in sync
+### Syncing the subsets waits for the main checkout
 
-If you are in a worktree, you will be unable to keep your changes in sync with other subsets. Command `jn_subsets_typescript.js` acts on the normal checkouts, not within worktrees.
+If you are in a worktree, `jn_subsets_typescript.js` copies from the main checkout, not from the worktree, so a sync carries your work only after it is pushed and the user has pulled the main checkout. Git operations in the main checkout are refused from a worktree session, but each subset is a repository of its own and can be committed there.
 
 ### There is no need to rebuild memory
 
