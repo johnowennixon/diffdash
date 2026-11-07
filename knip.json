@@ -4,5 +4,6 @@
   "ignore": [],
   "ignoreBinaries": ["docbot"],
   "ignoreDependencies": [],
-  "exclude": ["exports", "types"]
+  "exclude": ["exports", "types"],
+  "treatConfigHintsAsErrors": true
 }
