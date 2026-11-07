@@ -18,6 +18,7 @@ import {LF} from "./lib_char_control.js"
 import {EMPTY} from "./lib_char_empty.js"
 import {SPACE} from "./lib_char_punctuation.js"
 import {debug_channels, debug_inspect} from "./lib_debug.js"
+import {enabled_from_env} from "./lib_enabled.js"
 import {file_io_read_text} from "./lib_file_io.js"
 import {file_path_join} from "./lib_file_path.js"
 import {file_sync_remove_file} from "./lib_file_sync.js"
@@ -72,6 +73,37 @@ export function child_timeout_seconds(seconds: number): number {
 
 function child_is_debug_input(options: ChildOptions): boolean {
   return debug_channels.child_input || (options.debug !== undefined && options.debug)
+}
+
+// Callers put secrets in a child’s environment on purpose, to keep them off its command line, and most pass the
+// whole parent environment along with them, so debug output must not print those values.
+
+const CHILD_ENV_REDACTED = "REDACTED"
+
+// Names that hold a secret but contain none of the words in the pattern below
+const CHILD_ENV_SECRET_NAMES: ReadonlySet<string> = new Set(["SLACK_WEBHOOK_URL"])
+
+const CHILD_ENV_SECRET_PATTERN = /AUTH|COOKIE|CREDENTIAL|KEY|PASS|PWD|SECRET|SESSION|TOKEN/i
+
+// Shows the values as they are, for the rare case where the value itself is what needs checking
+const child_env_unredacted: boolean = enabled_from_env("lib_child_env_unredacted")
+
+export function child_env_is_secret_name(name: string): boolean {
+  return CHILD_ENV_SECRET_NAMES.has(name) || CHILD_ENV_SECRET_PATTERN.test(name)
+}
+
+export function child_env_redact(env: ChildEnv): ChildEnv {
+  const redacted: ChildEnv = {}
+
+  for (const [name, value] of Object.entries(env)) {
+    redacted[name] = child_env_is_secret_name(name) ? CHILD_ENV_REDACTED : value
+  }
+
+  return redacted
+}
+
+function child_env_for_debug(env: ChildEnv | undefined): ChildEnv | undefined {
+  return env === undefined || child_env_unredacted ? env : child_env_redact(env)
 }
 
 // Two pipes cannot preserve the order in which the child wrote to stdout and stderr, because each is
@@ -163,7 +195,7 @@ export function child_run_generic_result(argu: ArgUnion, options: ChildOptions):
   if (child_is_debug_input(options)) {
     debug_inspect(args)
     debug_inspect(argv)
-    debug_inspect(spawn_sync_options)
+    debug_inspect({...spawn_sync_options, env: child_env_for_debug(env)})
   }
 
   const command: string = shell ? arg_convert_to_string(argu) : assert_type_string(argv[0])
@@ -262,7 +294,7 @@ export function child_run_output_promise(
 
     if (child_is_debug_input(options)) {
       debug_inspect(argv)
-      debug_inspect(exec_file_options)
+      debug_inspect({...exec_file_options, env: child_env_for_debug(env)})
     }
 
     const file = assert_type_string(argv[0])

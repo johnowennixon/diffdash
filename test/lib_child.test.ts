@@ -2,15 +2,99 @@ import {closeSync, mkdtempSync, openSync, readFileSync, rmSync} from "node:fs"
 import {tmpdir} from "node:os"
 import {join} from "node:path"
 
-import {describe, expect, test} from "#test-harness"
+import {afterAll, beforeAll, beforeEach, describe, expect, spyOn, test} from "#test-harness"
 
+import type {ChildEnv} from "../src/lib_child.js"
 import {
+  child_env_is_secret_name,
+  child_env_redact,
   child_result_timed_out,
   child_run_console,
   child_run_output_promise,
   child_run_output_result,
   child_timeout_seconds,
 } from "../src/lib_child.js"
+import * as debug from "../src/lib_debug.js"
+import {env_get} from "../src/lib_env.js"
+import {inspect_obj_to_string} from "../src/lib_inspect.js"
+
+describe("child_env_is_secret_name", () => {
+  test("takes a name holding a secret word, in any case, as secret", () => {
+    for (const name of ["MYSQL_PWD", "PGPASSWORD", "GITLAB_TOKEN", "STRIPE_SECRET_KEY", "db_pass", "ApiKey"]) {
+      expect(child_env_is_secret_name(name)).toBe(true)
+    }
+  })
+
+  test("takes a listed name as secret although it holds no secret word", () => {
+    expect(child_env_is_secret_name("SLACK_WEBHOOK_URL")).toBe(true)
+  })
+
+  test("takes an ordinary name as not secret", () => {
+    for (const name of ["PATH", "HOME", "LANG", "NODE_ENV"]) {
+      expect(child_env_is_secret_name(name)).toBe(false)
+    }
+  })
+})
+
+describe("child_env_redact", () => {
+  test("replaces the values of secret names and keeps the rest", () => {
+    const env: ChildEnv = {PATH: "/usr/bin", MYSQL_PWD: "synthetic-password", SLACK_WEBHOOK_URL: "synthetic-hook"}
+
+    expect(child_env_redact(env)).toEqual({PATH: "/usr/bin", MYSQL_PWD: "REDACTED", SLACK_WEBHOOK_URL: "REDACTED"})
+  })
+
+  test("leaves the given environment unchanged", () => {
+    const env: ChildEnv = {GITLAB_TOKEN: "synthetic-token"}
+
+    child_env_redact(env)
+
+    expect(env).toEqual({GITLAB_TOKEN: "synthetic-token"})
+  })
+})
+
+describe("debug output of the child’s input", () => {
+  const SECRET = "synthetic-secret-value-for-test"
+  const ORDINARY = "synthetic-ordinary-value-for-test"
+
+  const env: ChildEnv = {PATH: env_get("PATH") ?? "", JN_TEST_ORDINARY: ORDINARY, JN_TEST_TOKEN: SECRET}
+
+  const inspected: Array<string> = []
+
+  let inspect_spy: ReturnType<typeof spyOn>
+
+  beforeAll(() => {
+    inspect_spy = spyOn(debug, "debug_inspect").mockImplementation((obj: unknown) => {
+      inspected.push(inspect_obj_to_string(obj))
+    })
+  })
+
+  afterAll(() => {
+    inspect_spy.mockRestore()
+  })
+
+  beforeEach(() => {
+    inspected.length = 0
+  })
+
+  // The ordinary value shows that the environment was printed at all, so the absence of the secret means something
+  function inspected_includes(text: string): boolean {
+    return inspected.some((line) => line.includes(text))
+  }
+
+  test("redacts a secret value from the synchronous runner", () => {
+    child_run_output_result(["true"], {debug: true, env})
+
+    expect(inspected_includes(ORDINARY)).toBe(true)
+    expect(inspected_includes(SECRET)).toBe(false)
+  })
+
+  test("redacts a secret value from the asynchronous runner", async () => {
+    await child_run_output_promise(["true"], {debug: true, env})
+
+    expect(inspected_includes(ORDINARY)).toBe(true)
+    expect(inspected_includes(SECRET)).toBe(false)
+  })
+})
 
 describe("child_run_output_promise", () => {
   test("runs to completion when no timeout is given", async () => {
