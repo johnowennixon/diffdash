@@ -87,7 +87,7 @@ The local trunk is unreachable from inside the worktree, so treat `origin/master
 
 ### Scripts on the PATH are not from this checkout
 
-If you are in a worktree, you should not attempt to link the local binaries into the PATH or expect them to be on the PATH.  Any binary in package.json that you invoke without a path will runs the main checkout’s compiled code, so it does not exercise your edits. Never run `jn_node_bin.js --do-link` or `--do-shim` from a worktree - that would repoint the shared shims at the worktree’s dist and break the main checkout and every other session.
+If you are in a worktree, you should not attempt to link the local binaries into the PATH or expect them to be on the PATH.  Any binary in package.json that you invoke without a path will run the main checkout’s compiled code, so it does not exercise your edits. Never run `jn_node_bin.js --do-link` or `--do-shim` from a worktree - that would repoint the shared shims at the worktree’s dist and break the main checkout and every other session.
 
 ### Syncing the subsets waits for the main checkout
 
@@ -95,7 +95,7 @@ If you are in a worktree, `jn_subsets_typescript.js` copies from the main checko
 
 ### There is no need to rebuild memory
 
-If you are in a worktree, there is not need to rebuild `source_files.md` and memory files (like project `CLAUDE.md` and `AGENTS.md`) using `jn_agent_repo.js --do-build-memory` as these files will not persist.
+If you are in a worktree, there is no need to rebuild `source_files.md` and memory files (like project `CLAUDE.md` and `AGENTS.md`) using `jn_agent_repo.js --do-build-memory` as these files will not persist.
 
 ### Keep the user informed of the worktree status
 
