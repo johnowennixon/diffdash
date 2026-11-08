@@ -23,6 +23,7 @@
 
 * Tests live under `test/`, one file per module, named after the module with a `.test.ts` suffix, and import the runner from `#test-harness` rather than from `bun:test` directly.
 * A check on the whole repository rather than on one module, such as `repo_source_scan.test.ts`, goes in a file named after no module. `jn_imports.js` treats a test named after a module as part of that module, so pruning an unused library also prunes its test, while a test named after no module is kept and keeps every library it imports.
+* A helper module shared by several test files is named `fixture_<topic>.ts`, and its exports carry the full `fixture_<topic>_` prefix. It takes a plain `.ts` name and never `.test.ts`, because Vitest fails a matched file that holds no test suite, and the suffix would mark it as the tests of a module that does not exist.
 * A test run must print nothing but the runner’s own summary. Any line that reaches the terminal during the run is a leak to be fixed, not noise to be tolerated, because a passing run has to be visibly a passing run.
 * Code under test that reports through `lib_tell` will print unless the test silences it. Silence exactly the functions the code triggers by spying on the module namespace with `tell_nowhere` as the implementation, set up in `beforeAll` and restored in `afterAll`:
 
