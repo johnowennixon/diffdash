@@ -63,7 +63,9 @@ If you alter any documentation, please mention this in your summary.
 
 ## Worktrees
 
-A coding agent session is often isolated in a worktree under `.claude/worktrees/<name>`, on its own branch, while `master` stays checked out in the main checkout.
+A coding agent session is often isolated in a worktree under `.claude/worktrees/<name>`, made by its harness, on its own branch, while `master` stays checked out in the main checkout. The subsections below describe that kind.
+
+A worktree the agent makes itself at the user’s request, under `.worktrees/<name>`, from a session started in the main checkout, is different. The session is not confined to it, so after pushing it can pull the main checkout itself, rebuild memory there, and run the subset sync. The push procedure below still applies to it.
 
 ### Knowing which branch you are on
 
