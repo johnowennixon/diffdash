@@ -104,13 +104,13 @@ Never run `jn_node_bin.js --do-link` or `--do-shim` from a worktree - that would
 
 ### Pushing from a worktree
 
-With `push.default` set to `current`, a plain `git push` sends the worktree’s branch to a remote branch of its own name rather than to `master`, even though the branch tracks `origin/master`. So treat `origin/master` as the trunk, and rebase from and push to that.
+With `push.default` set to `simple`, a plain `git push` from the worktree refuses, because the branch tracks `origin/master` under another name. So treat `origin/master` as the trunk, rebase from it, and push to it with an explicit refspec.
 
 * Do not try to move the local `master` from inside the worktree. `checkout`, `branch -f`, and a fetch or push into the repository itself all refuse, because the main checkout has `master` checked out. `git update-ref` does move it, but leaves the main checkout’s index and working tree on the old commit, so it shows your changes reversed as staged edits.
 * Rebase onto `origin/master` rather than the local `master`, which is often behind. Execute `git fetch origin`, then `git rebase origin/master`. This is what makes the later push a fast-forward.
 * Re-run the lint, build, and test chain after rebasing and before pushing. The rebased tree combines your commits with trunk commits that have never been tested alongside them.
 * Push with an explicit refspec: `git push --no-verify origin HEAD:master`. The `--no-verify` is right here only because the chain has just been run on these exact commits; without that, let the hook run.
-* Do not push with `diffdash`. Its `--auto-push` can push the branch itself to `origin` as a new remote branch, and still reports “Changes pushed successfully”. Commit with `diffdash --non-interactive --auto-commit --disable-push`, then push by hand with the refspec above.
+* Do not push with `diffdash`. Its `--auto-push` makes a plain push, which refuses here for the reason above. Commit with `diffdash --non-interactive --auto-commit --disable-push`, then push by hand with the refspec above.
 * Confirm where a push landed by reading the refs rather than believing the success message, using `git for-each-ref refs/remotes/origin`. Check that `refs/remotes/origin/master` has actually moved to your commit.
 * Pushing to `origin` leaves the main checkout’s `master` behind, so bring it up to date with `git -C <main checkout> pull --ff-only`. Git refuses when the main checkout holds an uncommitted edit to a file the pull would change, or commits of its own that are not on `origin`. If it refuses, leave the main checkout alone: report the blocking files or commits, and put off the subset sync and the memory rebuild below until the user says the main checkout is clear.
 
