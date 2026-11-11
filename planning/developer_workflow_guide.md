@@ -134,11 +134,12 @@ At the end of every turn, end your work summary with the worktree’s path, and 
 
 ### Worktrees made by Claude Code
 
-A session that Claude Code started inside a worktree under `.claude/worktrees/<name>` is on a branch named `worktree-<name>` and is confined to that worktree, which changes four things.
+A session that Claude Code started inside a worktree under `.claude/worktrees/<name>` is on a branch named `worktree-<name>` and is confined to that worktree, which changes five things.
 
 * The session-start `gitStatus` snapshot can report `Current branch: master`, because it is taken once and describes the main checkout, not the worktree. Never take branch identity from it.
 * Git operations in the main checkout are refused, including a command redirected there with `git -C`. So the session can not pull the main checkout, sync the subsets or rebuild memory: say in your summary that the main checkout now needs `git pull --ff-only`, and leave the rest to the user. Each subset is a repository of its own and can still be committed there.
 * Removing the worktree also deletes its branch, so commits not yet pushed are lost with it.
+* Claude Code copies the gitignored files that `.worktreeinclude` lists from the main checkout into the worktree, skipping symlinks. The list holds only `AGENTS.md`, which Claude Code loads as project memory, so the session starts with this guidance.
 * The worktree also starts without `node_modules`, so install them there as described under “Creating the worktree”.
 
 ## Miscellaneous
