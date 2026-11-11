@@ -40,3 +40,12 @@ export function file_is_executable(file_path: string): boolean {
     return false
   }
 }
+
+export function file_is_readable(file_path: string): boolean {
+  try {
+    fs.accessSync(file_path, fs.constants.R_OK)
+    return true
+  } catch {
+    return false
+  }
+}

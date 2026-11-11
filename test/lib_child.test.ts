@@ -1,4 +1,4 @@
-import {closeSync, mkdtempSync, openSync, readFileSync, rmSync} from "node:fs"
+import {closeSync, existsSync, mkdtempSync, openSync, readFileSync, rmSync} from "node:fs"
 import {tmpdir} from "node:os"
 import {join} from "node:path"
 
@@ -12,6 +12,7 @@ import {
   child_run_console,
   child_run_output_promise,
   child_run_output_result,
+  child_spawn_detached,
   child_timeout_seconds,
 } from "../src/lib_child.js"
 import * as debug from "../src/lib_debug.js"
@@ -187,6 +188,25 @@ describe("child_run_console", () => {
     }
 
     expect(readFileSync(file_path, "utf8")).toBe("one\ntwo\n")
+
+    rmSync(root, {recursive: true, force: true})
+  })
+})
+
+describe("child_spawn_detached", () => {
+  test("starts the program with its arguments and returns without waiting for it", async () => {
+    const root = mkdtempSync(join(tmpdir(), "lib-child-"))
+    const file_path = join(root, "argv.txt")
+
+    child_spawn_detached(["bash", "-c", 'sleep 0.2; printf "%s|" "$@" > "$0"', file_path, "one two", "three"])
+
+    expect(existsSync(file_path)).toBe(false)
+
+    for (let attempt = 0; attempt < 50 && !existsSync(file_path); attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+
+    expect(readFileSync(file_path, "utf8")).toBe("one two|three|")
 
     rmSync(root, {recursive: true, force: true})
   })

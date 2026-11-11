@@ -1,1 +1,1 @@
-Checks if a given path is a directory, file, socket, or executable. Handles errors gracefully by returning false if the check fails. Uses the filesystem to verify the type or permissions of the path.
+Checks on a file system path in a Node.js environment. Each check reports whether a path points to a directory, a regular file, a socket, or a symbolic link. Further checks report whether a path is executable or readable, and every check returns false when the path cannot be inspected.

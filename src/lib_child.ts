@@ -5,7 +5,7 @@ import type {
   SpawnSyncReturns,
   StdioOptions,
 } from "node:child_process"
-import {execFile, spawnSync} from "node:child_process"
+import {execFile, spawn, spawnSync} from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
 
@@ -254,6 +254,15 @@ export function child_run_console(argu: ArgUnion, options: ChildOptions): boolea
   const failed = child_result_failed(result)
 
   return !failed
+}
+
+// For starting a GUI program that outlives this one, so nothing is waited for or reported back
+export function child_spawn_detached(argv: ArgVector): void {
+  const [program, ...args] = argv
+
+  const child = spawn(assert_type_string(program), args, {detached: true, stdio: "ignore"})
+
+  child.unref()
 }
 
 export function child_run_output_result(argu: ArgUnion, options: ChildOptions): ChildResult {
