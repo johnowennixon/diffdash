@@ -9,12 +9,12 @@
     "url": "git+https://github.com/johnowennixon/diffdash.git"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=22"
   },
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": ">=24",
+      "version": ">=22",
       "onFail": "error"
     }
   },

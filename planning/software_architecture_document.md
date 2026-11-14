@@ -14,7 +14,7 @@
     * Extensibility: Support multiple LLM providers with a unified interface
     * Reliability: Handle errors gracefully and provide recovery suggestions
   * **Constraints:**
-    * Must operate in Node.js environment (v24+)
+    * Must operate in Node.js environment (v22+)
     * Must be written in TypeScript with strict type checking
     * Must adhere to coding style guidelines defined in planning/coding_style_guide.md
     * Must work with Git repositories using simple-git library
