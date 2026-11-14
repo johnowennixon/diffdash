@@ -118,7 +118,7 @@ Examples:
   diffdash --auto-add --auto-commit --auto-push
   diffdash --non-interactive --auto-commit --auto-push --add-issue ABC-123
   diffdash --disable-commit --llm-model claude-haiku-5.5-none
-  diffdash --llm-compare --llm-excludes deepseek gpt-5-mini
+  diffdash --llm-compare --llm-excludes deepseek gpt-5.6
   git commit -m "$(diffdash --just-output)"
 `
 
