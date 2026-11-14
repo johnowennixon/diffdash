@@ -226,18 +226,14 @@ describe("llm_model_get_details", () => {
     }
   })
 
-  test("pins the single-provider OpenRouter additions at their standing rates", () => {
-    const details = llm_model_get_details({llm_model_names: ["ling-3.0-flash@deepinfra", "mercury-2.5"]})
+  test("pins the single-provider OpenRouter addition at its standing rate", () => {
+    const details = llm_model_get_details({llm_model_names: ["ling-3.0-flash@deepinfra"]})
 
     expect(details.map((detail) => [detail.llm_model_code, detail.cents_input, detail.cents_output])).toEqual([
       ["inclusionai/ling-3.0-flash", 6, 18],
-      ["inception/mercury-2.5", 4, 15],
     ])
 
-    expect(details.map((detail) => detail.provider_options)).toEqual([
-      {openrouter: {provider: {only: ["deepinfra"]}}},
-      {openrouter: {provider: {only: ["inception"]}}},
-    ])
+    expect(details.map((detail) => detail.provider_options)).toEqual([{openrouter: {provider: {only: ["deepinfra"]}}}])
   })
 
   test("prices the October 2026 audit corrections at their pinned providers’ rates", () => {
@@ -372,7 +368,7 @@ describe("llm_model_get_details", () => {
         "claude-fable-5.1-high",
         "claude-opus-5.5-high",
         "gpt-6-astra-medium",
-        "mercury-2.5",
+        "ling-3.1-flash@novita",
         "mimo-v2.6-flash",
         "qwen3.8-max@alibaba",
       ],
