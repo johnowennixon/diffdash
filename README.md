@@ -21,7 +21,7 @@ A command-line tool to generate Git commit messages using AI.
 * Disable or auto-approve various stages
 * Option to output just the commit message for use in scripts
 * Configuration using standard API provider environment variables, or a config file
-* Uses the Vercel AI SDK (version 6)
+* Uses the Vercel AI SDK (version 7)
 * Substantially written using AI coding (Claude Code, Roo Code, and Amp Code)
 
 ## Installation from npmjs.com
@@ -37,9 +37,9 @@ In an October 2026 comparison, six models regenerated the commit messages for th
 This model was the cheapest of the six, wrote a valid message for every commit, and was among the most accurate.
 Its weakness is brevity, as it often gives a small change a single sentence of explanation.
 
-The most accurate model in that comparison was **deepseek-v4.1-flash** from DeepSeek, which was also the best at spotting genuine mistakes in a change.
+The most accurate model in that comparison was **deepseek-v4.1-flash-1017** from DeepSeek, which was also the best at spotting genuine mistakes in a change.
 It reasons by default, so it is slower, and DeepSeek charges double its normal rate at weekday peak times.
-Select it for a single run with `--llm-model deepseek-v4.1-flash`, in a configuration file with the `llm_model` key (see below), or for your environment by setting `DIFFDASH_LLM_MODEL`, and supply a `DEEPSEEK_API_KEY`.
+Select it for a single run with `--llm-model deepseek-v4.1-flash-1017`, in a configuration file with the `llm_model` key (see below), or for your environment by setting `DIFFDASH_LLM_MODEL`, and supply a `DEEPSEEK_API_KEY`.
 
 ## API Keys
 
@@ -55,10 +55,7 @@ export ANTHROPIC_API_KEY=your-api-key
 # For DeepSeek
 export DEEPSEEK_API_KEY=your-api-key
 
-# For Google Gemini
-export GEMINI_API_KEY=your-api-key
-
-# For OpenRouter (all other models)
+# For OpenRouter (all other models, including Google Gemini)
 export OPENROUTER_API_KEY=your-api-key
 ```
 
@@ -77,7 +74,7 @@ diffdash --auto-add --auto-commit
 # Fully automated workflow (stage, commit, and push without prompts)
 diffdash --auto-add --auto-commit --auto-push
 
-# Workflow suitable for agents (non-interative, commit and push)
+# Workflow suitable for agents (non-interactive, commit and push)
 diffdash --non-interactive --auto-commit --auto-push
 
 # Generate message for already staged changes only (won't stage any new changes)
@@ -191,7 +188,7 @@ For example:
     OPENAI_API_KEY: "sk-...",
   },
   language: "en-GB",
-  llm_model: "deepseek-v4.1-flash",
+  llm_model: "deepseek-v4.1-flash-1017",
   extra_prompts: [
     "Mention the Jira ticket number if one appears in the diff.",
   ],
