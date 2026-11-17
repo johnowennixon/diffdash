@@ -90,7 +90,7 @@ A new worktree has no `node_modules`, so it can not be linted, built or tested u
 
 ### Working in the worktree
 
-* Change into the worktree once, and stay there. In Claude Code the change carries over to later commands; in another harness, check with `pwd`.
+* Change into the worktree once, and stay there. In Claude Code the change carries over to later commands only when the worktree lies inside the directory the session started in. A session started elsewhere, such as `~/xyz`, is put back after every command and reports only “Shell cwd was reset”, so start each command with `cd <worktree> &&`. In another harness, check with `pwd`.
 * A command that changes directory outside the repository, such as into the session scratchpad, does not leave the shell there. Claude Code puts it back in the folder the session started in, which is the main checkout and not the worktree, and it reports this only as “Shell cwd was reset”. Run such a step in a subshell, `( cd <dir> && … )`, or change back into the worktree straight afterwards and confirm with `pwd`. Otherwise the next edit or commit lands in the main checkout.
 * Give every file path from the worktree’s root, `<repo>/.worktrees/<name>/…`, including for files you read before the worktree existed. A path into the main checkout edits the main checkout.
 * Before each commit, execute `git -C <main checkout> status --short`. Any change of yours that shows there was made in the wrong place, and belongs in the worktree before you commit.
