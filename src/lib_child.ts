@@ -309,11 +309,6 @@ export function child_run_output_promise(
     const file = assert_type_string(argv[0])
     const child = execFile(file, argv.slice(1), exec_file_options)
 
-    // execFile hands the child a stdin pipe, and a pipe nobody writes to or closes leaves a child
-    // that reads stdin waiting for ever. Ending it at once gives the child end-of-file, as the
-    // synchronous runner’s ignored stdin does, after writing any input it was given.
-    child.stdin?.end(input)
-
     let cumulative_err: Error | undefined
     let cumulative_stdout: string = EMPTY
     let cumulative_stderr: string = EMPTY
@@ -379,6 +374,20 @@ export function child_run_output_promise(
     child.on("error", (err: Error) => {
       cumulative_err = err
     })
+
+    // A child that closes its stdin before taking all its input makes the write fail with ‘EPIPE’, and
+    // with no listener that error ends this whole program. It means only that the child did not want the
+    // input, and its exit status still says how it ended, so it is ignored. Any other error is the child’s.
+    child.stdin?.on("error", (err: NodeJS.ErrnoException) => {
+      if (err.code !== "EPIPE") {
+        cumulative_err ??= err
+      }
+    })
+
+    // execFile hands the child a stdin pipe, and a pipe nobody writes to or closes leaves a child
+    // that reads stdin waiting for ever. Ending it at once gives the child end-of-file, as the
+    // synchronous runner’s ignored stdin does, after writing any input it was given.
+    child.stdin?.end(input)
 
     child.on("close", (exit_code: number | null, signal_code: string | null) => {
       if (timeout_timer !== undefined) {

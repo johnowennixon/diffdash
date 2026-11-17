@@ -144,6 +144,18 @@ describe("child_run_output_promise", () => {
     expect(result.stdout).toBe("given")
   })
 
+  // The input is larger than a pipe holds, so the write is still pending when the child closes its stdin
+  test("reports a child that closes its stdin unread by its exit, not by an error", async () => {
+    const result = await child_run_output_promise(["bash", "-c", "exec 0<&-; sleep 0.2; echo done"], {
+      input: "x".repeat(4_000_000),
+      timeout: child_timeout_seconds(5),
+    })
+
+    expect(result.err).toBeUndefined()
+    expect(result.exit_code).toBe(0)
+    expect(result.stdout.trim()).toBe("done")
+  })
+
   // execFile tears its pipes down on a timeout, so the close event still arrives. A kill from a
   // plain timer does not, and this is the case that would leave the promise pending forever.
   test("resolves on timeout even when a grandchild still holds the pipes open", async () => {
