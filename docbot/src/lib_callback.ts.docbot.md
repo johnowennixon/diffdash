@@ -1,0 +1,1 @@
+Defines types for callback functions used in the code. Supports simple void callbacks, promise-based ones, and callbacks with parameters like ports or results. No implementation logic is included, only type definitions.
