@@ -131,6 +131,10 @@ function child_merge_close(merge_fd: number, merge_path: string): string {
   return text
 }
 
+function child_spawn_error_is_epipe(err: Error | undefined): boolean {
+  return err !== undefined && "code" in err && err.code === "EPIPE"
+}
+
 export function child_result_failed(result: ChildResult): boolean {
   const {options, err, signal_code, exit_code} = result
   const {non_zero} = options
@@ -204,7 +208,12 @@ export function child_run_generic_result(argu: ArgUnion, options: ChildOptions):
   const spawn = spawnSync(command, extras, spawn_sync_options)
 
   // Be careful: stdout and stderr can actually be undefined at runtime despite their declared type
-  const {error: err, signal: signal_code, status: exit_code, stdout = EMPTY, stderr = EMPTY} = spawn
+  const {error: spawn_err, signal: signal_code, status: exit_code, stdout = EMPTY, stderr = EMPTY} = spawn
+
+  // Under Node, a child that exits without reading all its input leaves spawnSync reporting ‘EPIPE’ beside the
+  // child’s real status. It means only that the child did not want the input, so the status decides, as it does
+  // in the asynchronous runner.
+  const err = child_spawn_error_is_epipe(spawn_err) ? undefined : spawn_err
 
   // When merging, the child wrote both streams to the merge file, so nothing came back through a pipe
   const merged: string | undefined = merge ? child_merge_close(merge.merge_fd, merge.merge_path) : undefined
@@ -378,8 +387,8 @@ export function child_run_output_promise(
     // A child that closes its stdin before taking all its input makes the write fail with ‘EPIPE’, and
     // with no listener that error ends this whole program. It means only that the child did not want the
     // input, and its exit status still says how it ended, so it is ignored. Any other error is the child’s.
-    child.stdin?.on("error", (err: NodeJS.ErrnoException) => {
-      if (err.code !== "EPIPE") {
+    child.stdin?.on("error", (err: Error) => {
+      if (!child_spawn_error_is_epipe(err)) {
         cumulative_err ??= err
       }
     })

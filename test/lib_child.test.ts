@@ -185,6 +185,25 @@ describe("child_run_output_result", () => {
     expect(child_result_timed_out(result)).toBe(true)
     expect(result.output).toBe("partial-out\npartial-err\n")
   })
+
+  // The input is larger than a pipe holds, so the child closes its stdin with most of it unwritten
+  test("counts a child that leaves its input unread by its exit, not as failed", () => {
+    const result = child_run_output_result(["bash", "-c", "exec 0<&-; echo done"], {input: "x".repeat(4_000_000)})
+
+    expect(result.err).toBeUndefined()
+    expect(result.exit_code).toBe(0)
+    expect(result.stdout.trim()).toBe("done")
+  })
+
+  test("still reports the exit status of a child that leaves its input unread", () => {
+    const result = child_run_output_result(["bash", "-c", "exec 0<&-; exit 3"], {
+      input: "x".repeat(4_000_000),
+      non_zero: true,
+    })
+
+    expect(result.err).toBeUndefined()
+    expect(result.exit_code).toBe(3)
+  })
 })
 
 describe("child_run_console", () => {
