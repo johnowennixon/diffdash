@@ -4,7 +4,7 @@ import path from "node:path"
 
 import {afterAll, beforeAll, describe, expect, test} from "#test-harness"
 
-import {file_sync_copy, file_sync_realpath, file_sync_rename} from "../src/lib_file_sync.js"
+import {file_sync_copy, file_sync_realpath, file_sync_remove_dir_empty, file_sync_rename} from "../src/lib_file_sync.js"
 
 let root = ""
 
@@ -40,6 +40,29 @@ describe("file_sync_rename", () => {
 
     expect(fs.existsSync(old_path)).toBe(false)
     expect(fs.readFileSync(path.join(new_path, "inner.txt"), "utf8")).toBe("inner")
+  })
+})
+
+describe("file_sync_remove_dir_empty", () => {
+  test("removes an empty directory", () => {
+    const dir_path = path.join(root, "remove-empty")
+
+    fs.mkdirSync(dir_path)
+
+    file_sync_remove_dir_empty(dir_path)
+
+    expect(fs.existsSync(dir_path)).toBe(false)
+  })
+
+  test("refuses a directory that is not empty", () => {
+    const dir_path = path.join(root, "remove-full")
+    const inner_path = path.join(dir_path, "inner.txt")
+
+    fs.mkdirSync(dir_path)
+    fs.writeFileSync(inner_path, "inner")
+
+    expect(() => file_sync_remove_dir_empty(dir_path)).toThrow()
+    expect(fs.readFileSync(inner_path, "utf8")).toBe("inner")
   })
 })
 

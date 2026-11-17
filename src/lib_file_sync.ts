@@ -24,6 +24,11 @@ export function file_sync_remove_dir(dir_path: string): void {
   fs.rmSync(dir_path, {force: true, recursive: true})
 }
 
+// Unlike file_sync_remove_dir, this throws rather than delete a directory that still holds anything
+export function file_sync_remove_dir_empty(dir_path: string): void {
+  fs.rmdirSync(dir_path)
+}
+
 export function file_sync_make_symlink({
   target,
   link_path,
