@@ -160,9 +160,10 @@ export type LlmModelDetail = {
   cents_cache_read: number
   cents_cache_write: number | undefined
   price_breakpoint: LlmModelPriceBreakpoint | undefined
-  // The Artificial Analysis Intelligence Index, one field per index version, because scores are
-  // only comparable within one version. Each is undefined for a model Artificial Analysis has
-  // not evaluated on that version, which includes the models it has since deprecated
+  // The Artificial Analysis Intelligence Index, one field per major index version, because scores
+  // are only comparable within one major version. A point or minor release renames the current
+  // field and rescores it rather than adding another. Each is undefined for a model Artificial
+  // Analysis has not evaluated on that version, which includes the models it has since deprecated
   aaii_4_3_2: number | undefined
   aaii_5_0_1: number | undefined
   chars_per_token?: number
@@ -415,9 +416,13 @@ export const LLM_MODEL_DETAILS = [
     provider_options: undefined,
   },
   {
+    // The Gemini entries go through OpenRouter pinned to Google AI Studio, the backend of Google’s
+    // own API, at Google’s list rates. That provider also serves flex and priority endpoints at
+    // half and 1.8 times those rates, but six calls under the pin in November 2026 were all
+    // billed at the standard rate
     llm_model_name: "gemini-3.5-flash-lite",
-    llm_model_code: "gemini-3.5-flash-lite",
-    llm_api_code: "google",
+    llm_model_code: "google/gemini-3.5-flash-lite",
+    llm_api_code: "openrouter",
     context_window_input: 1_000_000,
     max_output_tokens: 64_000,
     cents_input: 30,
@@ -430,13 +435,13 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: undefined,
+    provider_options: llm_model_provider_options_openrouter({only: "google-ai-studio"}),
   },
   {
     // Introductory pricing until 2026-12-31; standard pricing is 150/750 from 2027-01-01
     llm_model_name: "gemini-3.8-flash",
-    llm_model_code: "gemini-3.8-flash",
-    llm_api_code: "google",
+    llm_model_code: "google/gemini-3.8-flash",
+    llm_api_code: "openrouter",
     context_window_input: 1_000_000,
     max_output_tokens: 64_000,
     cents_input: 75,
@@ -449,7 +454,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: undefined,
+    provider_options: llm_model_provider_options_openrouter({only: "google-ai-studio"}),
   },
   {
     // These are the standard rates from 2026-12-01: introductory rates of half these run until
@@ -460,8 +465,8 @@ export const LLM_MODEL_DETAILS = [
     // token on prose, 2.63 on TypeScript and 1.93 on a lock file in November 2026, so the figure
     // here is their mean rounded down
     llm_model_name: "gemini-4-carbon",
-    llm_model_code: "gemini-4-carbon",
-    llm_api_code: "google",
+    llm_model_code: "google/gemini-4-carbon",
+    llm_api_code: "openrouter",
     context_window_input: 1_000_000,
     max_output_tokens: 32_000,
     cents_input: 400,
@@ -475,14 +480,14 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: undefined,
+    provider_options: llm_model_provider_options_openrouter({only: "google-ai-studio"}),
   },
   {
     // Caching is implicit only, so there is no write price. It reasons with no thinking level
     // set, and shares Carbon’s tokenizer, so it shares its characters per token
     llm_model_name: "gemini-4-hydrogen",
-    llm_model_code: "gemini-4-hydrogen",
-    llm_api_code: "google",
+    llm_model_code: "google/gemini-4-hydrogen",
+    llm_api_code: "openrouter",
     context_window_input: 1_000_000,
     max_output_tokens: 64_000,
     cents_input: 150,
@@ -496,7 +501,7 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: undefined,
+    provider_options: llm_model_provider_options_openrouter({only: "google-ai-studio"}),
   },
   {
     llm_model_name: "gemma-4-26b-a4b@nextbit",
