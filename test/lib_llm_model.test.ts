@@ -98,7 +98,7 @@ const fake_details: Array<LlmModelDetail> = [
     cents_cache_write: undefined,
     price_breakpoint: undefined,
     aaii_4_3_2: undefined,
-    aaii_5_0: undefined,
+    aaii_5_0_1: undefined,
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
@@ -116,7 +116,7 @@ const fake_details: Array<LlmModelDetail> = [
     cents_cache_write: 30,
     price_breakpoint: undefined,
     aaii_4_3_2: 40,
-    aaii_5_0: 30,
+    aaii_5_0_1: 30,
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: 0.5,
@@ -187,11 +187,11 @@ describe("llm_model_get_details", () => {
 
   test("contains the pending models and reasoning variants", () => {
     const details = llm_model_get_details({
-      llm_model_names: ["claude-fable-5.1-high", "claude-sonnet-5.5-low", "gpt-5.6-sol-medium", "grok-4.7-high"],
+      llm_model_names: ["claude-fable-5.2-high", "claude-sonnet-5.5-low", "gpt-5.6-sol-medium", "grok-4.7-high"],
     })
 
     expect(details.map((detail) => detail.llm_model_name)).toEqual([
-      "claude-fable-5.1-high",
+      "claude-fable-5.2-high",
       "claude-sonnet-5.5-low",
       "gpt-5.6-sol-medium",
       "grok-4.7-high",
@@ -200,19 +200,19 @@ describe("llm_model_get_details", () => {
 
   test("contains the flagship successors at their vendors’ list prices", () => {
     const details = llm_model_get_details({
-      llm_model_names: ["claude-fable-5.1-high", "claude-fable-5.1-low", "gemini-3.8-flash", "gpt-6-astra-medium"],
+      llm_model_names: ["claude-fable-5.2-high", "claude-fable-5.2-low", "gemini-3.8-flash", "gpt-6-astra-medium"],
     })
 
     expect(details.map((detail) => [detail.llm_model_code, detail.llm_api_code])).toEqual([
-      ["claude-fable-5-1", "anthropic"],
-      ["claude-fable-5-1", "anthropic"],
+      ["claude-fable-5-2", "anthropic"],
+      ["claude-fable-5-2", "anthropic"],
       ["gemini-3.8-flash", "google"],
       ["gpt-6-astra", "openai"],
     ])
 
     expect(details.map((detail) => [detail.cents_input, detail.cents_output])).toEqual([
-      [1000, 5000],
-      [1000, 5000],
+      [800, 4000],
+      [800, 4000],
       [75, 375],
       [1000, 5000],
     ])
@@ -239,7 +239,7 @@ describe("llm_model_get_details", () => {
   test("prices the October 2026 audit corrections at their pinned providers’ rates", () => {
     const details = llm_model_get_details({
       llm_model_names: [
-        "claude-fable-5.1-high",
+        "claude-fable-5.2-high",
         "gemma-4-26b-a4b@nextbit",
         "gemma-4-31b@deepinfra",
         "gpt-6-astra-medium",
@@ -256,7 +256,7 @@ describe("llm_model_get_details", () => {
         detail.cents_cache_write,
       ]),
     ).toEqual([
-      ["claude-fable-5.1-high", 1000, 5000, 25, 2000],
+      ["claude-fable-5.2-high", 800, 4000, 20, 1600],
       ["gemma-4-26b-a4b@nextbit", 9, 30, 5, undefined],
       ["gemma-4-31b@deepinfra", 20, 40, 20, undefined],
       ["gpt-6-astra-medium", 1000, 5000, 100, 1250],
@@ -365,35 +365,35 @@ describe("llm_model_get_details", () => {
   test("carries the v4.3.2 intelligence index", () => {
     const details = llm_model_get_details({
       llm_model_names: [
-        "claude-fable-5.1-high",
+        "claude-haiku-5.5-high",
         "claude-opus-5.5-high",
         "gpt-6-astra-medium",
         "ling-3.1-flash@novita",
         "mimo-v2.6-flash",
-        "qwen3.8-max@alibaba",
+        "qwen3.8-flash@alibaba",
       ],
     })
 
     // The details come back in catalogue order rather than the order requested
-    expect(details.map((detail) => detail.aaii_4_3_2)).toEqual([53, 58, 53, undefined, 38, 45])
+    expect(details.map((detail) => detail.aaii_4_3_2)).toEqual([43, 58, 53, undefined, 38, 40])
   })
 
-  test("carries the v5.0 intelligence index, unscored for deprecated models", () => {
+  test("carries the v5.0.1 intelligence index, unscored where Artificial Analysis gives none", () => {
     const details = llm_model_get_details({
       llm_model_names: [
-        "claude-fable-5.1-high",
+        "claude-fable-5.2-high",
         "deepseek-v4.1-flash-1017",
         "gpt-5.6-sol-medium",
         "gpt-5.6-terra-medium",
       ],
     })
 
-    // GPT-5.6 Sol and Terra were deprecated before the index moved on, so they have no score
-    expect(details.map((detail) => [detail.aaii_4_3_2, detail.aaii_5_0])).toEqual([
-      [53, 49],
-      [undefined, 32],
+    // Artificial Analysis gives GPT-5.6 Sol no v5.0.1 score, while it does score GPT-5.6 Terra
+    expect(details.map((detail) => [detail.aaii_4_3_2, detail.aaii_5_0_1])).toEqual([
+      [undefined, 65],
+      [undefined, 33],
       [47, undefined],
-      [42, undefined],
+      [42, 32],
     ])
   })
 
@@ -418,14 +418,14 @@ describe("llm_model_get_details", () => {
         detail.cents_input,
         detail.cents_output,
         detail.cents_cache_read,
-        detail.aaii_5_0,
+        detail.aaii_5_0_1,
         detail.default_reasoning,
         detail.provider_options,
       ]),
     ).toEqual([
       ["gpt-6.1-terra", 100, 500, 5, 51, false, {openai: {reasoningEffort: "none"}}],
       ["moonshotai/kimi-k3.1-pro", 200, 1000, 20, 46, true, {openrouter: {provider: {only: ["moonshotai"]}}}],
-      ["inclusionai/ling-3.1-flash", 30, 90, 6, undefined, true, {openrouter: {provider: {only: ["novita"]}}}],
+      ["inclusionai/ling-3.1-flash", 30, 90, 6, 30, true, {openrouter: {provider: {only: ["novita"]}}}],
       ["minimax/minimax-m3.1-flash", 7.5, 30, 0.75, 29, true, {openrouter: {provider: {only: ["minimax"]}}}],
     ])
   })
@@ -516,25 +516,65 @@ describe("llm_model_get_details", () => {
     expect(details.map((detail) => detail.default_reasoning)).toEqual([false])
   })
 
-  test("prices Gemini 4 Argon at Google’s introductory rate with its measured token density", () => {
-    const details = llm_model_get_details({llm_model_names: ["gemini-4-argon"]})
+  test("prices Gemini 4 Carbon at its standard rate and Hydrogen at its list rate", () => {
+    const details = llm_model_get_details({llm_model_names: ["gemini-4-carbon", "gemini-4-hydrogen"]})
 
     expect(
       details.map((detail) => [
         detail.llm_model_code,
         detail.llm_api_code,
+        detail.max_output_tokens,
         detail.cents_input,
         detail.cents_output,
         detail.cents_cache_read,
         detail.cents_cache_write,
-        detail.aaii_4_3_2,
+        detail.aaii_5_0_1,
         detail.chars_per_token,
         detail.provider_options,
       ]),
-    ).toEqual([["gemini-4-argon", "google", 200, 1000, 10, undefined, 53, 3, undefined]])
+    ).toEqual([
+      ["gemini-4-carbon", "google", 32_000, 400, 2000, 20, undefined, 60, 2.9, undefined],
+      ["gemini-4-hydrogen", "google", 64_000, 150, 750, 7.5, undefined, 54, 2.9, undefined],
+    ])
   })
 
-  test("prices Mistral Large 4 and Muse Wonder at their list rates, pinned to their makers", () => {
+  test("prices Qwen 4 Max at Alibaba’s rate with no cache write price", () => {
+    const details = llm_model_get_details({llm_model_names: ["qwen4-max@alibaba"]})
+
+    expect(
+      details.map((detail) => [
+        detail.llm_model_code,
+        detail.cents_input,
+        detail.cents_output,
+        detail.cents_cache_read,
+        detail.cents_cache_write,
+        detail.aaii_5_0_1,
+        detail.chars_per_token,
+        detail.provider_options,
+      ]),
+    ).toEqual([
+      ["qwen/qwen4-max", 142.5, 427.5, 7.125, undefined, 43, 2.9, {openrouter: {provider: {only: ["alibaba"]}}}],
+    ])
+  })
+
+  test("prices Muse Ember at Meta’s rate with the Muse Wonder output cap", () => {
+    const details = llm_model_get_details({llm_model_names: ["muse-ember"]})
+
+    expect(
+      details.map((detail) => [
+        detail.llm_model_code,
+        detail.max_output_tokens,
+        detail.cents_input,
+        detail.cents_output,
+        detail.cents_cache_read,
+        detail.aaii_5_0_1,
+        detail.chars_per_token,
+        detail.provider_options,
+      ]),
+    ).toEqual([["meta/muse-ember", 128_000, 10, 50, 0.4, 36, 3.2, {openrouter: {provider: {only: ["meta"]}}}]])
+  })
+
+  test("prices Mistral Large 4 at its general-availability rates and Muse Wonder at its list rates", () => {
     const details = llm_model_get_details({llm_model_names: ["mistral-large-4", "muse-wonder"]})
 
     expect(
@@ -549,7 +589,7 @@ describe("llm_model_get_details", () => {
         detail.provider_options,
       ]),
     ).toEqual([
-      ["mistralai/mistral-large-4-0", 500_000, 136, 418, 14, 38, 3.4, {openrouter: {provider: {only: ["mistral"]}}}],
+      ["mistralai/mistral-large-4-0", 500_000, 70, 210, 7, 38, 3.4, {openrouter: {provider: {only: ["mistral"]}}}],
       ["meta/muse-wonder", 1_000_000, 400, 2000, 20, 52, 3.4, {openrouter: {provider: {only: ["meta"]}}}],
     ])
   })

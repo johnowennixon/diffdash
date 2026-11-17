@@ -111,7 +111,7 @@ export function llm_list_sort_coding(llm_model_details: Array<LlmModelDetail>): 
 // Highest score first. A model Artificial Analysis has not scored counts as below every score, so
 // it goes to the end, and the stable sort keeps equal scores in catalogue order
 export function llm_list_sort_aaii(llm_model_details: Array<LlmModelDetail>): Array<LlmModelDetail> {
-  return llm_model_details.toSorted((a, b) => (b.aaii_5_0 ?? -1) - (a.aaii_5_0 ?? -1))
+  return llm_model_details.toSorted((a, b) => (b.aaii_5_0_1 ?? -1) - (a.aaii_5_0_1 ?? -1))
 }
 
 // Case-insensitive, matching anywhere in the model name or the API code, in catalogue order
@@ -177,7 +177,7 @@ export function llm_list_models({
     const tui_context = context_window_input.toString()
     const tui_breakpoint = tui_none_dash(detail.price_breakpoint?.input_tokens)
     const tui_reasoning = default_reasoning ? "True" : "False"
-    const tui_aaii = tui_none_dash(detail.aaii_5_0)
+    const tui_aaii = tui_none_dash(detail.aaii_5_0_1)
     const tui_input = llm_list_dollars_text(cents_input)
     const tui_output = llm_list_dollars_text(cents_output)
     const tui_read = llm_list_dollars_text_fine(detail.cents_cache_read)
@@ -206,7 +206,7 @@ export function llm_list_models({
   stdio_write_stdout_linefeed(table.toString())
 
   tell_info(`This is a total of ${english_count("model", llm_model_details.length)}.`)
-  tell_info("AAII is the Artificial Analysis Intelligence Index, version 5.0.")
+  tell_info("AAII is the Artificial Analysis Intelligence Index, version 5.0.1.")
   tell_info("Prices are per million tokens; READ is the prompt-cache read price.")
   tell_info("A request whose input is over BREAKPOINT tokens pays higher prices than INPUT, OUTPUT and READ.")
   tell_info("CODING weights the prices as a coding-agent session spends them, mostly on cache reads.")

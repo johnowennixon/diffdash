@@ -31,7 +31,7 @@ const detail: LlmModelDetail = {
   cents_cache_write: undefined,
   price_breakpoint: undefined,
   aaii_4_3_2: 30,
-  aaii_5_0: 20,
+  aaii_5_0_1: 20,
   default_reasoning: false,
   has_structured_json: true,
   recommended_temperature: undefined,
@@ -207,16 +207,16 @@ describe("llm_list_models", () => {
     expect(positions).toEqual(positions.toSorted((a, b) => a - b))
   })
 
-  test("shows the v5.0 intelligence index in the AAII column, and a dash for an unscored model", () => {
+  test("shows the v5.0.1 intelligence index in the AAII column, and a dash for an unscored model", () => {
     const scored = list_line(
-      render({model: {...detail, aaii_4_3_2: 44, aaii_5_0: 37}, loaded: undefined}),
+      render({model: {...detail, aaii_4_3_2: 44, aaii_5_0_1: 37}, loaded: undefined}),
       "test-model",
     )
     expect(scored).toContain(" 37 ")
     expect(scored).not.toContain(" 44 ")
-    expect(notes()).toContain("Intelligence Index, version 5.0.")
+    expect(notes()).toContain("Intelligence Index, version 5.0.1.")
 
-    const table = render({model: {...detail, aaii_4_3_2: 44, aaii_5_0: undefined}, loaded: undefined})
+    const table = render({model: {...detail, aaii_4_3_2: 44, aaii_5_0_1: undefined}, loaded: undefined})
     const column = list_line(table, "NAME").indexOf("AAII") + "AAII".length - 1
 
     expect(list_line(table, "test-model").charAt(column)).toBe("-")
@@ -281,11 +281,11 @@ describe("llm_list_sort_coding", () => {
 describe("llm_list_sort_aaii", () => {
   test("puts the highest score first, unscored models last, and keeps ties in their original order", () => {
     const models = [
-      named("unscored", {aaii_5_0: undefined}),
-      named("low", {aaii_5_0: 10}),
-      named("high-a", {aaii_5_0: 50}),
-      named("zero", {aaii_5_0: 0}),
-      named("high-b", {aaii_5_0: 50}),
+      named("unscored", {aaii_5_0_1: undefined}),
+      named("low", {aaii_5_0_1: 10}),
+      named("high-a", {aaii_5_0_1: 50}),
+      named("zero", {aaii_5_0_1: 0}),
+      named("high-b", {aaii_5_0_1: 50}),
     ]
 
     expect(names(llm_list_sort_aaii(models))).toEqual(["high-a", "high-b", "low", "zero", "unscored"])
