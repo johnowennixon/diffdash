@@ -62,7 +62,7 @@ describe("TuiTable", () => {
     const table = new TuiTable({headings: ["Name", "Count"], style: TUI_TABLE_STYLE_PLAIN})
     table.push(["alpha", "1"])
 
-    expect(table.toLines().map(ansi.ansi_strip)).toEqual(["Name   Count", "alpha  1"])
+    expect(table.to_lines().map(ansi.ansi_strip)).toEqual(["Name   Count", "alpha  1"])
   })
 
   test("aligns a column right when asked", () => {

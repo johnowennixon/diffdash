@@ -109,7 +109,7 @@ export class TuiTable {
       .join(LF)
   }
 
-  toLines(): Array<string> {
+  to_lines(): Array<string> {
     return this.toString().split(LF)
   }
 }
