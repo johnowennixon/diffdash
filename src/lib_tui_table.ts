@@ -108,4 +108,8 @@ export class TuiTable {
       .map((line) => line.trimEnd())
       .join(LF)
   }
+
+  toLines(): Array<string> {
+    return this.toString().split(LF)
+  }
 }
