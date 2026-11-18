@@ -229,12 +229,23 @@ describe("child_spawn_detached", () => {
     const root = mkdtempSync(join(tmpdir(), "lib-child-"))
     const file_path = join(root, "argv.txt")
 
-    child_spawn_detached(["bash", "-c", 'sleep 0.2; printf "%s|" "$@" > "$0"', file_path, "one two", "three"])
+    // Written under another name and renamed, so the file only appears once it is complete. A plain redirect creates
+    // it empty first, and the wait below could then read it before the child had written anything.
+    child_spawn_detached([
+      "bash",
+      "-c",
+      'sleep 0.2; printf "%s|" "$@" > "$0.partial" && mv "$0.partial" "$0"',
+      file_path,
+      "one two",
+      "three",
+    ])
 
     expect(existsSync(file_path)).toBe(false)
 
     for (let attempt = 0; attempt < 50 && !existsSync(file_path); attempt++) {
-      await new Promise((resolve) => setTimeout(resolve, 100))
+      await new Promise((resolve) => {
+        setTimeout(resolve, 100)
+      })
     }
 
     expect(readFileSync(file_path, "utf8")).toBe("one two|three|")
