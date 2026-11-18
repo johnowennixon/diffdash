@@ -65,6 +65,29 @@ describe("TuiTable", () => {
     expect(table.to_lines().map(ansi.ansi_strip)).toEqual(["Name   Count", "alpha  1"])
   })
 
+  test("leaves out the heading row when there are no headings", () => {
+    const table = new TuiTable({headings: null, alignments: [LEFT, RIGHT], style: TUI_TABLE_STYLE_PLAIN})
+
+    expect(tui_table_test_rows(table).split(LF)).toEqual(["alpha      1", "b      1,234"])
+  })
+
+  test("draws a boxed table without a heading row", () => {
+    const table = new TuiTable({headings: null, alignments: [LEFT, LEFT], style: TUI_TABLE_STYLE_BOXED})
+
+    expect(tui_table_test_rows(table).split(LF)).toEqual([
+      "┌───────┬───────┐",
+      "│ alpha │ 1     │",
+      "├───────┼───────┤",
+      "│ b     │ 1,234 │",
+      "└───────┴───────┘",
+    ])
+  })
+
+  test("needs alignments when there are no headings", () => {
+    // @ts-expect-error -- without headings, the alignments give the number of columns
+    expect(() => new TuiTable({headings: null, style: TUI_TABLE_STYLE_PLAIN})).toThrow()
+  })
+
   test("aligns a column right when asked", () => {
     const table = new TuiTable({headings: ["Name", "Count"], alignments: [LEFT, RIGHT], style: TUI_TABLE_STYLE_PLAIN})
 
@@ -121,6 +144,12 @@ describe("TuiTable", () => {
       const table = new TuiTable({headings: ["Name", "Count"], style: TUI_TABLE_STYLE_PLAIN})
 
       expect(() => table.push(["alpha"])).toThrow(TuiTableTestAbort)
+    })
+
+    test("stops when a row does not match the alignments of a table without headings", () => {
+      const table = new TuiTable({headings: null, alignments: [LEFT, RIGHT], style: TUI_TABLE_STYLE_PLAIN})
+
+      expect(() => table.push(["alpha", "1", "extra"])).toThrow(TuiTableTestAbort)
     })
   })
 })

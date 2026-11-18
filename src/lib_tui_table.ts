@@ -58,29 +58,38 @@ const TUI_TABLE_OPTIONS: Record<TuiTableStyle, () => TableConstructorOptions> = 
   [TUI_TABLE_STYLE_PLAIN]: tui_table_options_plain,
 }
 
+// A table without a heading row has no headings to count its columns, so its alignments are required instead
+export type TuiTableOptions = (
+  | {headings: Array<string>; alignments?: Array<HorizontalAlignment>}
+  | {headings: null; alignments: Array<HorizontalAlignment>}
+) & {style: TuiTableStyle}
+
 export class TuiTable {
   private table: Table
   private columns_total: number
   private style: TuiTableStyle
 
-  constructor({
-    headings,
-    alignments,
-    style,
-  }: {headings: Array<string>; alignments?: Array<HorizontalAlignment>; style: TuiTableStyle}) {
+  constructor(options: TuiTableOptions) {
+    const {alignments, style} = options
+
     const constructor_options = TUI_TABLE_OPTIONS[style]()
 
-    constructor_options.head = headings.map((heading) => ansi_bold(heading))
-    this.columns_total = headings.length
     this.style = style
 
-    if (alignments) {
-      if (alignments.length !== this.columns_total) {
+    if (options.headings === null) {
+      this.columns_total = options.alignments.length
+    } else {
+      constructor_options.head = options.headings.map((heading) => ansi_bold(heading))
+      this.columns_total = options.headings.length
+
+      if (alignments !== undefined && alignments.length !== this.columns_total) {
         abort_with_error(
           `length of alignments (${alignments.length}) must match length of headings (${this.columns_total})`,
         )
       }
+    }
 
+    if (alignments !== undefined) {
       constructor_options.colAligns = alignments
     }
 
@@ -89,7 +98,7 @@ export class TuiTable {
 
   push(row: Array<string>): void {
     if (row.length !== this.columns_total) {
-      abort_with_error(`length of row (${row.length}) must match length of headings (${this.columns_total})`)
+      abort_with_error(`length of row (${row.length}) must match the number of columns (${this.columns_total})`)
     }
 
     this.table.push(row)
