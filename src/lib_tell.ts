@@ -10,6 +10,7 @@ import {stdio_write_stderr_linefeed, stdio_write_stdout_linefeed} from "./lib_st
 export const tell_enables = {
   ansi: enabled_from_env("TELL_ANSI", {default: true}),
   okay: enabled_from_env("TELL_OKAY", {default: true}),
+  quiet: enabled_from_env("TELL_QUIET"),
   stdout: enabled_from_env("TELL_STDOUT"),
   timestamp: enabled_from_env("TELL_TIMESTAMP"),
 }
@@ -22,7 +23,22 @@ export type TellParams = {
 export type TellSync = (message: string) => void
 export type TellAsync = (message: string) => Promise<void>
 
-function tell_generic({message, colourizer}: {message: string; colourizer?: AnsiColourizer}): void {
+// A routine message reports progress or success, so when quiet is enabled it is dropped, leaving
+// only warnings, errors and debug output. A program writing machine-readable output to stdout
+// turns quiet on so that a caller reading both streams gets nothing else when all goes well.
+function tell_generic({
+  message,
+  colourizer,
+  routine,
+}: {
+  message: string
+  colourizer?: AnsiColourizer
+  routine: boolean
+}): void {
+  if (routine && tell_enables.quiet) {
+    return
+  }
+
   while (message.endsWith(LF)) {
     message = message.slice(0, -1)
   }
@@ -47,35 +63,35 @@ export function tell_nowhere(_message: string): void {
 }
 
 export function tell_plain(message: string): void {
-  tell_generic({message, colourizer: ansi_normal})
+  tell_generic({message, colourizer: ansi_normal, routine: true})
 }
 
 export function tell_error(message: string): void {
-  tell_generic({message, colourizer: ansi_red})
+  tell_generic({message, colourizer: ansi_red, routine: false})
 }
 
 export function tell_warning(message: string): void {
-  tell_generic({message, colourizer: ansi_yellow})
+  tell_generic({message, colourizer: ansi_yellow, routine: false})
 }
 
 export function tell_success(message: string): void {
-  tell_generic({message, colourizer: ansi_green})
+  tell_generic({message, colourizer: ansi_green, routine: true})
 }
 
 export function tell_info(message: string): void {
-  tell_generic({message, colourizer: ansi_cyan})
+  tell_generic({message, colourizer: ansi_cyan, routine: true})
 }
 
 export function tell_action(message: string): void {
-  tell_generic({message, colourizer: ansi_magenta})
+  tell_generic({message, colourizer: ansi_magenta, routine: true})
 }
 
 export function tell_debug(message: string): void {
-  tell_generic({message, colourizer: ansi_grey})
+  tell_generic({message, colourizer: ansi_grey, routine: false})
 }
 
 export function tell_blank(): void {
-  tell_generic({message: EMPTY})
+  tell_generic({message: EMPTY, routine: true})
 }
 
 export function tell_okay(): void {
