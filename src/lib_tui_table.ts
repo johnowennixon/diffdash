@@ -48,7 +48,7 @@ function tui_table_options_plain(): TableConstructorOptions {
   }
 
   // The border colour is turned off, or every gap between columns would carry escape codes
-  return {chars, style: {head: [], border: [], compact: true, "padding-left": 0, "padding-right": 0}}
+  return {chars, style: {"head": [], "border": [], "compact": true, "padding-left": 0, "padding-right": 0}}
 }
 
 // Each entry makes a fresh object, because the constructor goes on to add the headings and alignments to it
