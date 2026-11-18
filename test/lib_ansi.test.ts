@@ -60,3 +60,11 @@ describe("ansi_orange", () => {
     expect(ansi_strip(ansi_orange("gitlab"))).toBe("gitlab")
   })
 })
+
+// Every test run forces colour on, so that tests about colour check real escape codes. If that ever stops, this
+// fails rather than those tests passing whether or not colour was applied.
+describe("the test runs", () => {
+  test("colour text, because the runner forces colour on", () => {
+    expect(ansi_green("go")).toBe(`${ESC}[92mgo${ESC}[39m`)
+  })
+})

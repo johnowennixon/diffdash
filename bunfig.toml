@@ -12,3 +12,6 @@ minimumReleaseAgeExcludes = [
   "@openrouter/ai-sdk-provider",
   "@typescript/native-preview",
 ]
+
+[test]
+preload = ["./test/harness_bun_preload.ts"]

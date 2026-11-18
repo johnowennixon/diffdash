@@ -1,8 +1,8 @@
 import {afterAll, beforeAll, describe, expect, spyOn, test} from "#test-harness"
 
 import * as abort from "../src/lib_abort.js"
-import * as ansi from "../src/lib_ansi.js"
-import {ESC, LF} from "../src/lib_char_control.js"
+import {ansi_bold, ansi_strip} from "../src/lib_ansi.js"
+import {LF} from "../src/lib_char_control.js"
 import {
   LEFT,
   RIGHT,
@@ -14,14 +14,10 @@ import {
 
 class TuiTableTestAbort extends Error {}
 
-function tui_table_test_bold(text: string): string {
-  return `${ESC}[1m${text}${ESC}[22m`
-}
-
 function tui_table_test_rows(table: TuiTable): string {
   table.push(["alpha", "1"])
   table.push(["b", "1,234"])
-  return ansi.ansi_strip(table.toString())
+  return ansi_strip(table.toString())
 }
 
 describe("TuiTable", () => {
@@ -62,7 +58,7 @@ describe("TuiTable", () => {
     const table = new TuiTable({headings: ["Name", "Count"], style: TUI_TABLE_STYLE_PLAIN})
     table.push(["alpha", "1"])
 
-    expect(table.to_lines().map(ansi.ansi_strip)).toEqual(["Name   Count", "alpha  1"])
+    expect(table.to_lines().map(ansi_strip)).toEqual(["Name   Count", "alpha  1"])
   })
 
   test("leaves out the heading row when there are no headings", () => {
@@ -94,31 +90,18 @@ describe("TuiTable", () => {
     expect(tui_table_test_rows(table).split(LF)).toEqual(["Name   Count", "alpha      1", "b      1,234"])
   })
 
-  // Colour is off under the test runner, so bold is given real escape codes here, or these checks could not fail
-  describe("with bold switched on", () => {
-    let bold_spy: ReturnType<typeof spyOn>
+  test("makes every heading bold", () => {
+    const table = new TuiTable({headings: ["Name", "Count"], style: TUI_TABLE_STYLE_PLAIN})
 
-    beforeAll(() => {
-      bold_spy = spyOn(ansi, "ansi_bold").mockImplementation(tui_table_test_bold)
-    })
+    expect(table.toString()).toBe(`${ansi_bold("Name")}  ${ansi_bold("Count")}`)
+  })
 
-    afterAll(() => {
-      bold_spy.mockRestore()
-    })
+  test("measures a coloured field by its visible width", () => {
+    const table = new TuiTable({headings: ["Name", "Count"], style: TUI_TABLE_STYLE_PLAIN})
+    table.push([ansi_bold("ab"), "1"])
+    table.push(["abcdef", "2"])
 
-    test("makes every heading bold", () => {
-      const table = new TuiTable({headings: ["Name", "Count"], style: TUI_TABLE_STYLE_PLAIN})
-
-      expect(table.toString()).toBe(`${tui_table_test_bold("Name")}  ${tui_table_test_bold("Count")}`)
-    })
-
-    test("measures a coloured field by its visible width", () => {
-      const table = new TuiTable({headings: ["Name", "Count"], style: TUI_TABLE_STYLE_PLAIN})
-      table.push([tui_table_test_bold("ab"), "1"])
-      table.push(["abcdef", "2"])
-
-      expect(ansi.ansi_strip(table.toString()).split(LF)).toEqual(["Name    Count", "ab      1", "abcdef  2"])
-    })
+    expect(ansi_strip(table.toString()).split(LF)).toEqual(["Name    Count", "ab      1", "abcdef  2"])
   })
 
   describe("with mismatched lengths", () => {
