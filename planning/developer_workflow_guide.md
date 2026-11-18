@@ -114,6 +114,7 @@ With `push.default` set to `simple`, a plain `git push` from the worktree refuse
 * Do not push with `diffdash`. Its `--auto-push` makes a plain push, which refuses here for the reason above. Commit with `diffdash --non-interactive --auto-commit --disable-push`, then push by hand with the refspec above.
 * Confirm where a push landed by reading the refs rather than believing the success message, using `git for-each-ref refs/remotes/origin`. Check that `refs/remotes/origin/master` has actually moved to your commit.
 * Pushing to `origin` leaves the main checkout’s `master` behind, so bring it up to date with `git -C <main checkout> pull --ff-only`. Git refuses when the main checkout holds an uncommitted edit to a file the pull would change, or commits of its own that are not on `origin`. If it refuses, leave the main checkout alone: report the blocking files or commits, and put off the subset sync and the memory rebuild below until the user says the main checkout is clear.
+* Pulling rebuilds nothing, and the shims in `~/.local/bin` run the main checkout’s `dist`, so the installed command keeps running the old code until `bun run build` has run in the main checkout. After a pull that brings in source changes, build the main checkout, then run the changed program by its bare name to confirm the installed command behaves as it did in the worktree.
 
 ### Syncing the subsets and rebuilding memory wait for the main checkout
 
