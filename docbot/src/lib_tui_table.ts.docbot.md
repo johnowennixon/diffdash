@@ -1,1 +1,1 @@
-Creates formatted tables for terminal output with optional bold headings. Adds rows to the table and converts it to a string for display. Uses a third-party library for table styling and formatting.
+Builds text tables with a bold heading row and three layouts: boxed draws lines between every row, compact draws lines only around the heading and the table, plain draws no lines and puts spaces between columns. A row or alignment list of the wrong length stops with an error. Plain tables lose trailing spaces on each line.

@@ -1,8 +1,11 @@
-import type {HorizontalAlignment, Table, TableConstructorOptions} from "cli-table3"
+import type {CharName, HorizontalAlignment, Table, TableConstructorOptions} from "cli-table3"
 import cli_table3 from "cli-table3"
 
 import {abort_with_error} from "./lib_abort.js"
 import {ansi_bold} from "./lib_ansi.js"
+import {LF} from "./lib_char_control.js"
+import {EMPTY} from "./lib_char_empty.js"
+import {tui_repeat_spaces} from "./lib_tui_repeat.js"
 
 export type {HorizontalAlignment} from "cli-table3"
 
@@ -10,19 +13,66 @@ export const LEFT: HorizontalAlignment = "left"
 export const CENTER: HorizontalAlignment = "center"
 export const RIGHT: HorizontalAlignment = "right"
 
+// Boxed draws a line between every row, compact draws lines only around the heading and the table, and plain draws
+// no lines at all, separating the columns by spaces alone.
+export const TUI_TABLE_STYLE_BOXED = "boxed"
+export const TUI_TABLE_STYLE_COMPACT = "compact"
+export const TUI_TABLE_STYLE_PLAIN = "plain"
+
+export type TuiTableStyle = typeof TUI_TABLE_STYLE_BOXED | typeof TUI_TABLE_STYLE_COMPACT | typeof TUI_TABLE_STYLE_PLAIN
+
+const TUI_TABLE_PLAIN_GAP = 2
+
+const TUI_TABLE_PLAIN_CHAR_NAMES: Array<CharName> = [
+  "top",
+  "top-mid",
+  "top-left",
+  "top-right",
+  "bottom",
+  "bottom-mid",
+  "bottom-left",
+  "bottom-right",
+  "left",
+  "left-mid",
+  "mid",
+  "mid-mid",
+  "right",
+  "right-mid",
+]
+
+function tui_table_options_plain(): TableConstructorOptions {
+  const chars: Partial<Record<CharName, string>> = {middle: tui_repeat_spaces(TUI_TABLE_PLAIN_GAP)}
+
+  for (const char_name of TUI_TABLE_PLAIN_CHAR_NAMES) {
+    chars[char_name] = EMPTY
+  }
+
+  // The border colour is turned off, or every gap between columns would carry escape codes
+  return {chars, style: {head: [], border: [], compact: true, "padding-left": 0, "padding-right": 0}}
+}
+
+// Each entry makes a fresh object, because the constructor goes on to add the headings and alignments to it
+const TUI_TABLE_OPTIONS: Record<TuiTableStyle, () => TableConstructorOptions> = {
+  [TUI_TABLE_STYLE_BOXED]: () => ({style: {head: [], compact: false}}),
+  [TUI_TABLE_STYLE_COMPACT]: () => ({style: {head: [], compact: true}}),
+  [TUI_TABLE_STYLE_PLAIN]: tui_table_options_plain,
+}
+
 export class TuiTable {
   private table: Table
   private columns_total: number
+  private style: TuiTableStyle
 
   constructor({
     headings,
     alignments,
-    compact,
-  }: {headings: Array<string>; alignments?: Array<HorizontalAlignment>; compact: boolean}) {
-    const constructor_options: TableConstructorOptions = {style: {head: [], compact}}
+    style,
+  }: {headings: Array<string>; alignments?: Array<HorizontalAlignment>; style: TuiTableStyle}) {
+    const constructor_options = TUI_TABLE_OPTIONS[style]()
 
     constructor_options.head = headings.map((heading) => ansi_bold(heading))
     this.columns_total = headings.length
+    this.style = style
 
     if (alignments) {
       if (alignments.length !== this.columns_total) {
@@ -46,6 +96,16 @@ export class TuiTable {
   }
 
   toString(): string {
-    return this.table.toString()
+    const text = this.table.toString()
+
+    if (this.style !== TUI_TABLE_STYLE_PLAIN) {
+      return text
+    }
+
+    // A plain table has no right-hand border, so the padding of a short last field would be left trailing
+    return text
+      .split(LF)
+      .map((line) => line.trimEnd())
+      .join(LF)
   }
 }

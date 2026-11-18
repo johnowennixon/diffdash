@@ -5,7 +5,7 @@ import {stdio_write_stdout_linefeed} from "./lib_stdio_write.js"
 import {tell_info, tell_warning} from "./lib_tell.js"
 import {tui_none_dash} from "./lib_tui_none.js"
 import type {HorizontalAlignment} from "./lib_tui_table.js"
-import {LEFT, RIGHT, TuiTable} from "./lib_tui_table.js"
+import {LEFT, RIGHT, TUI_TABLE_STYLE_COMPACT, TuiTable} from "./lib_tui_table.js"
 
 // The cost of a million input tokens loaded with the output that one consumer typically gets back
 // for them, so models rank by what that consumer’s work will cost rather than by either half of the
@@ -167,7 +167,7 @@ export function llm_list_models({
     alignments.push(RIGHT)
   }
 
-  const table = new TuiTable({headings, alignments, compact: true})
+  const table = new TuiTable({headings, alignments, style: TUI_TABLE_STYLE_COMPACT})
 
   for (const detail of llm_model_details) {
     const {llm_model_name, llm_api_code, context_window_input, cents_input, cents_output, default_reasoning} = detail
