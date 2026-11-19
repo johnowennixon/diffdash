@@ -176,9 +176,9 @@ describe("the z.ai and Meta OpenRouter models", () => {
 
 describe("llm_model_get_details", () => {
   test("filters the canonical details to the requested names", () => {
-    const details = llm_model_get_details({llm_model_names: ["claude-opus-5.5-low", "gpt-6-luna-none"]})
+    const details = llm_model_get_details({llm_model_names: ["claude-opus-5.5-high", "gpt-6-luna-none"]})
     const names = details.map((detail) => detail.llm_model_name)
-    expect(names).toEqual(["claude-opus-5.5-low", "gpt-6-luna-none"])
+    expect(names).toEqual(["claude-opus-5.5-high", "gpt-6-luna-none"])
   })
 
   test("returns an empty array when no names are requested", () => {
@@ -187,24 +187,23 @@ describe("llm_model_get_details", () => {
 
   test("contains the pending models and reasoning variants", () => {
     const details = llm_model_get_details({
-      llm_model_names: ["claude-fable-5.2-high", "claude-sonnet-5.5-low", "gpt-5.6-sol-medium", "grok-4.7-high"],
+      llm_model_names: ["claude-fable-5.2-high", "claude-sonnet-5.5-high", "gpt-5.6-sol-high", "grok-4.7-high"],
     })
 
     expect(details.map((detail) => detail.llm_model_name)).toEqual([
       "claude-fable-5.2-high",
-      "claude-sonnet-5.5-low",
-      "gpt-5.6-sol-medium",
+      "claude-sonnet-5.5-high",
+      "gpt-5.6-sol-high",
       "grok-4.7-high",
     ])
   })
 
   test("contains the flagship successors at their vendors’ list prices", () => {
     const details = llm_model_get_details({
-      llm_model_names: ["claude-fable-5.2-high", "claude-fable-5.2-low", "gemini-3.8-flash", "gpt-6-astra-medium"],
+      llm_model_names: ["claude-fable-5.2-high", "gemini-3.8-flash", "gpt-6-astra-high"],
     })
 
     expect(details.map((detail) => [detail.llm_model_code, detail.llm_api_code])).toEqual([
-      ["claude-fable-5-2", "anthropic"],
       ["claude-fable-5-2", "anthropic"],
       ["google/gemini-3.8-flash", "openrouter"],
       ["gpt-6-astra", "openai"],
@@ -212,14 +211,13 @@ describe("llm_model_get_details", () => {
 
     expect(details.map((detail) => [detail.cents_input, detail.cents_output])).toEqual([
       [800, 4000],
-      [800, 4000],
       [75, 375],
       [1000, 5000],
     ])
 
     // Astra’s published window is 1,050,000, but the catalogue records 920,000, just below the
     // 921,858 input limit measured on Luna through the Codex backend
-    expect(details.map((detail) => detail.context_window_input)).toEqual([1_000_000, 1_000_000, 1_000_000, 920_000])
+    expect(details.map((detail) => detail.context_window_input)).toEqual([1_000_000, 1_000_000, 920_000])
 
     for (const detail of details) {
       expect(detail.default_reasoning).toBe(true)
@@ -242,7 +240,7 @@ describe("llm_model_get_details", () => {
         "claude-fable-5.2-high",
         "gemma-4-26b-a4b@nextbit",
         "gemma-4-31b@deepinfra",
-        "gpt-6-astra-medium",
+        "gpt-6-astra-high",
         "grok-4.7-high",
       ],
     })
@@ -259,7 +257,7 @@ describe("llm_model_get_details", () => {
       ["claude-fable-5.2-high", 800, 4000, 20, 1600],
       ["gemma-4-26b-a4b@nextbit", 9, 30, 5, undefined],
       ["gemma-4-31b@deepinfra", 20, 40, 20, undefined],
-      ["gpt-6-astra-medium", 1000, 5000, 100, 1250],
+      ["gpt-6-astra-high", 1000, 5000, 100, 1250],
       ["grok-4.7-high", 200, 600, 50, undefined],
     ])
   })
@@ -297,9 +295,9 @@ describe("llm_model_get_details", () => {
         "gpt-5.6-luna-none",
         "gpt-5.6-sol-none",
         "gpt-5.6-terra-none",
-        "gpt-6-astra-medium",
+        "gpt-6-astra-high",
         "gpt-6-luna-none",
-        "gpt-6.1-sol-medium",
+        "gpt-6.1-sol-high",
         "grok-4.7-high",
       ],
     })
@@ -367,7 +365,7 @@ describe("llm_model_get_details", () => {
       llm_model_names: [
         "claude-haiku-5.5-high",
         "claude-opus-5.5-high",
-        "gpt-6-astra-medium",
+        "gpt-6-astra-high",
         "ling-3.1-flash@novita",
         "mimo-v2.6-flash",
         "qwen3.8-flash@alibaba",
@@ -380,12 +378,7 @@ describe("llm_model_get_details", () => {
 
   test("carries the v5.0.1 intelligence index, unscored where Artificial Analysis gives none", () => {
     const details = llm_model_get_details({
-      llm_model_names: [
-        "claude-fable-5.2-high",
-        "deepseek-v4.1-flash-1017",
-        "gpt-5.6-sol-medium",
-        "gpt-5.6-terra-medium",
-      ],
+      llm_model_names: ["claude-fable-5.2-high", "deepseek-v4.1-flash-1017", "gpt-5.6-sol-high", "gpt-5.6-terra-high"],
     })
 
     // Artificial Analysis gives GPT-5.6 Sol no v5.0.1 score, while it does score GPT-5.6 Terra
@@ -397,14 +390,11 @@ describe("llm_model_get_details", () => {
     ])
   })
 
-  test("adds GPT-6.1 Terra at five efforts and three single-provider successors", () => {
+  test("adds GPT-6.1 Terra at its default effort and none, and three single-provider successors", () => {
     const names = LLM_MODEL_DETAILS.map((detail) => detail.llm_model_name)
 
     expect(names.filter((name) => name.startsWith("gpt-6.1-terra-"))).toEqual([
-      "gpt-6.1-terra-medium",
       "gpt-6.1-terra-high",
-      "gpt-6.1-terra-low",
-      "gpt-6.1-terra-max",
       "gpt-6.1-terra-none",
     ])
 
@@ -432,7 +422,7 @@ describe("llm_model_get_details", () => {
 
   test("prices Haiku 5.5 at its short-prompt rate and offers a non-reasoning variant", () => {
     const details = llm_model_get_details({
-      llm_model_names: ["claude-haiku-5.5-high", "claude-haiku-5.5-low", "claude-haiku-5.5-none"],
+      llm_model_names: ["claude-haiku-5.5-high", "claude-haiku-5.5-none"],
     })
 
     for (const detail of details) {
@@ -447,7 +437,7 @@ describe("llm_model_get_details", () => {
       ]).toEqual(["claude-haiku-5-5", 10, 50, 1, 20, 43, 2.3])
     }
 
-    expect(details.map((detail) => detail.default_reasoning)).toEqual([true, true, false])
+    expect(details.map((detail) => detail.default_reasoning)).toEqual([true, false])
   })
 
   // The effort variants of one model share its tokenizer, so a figure set on one must be set on them all
@@ -466,7 +456,7 @@ describe("llm_model_get_details", () => {
   })
 
   test("prices Sonnet 5.5 and GPT-6.1 Sol at their vendors’ list rates", () => {
-    const details = llm_model_get_details({llm_model_names: ["claude-sonnet-5.5-high", "gpt-6.1-sol-medium"]})
+    const details = llm_model_get_details({llm_model_names: ["claude-sonnet-5.5-high", "gpt-6.1-sol-high"]})
 
     expect(
       details.map((detail) => [
@@ -486,16 +476,37 @@ describe("llm_model_get_details", () => {
   test("offers no non-reasoning variant of Sonnet 5.5 or GPT-6.1 Sol", () => {
     const names = LLM_MODEL_DETAILS.map((detail) => detail.llm_model_name)
 
-    expect(names.filter((name) => name.startsWith("claude-sonnet-5.5-"))).toEqual([
-      "claude-sonnet-5.5-high",
-      "claude-sonnet-5.5-low",
-    ])
-    expect(names.filter((name) => name.startsWith("gpt-6.1-sol-"))).toEqual([
-      "gpt-6.1-sol-medium",
-      "gpt-6.1-sol-high",
-      "gpt-6.1-sol-low",
-      "gpt-6.1-sol-max",
-    ])
+    expect(names.filter((name) => name.startsWith("claude-sonnet-5.5-"))).toEqual(["claude-sonnet-5.5-high"])
+    expect(names.filter((name) => name.startsWith("gpt-6.1-sol-"))).toEqual(["gpt-6.1-sol-high"])
+  })
+
+  // A model is catalogued at ‘high’ effort whatever its provider’s default, plus ‘none’ where the
+  // provider can turn reasoning off, and every such entry names the effort it sends rather than
+  // relying on the provider’s default
+  test("names each effort entry after the effort it sends, at high and none only", () => {
+    const efforts = new Map<string, Array<string>>()
+
+    for (const detail of LLM_MODEL_DETAILS as ReadonlyArray<LlmModelDetail>) {
+      const options = JSON.stringify(detail.provider_options ?? {})
+      const sent = options.includes('"type":"disabled"')
+        ? "none"
+        : (/"(?:effort|reasoningEffort)":"([a-z]+)"/.exec(options)?.[1] ?? undefined)
+
+      if (sent === undefined) {
+        continue
+      }
+
+      expect([detail.llm_model_name, detail.llm_model_name.endsWith(`-${sent}`)]).toEqual([detail.llm_model_name, true])
+
+      const list = efforts.get(detail.llm_model_code) ?? []
+      list.push(sent)
+      efforts.set(detail.llm_model_code, list)
+    }
+
+    for (const [code, list] of efforts) {
+      const others = list.filter((effort) => effort !== "none")
+      expect([code, others]).toEqual([code, ["high"]])
+    }
   })
 
   test("prices GPT-6 Luna at OpenAI’s permanent rate", () => {
@@ -633,7 +644,7 @@ describe("llm_model_get_details", () => {
   })
 
   test("prices GPT-5.6 Sol at OpenAI’s list rate", () => {
-    const details = llm_model_get_details({llm_model_names: ["gpt-5.6-sol-medium", "gpt-5.6-sol-none"]})
+    const details = llm_model_get_details({llm_model_names: ["gpt-5.6-sol-high", "gpt-5.6-sol-none"]})
 
     for (const detail of details) {
       expect([detail.cents_input, detail.cents_output]).toEqual([400, 2000])
