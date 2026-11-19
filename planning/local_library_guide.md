@@ -29,6 +29,7 @@
 * Use local library `lib_tell` to output message lines to console in standard colour styles.
 * Use local library `lib_text` to manipulate strings contains many lines of text.
 * Use local libraries `lib_tui_*` to format output for text user interfaces.
+* Use local library `lib_tui_table` to lay out aligned columns, with or without a heading row, rather than padding fields by hand.
 * There are many more local libraries - too numerous to list here.
 * If you can see the `jet` folder, you can copy libraries from there to this project.
 * If you do copy a library from `jet`, please also copy the associated markdown file within the `docbot` directory.
