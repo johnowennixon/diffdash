@@ -573,6 +573,49 @@ describe("llm_model_get_details", () => {
     ])
   })
 
+  test("prices GPT-6.2 at OpenAI’s rates and Hy4 at Tencent’s list rates", () => {
+    const details = llm_model_get_details({
+      llm_model_names: ["gpt-6.2-astra-high", "gpt-6.2-sol-high", "hy4-flash@tencent", "hy4-high", "hy4-none"],
+    })
+
+    expect(
+      details.map((detail) => [
+        detail.llm_model_name,
+        detail.cents_input,
+        detail.cents_output,
+        detail.cents_cache_read,
+        detail.price_breakpoint?.cents_input,
+        detail.aaii_5_0_1,
+        detail.default_reasoning,
+        detail.provider_options,
+      ]),
+    ).toEqual([
+      ["gpt-6.2-astra-high", 800, 4000, 40, 1600, 62, true, {openai: {reasoningEffort: "high"}}],
+      ["gpt-6.2-sol-high", 200, 1000, 10, 400, 57, true, {openai: {reasoningEffort: "high"}}],
+      ["hy4-flash@tencent", 7, 28.1, 0.3, undefined, undefined, true, {openrouter: {provider: {only: ["tencent"]}}}],
+      [
+        "hy4-high",
+        83.4,
+        250.1,
+        4.2,
+        undefined,
+        35,
+        true,
+        {openrouter: {provider: {only: ["tencent"]}, reasoning: {effort: "high"}}},
+      ],
+      [
+        "hy4-none",
+        83.4,
+        250.1,
+        4.2,
+        undefined,
+        35,
+        false,
+        {openrouter: {provider: {only: ["tencent"]}, reasoning: {effort: "none"}}},
+      ],
+    ])
+  })
+
   test("prices Qwen 4 Max at Alibaba’s rate with no cache write price", () => {
     const details = llm_model_get_details({llm_model_names: ["qwen4-max@alibaba"]})
 
