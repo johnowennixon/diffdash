@@ -504,6 +504,29 @@ export const LLM_MODEL_DETAILS = [
     provider_options: llm_model_provider_options_openrouter({only: "google-ai-studio"}),
   },
   {
+    // Priced flat across the whole window, with no introductory rate. Caching is implicit only,
+    // so there is no write price. It reasons with no thinking level set, at ‘high’, and shares
+    // Carbon’s tokenizer, so it shares its characters per token. Six calls under the pin in
+    // November 2026 were all billed at these standard rates
+    llm_model_name: "gemini-4-neon",
+    llm_model_code: "google/gemini-4-neon",
+    llm_api_code: "openrouter",
+    context_window_input: 1_000_000,
+    max_output_tokens: 64_000,
+    cents_input: 300,
+    cents_output: 1500,
+    cents_cache_read: 15,
+    cents_cache_write: undefined,
+    price_breakpoint: undefined,
+    aaii_4_3_2: undefined,
+    aaii_5_0_1: 61,
+    chars_per_token: 2.9,
+    default_reasoning: true,
+    has_structured_json: true,
+    recommended_temperature: undefined,
+    provider_options: llm_model_provider_options_openrouter({only: "google-ai-studio"}),
+  },
+  {
     llm_model_name: "gemma-4-26b-a4b@nextbit",
     llm_model_code: "google/gemma-4-26b-a4b-it",
     llm_api_code: "openrouter",

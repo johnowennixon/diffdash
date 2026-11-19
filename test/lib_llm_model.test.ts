@@ -524,6 +524,7 @@ describe("llm_model_get_details", () => {
       "gemini-3.8-flash",
       "gemini-4-carbon",
       "gemini-4-hydrogen",
+      "gemini-4-neon",
     ])
 
     for (const detail of gemini) {
@@ -535,9 +536,11 @@ describe("llm_model_get_details", () => {
     }
   })
 
-  test("prices Gemini 4 Carbon at its standard rate and Hydrogen at its list rate", () => {
+  test("prices Gemini 4 Carbon at its standard rate, and Hydrogen and Neon at their list rates", () => {
     const GOOGLE_AI_STUDIO = {openrouter: {provider: {only: ["google-ai-studio"]}}}
-    const details = llm_model_get_details({llm_model_names: ["gemini-4-carbon", "gemini-4-hydrogen"]})
+    const details = llm_model_get_details({
+      llm_model_names: ["gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon"],
+    })
 
     expect(
       details.map((detail) => [
@@ -555,6 +558,7 @@ describe("llm_model_get_details", () => {
     ).toEqual([
       ["google/gemini-4-carbon", "openrouter", 32_000, 400, 2000, 20, undefined, 60, 2.9, GOOGLE_AI_STUDIO],
       ["google/gemini-4-hydrogen", "openrouter", 64_000, 150, 750, 7.5, undefined, 54, 2.9, GOOGLE_AI_STUDIO],
+      ["google/gemini-4-neon", "openrouter", 64_000, 300, 1500, 15, undefined, 61, 2.9, GOOGLE_AI_STUDIO],
     ])
   })
 
