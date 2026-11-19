@@ -5,6 +5,8 @@ import path from "node:path"
 
 import {afterAll, beforeAll, describe, expect, test} from "#test-harness"
 
+import {fixture_child_env_inherited} from "./fixture_child_env.js"
+
 const GIT_AUTHOR = ["-c", "user.email=test@example.com", "-c", "user.name=Test"]
 
 // Every provider gets a key it will refuse, so a run that wrongly reaches a model costs nothing, and the scratch home
@@ -37,7 +39,7 @@ function make_repo(name: string): string {
 // The sequence aborts the process, so the built program runs as a child to observe the exit and the messages. Its
 // stdin is a pipe, so it is never interactive.
 function run_diffdash(cwd: string, args: Array<string>): {status: number; stderr: string; stdout: string} {
-  const env: Record<string, string | undefined> = {...process.env, HOME: path.join(root, "home")}
+  const env: Record<string, string | undefined> = {...fixture_child_env_inherited(), HOME: path.join(root, "home")}
 
   delete env["DIFFDASH_LLM_MODEL"]
 
