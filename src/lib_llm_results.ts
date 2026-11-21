@@ -1,6 +1,7 @@
-import {QUESTION, SPACE} from "./lib_char_punctuation.js"
+import {QUESTION} from "./lib_char_punctuation.js"
 import type {LlmChatGenerateTextResult} from "./lib_llm_chat.js"
 import {tell_action, tell_info, tell_warning} from "./lib_tell.js"
+import {SPACES_2} from "./lib_tui_columns.js"
 import {tui_justify_left} from "./lib_tui_justify.js"
 import {tui_none_blank} from "./lib_tui_none.js"
 import {tui_number_plain} from "./lib_tui_number.js"
@@ -24,7 +25,7 @@ export function llm_results_summary(all_results: Array<LlmChatGenerateTextResult
     const tui_model = tui_justify_left({width: max_length_model, text: llm_model_name})
     const tui_seconds = tui_number_plain({num: seconds, justify_left: 3})
 
-    tell_warning(`${tui_model}  seconds=${tui_seconds}  ${error_text}`)
+    tell_warning(`${tui_model}${SPACES_2}seconds=${tui_seconds}${SPACES_2}${error_text}`)
   }
 
   for (const result of all_results) {
@@ -66,7 +67,7 @@ export function llm_results_summary(all_results: Array<LlmChatGenerateTextResult
       segments.push(`provider=${tui_provider}`)
     }
 
-    const message = segments.join(SPACE + SPACE)
+    const message = segments.join(SPACES_2)
 
     tell_info(message)
   }

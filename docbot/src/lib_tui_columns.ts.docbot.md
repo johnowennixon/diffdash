@@ -1,0 +1,1 @@
+Alignment of value pairs beside labels in terminal text, so every value starts in the same column. The widest label sets the width, measured without colour codes, and each label is padded out to it before the separator and value are added. Also supplies a two-space gap used between columns and for the indent of a nested line.

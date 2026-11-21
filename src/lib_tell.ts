@@ -2,10 +2,10 @@ import type {AnsiColourizer} from "./lib_ansi.js"
 import {ansi_cyan, ansi_green, ansi_grey, ansi_magenta, ansi_normal, ansi_red, ansi_yellow} from "./lib_ansi.js"
 import {LF} from "./lib_char_control.js"
 import {EMPTY} from "./lib_char_empty.js"
-import {SPACE} from "./lib_char_punctuation.js"
 import {datetime_format_local_iso_ymd_hms, datetime_now} from "./lib_datetime.js"
 import {enabled_from_env} from "./lib_enabled.js"
 import {stdio_write_stderr_linefeed, stdio_write_stdout_linefeed} from "./lib_stdio_write.js"
+import {SPACES_2} from "./lib_tui_columns.js"
 
 export const tell_enables = {
   ansi: enabled_from_env("TELL_ANSI", {default: true}),
@@ -48,7 +48,7 @@ function tell_generic({
   if (tell_enables.timestamp) {
     const now_local_ymdthms = datetime_format_local_iso_ymd_hms(datetime_now())
     text += tell_enables.ansi ? ansi_grey(now_local_ymdthms) : now_local_ymdthms
-    text += SPACE + SPACE
+    text += SPACES_2
   }
 
   text += tell_enables.ansi && colourizer ? colourizer(message) : message

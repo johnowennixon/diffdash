@@ -25,6 +25,7 @@ import {
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
 import {env_get} from "./lib_env.js"
 import {stdio_tty_get_columns_stdout} from "./lib_stdio_tty.js"
+import {SPACES_2} from "./lib_tui_columns.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 import type {TypeInferExpand} from "./lib_type_infer.js"
 
@@ -415,7 +416,7 @@ const CLI_HELP_COLUMNS_FALLBACK = 160
 const CLI_HELP_COLUMNS_MARGIN = 2
 
 // A continuation line is indented this much further than the line it continues
-const CLI_COMMAND_CONTINUATION_INDENT = SPACE + SPACE
+const CLI_COMMAND_CONTINUATION_INDENT = SPACES_2
 
 const CLI_COMMAND_CONTINUATION = SPACE + BACKSLASH
 

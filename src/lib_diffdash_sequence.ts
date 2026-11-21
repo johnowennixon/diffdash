@@ -40,6 +40,7 @@ import {
 } from "./lib_secret_check.js"
 import {stdio_write_stdout, stdio_write_stdout_linefeed} from "./lib_stdio_write.js"
 import {tell_action, tell_info, tell_plain, tell_success, tell_warning} from "./lib_tell.js"
+import {SPACES_2} from "./lib_tui_columns.js"
 import {tui_confirm} from "./lib_tui_confirm.js"
 import {tui_justify_left} from "./lib_tui_justify.js"
 import {tui_list_string_array_comma_separated} from "./lib_tui_list.js"
@@ -150,31 +151,39 @@ async function phase_status({config, git}: {config: DiffDashConfig; git: SimpleG
   const max_length = Math.max(...files_staged.map((file) => file.path.length), 10)
 
   for (const file of files_added) {
-    stdio_write_stdout_linefeed(`  ${tui_justify_left({width: max_length, text: file.path})}  (added)`)
+    stdio_write_stdout_linefeed(
+      `${SPACES_2}${tui_justify_left({width: max_length, text: file.path})}${SPACES_2}(added)`,
+    )
   }
 
   for (const file of files_modified) {
-    stdio_write_stdout_linefeed(`  ${tui_justify_left({width: max_length, text: file.path})}  (modified)`)
+    stdio_write_stdout_linefeed(
+      `${SPACES_2}${tui_justify_left({width: max_length, text: file.path})}${SPACES_2}(modified)`,
+    )
   }
 
   for (const file of files_type_changed) {
-    stdio_write_stdout_linefeed(`  ${tui_justify_left({width: max_length, text: file.path})}  (type changed)`)
+    stdio_write_stdout_linefeed(
+      `${SPACES_2}${tui_justify_left({width: max_length, text: file.path})}${SPACES_2}(type changed)`,
+    )
   }
 
   for (const file of files_renamed) {
     stdio_write_stdout_linefeed(
-      `  ${tui_justify_left({width: max_length, text: file.path})}  (renamed from ${file.from})`,
+      `${SPACES_2}${tui_justify_left({width: max_length, text: file.path})}${SPACES_2}(renamed from ${file.from})`,
     )
   }
 
   for (const file of files_copied) {
     stdio_write_stdout_linefeed(
-      `  ${tui_justify_left({width: max_length, text: file.path})}  (copied from ${file.from})`,
+      `${SPACES_2}${tui_justify_left({width: max_length, text: file.path})}${SPACES_2}(copied from ${file.from})`,
     )
   }
 
   for (const file of files_deleted) {
-    stdio_write_stdout_linefeed(`  ${tui_justify_left({width: max_length, text: file.path})}  (deleted)`)
+    stdio_write_stdout_linefeed(
+      `${SPACES_2}${tui_justify_left({width: max_length, text: file.path})}${SPACES_2}(deleted)`,
+    )
   }
 
   if (files_staged.length === 0) {

@@ -29,6 +29,7 @@
 * Use local library `lib_tell` to output message lines to console in standard colour styles.
 * Use local library `lib_text` to manipulate strings contains many lines of text.
 * Use local libraries `lib_tui_*` to format output for text user interfaces.
+* Use local library `lib_tui_columns` rather than typing runs of spaces: `SPACES_2` for the gap between columns or the indent of a nested line, and `tui_columns_align_labels` to line up values beside a block of labels. Use `tui_repeat_spaces` from `lib_tui_repeat` for any other width.
 * Use local library `lib_tui_table` to lay out aligned columns, with or without a heading row, rather than padding fields by hand.
 * There are many more local libraries - too numerous to list here.
 * If you can see the `jet` folder, you can copy libraries from there to this project.
