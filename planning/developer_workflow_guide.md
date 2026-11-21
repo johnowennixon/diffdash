@@ -101,6 +101,8 @@ A new worktree has no `node_modules`, so it can not be linted, built or tested u
 
 A program run by its bare name goes through its shim in `~/.local/bin` and runs another checkout’s compiled code, so it does not exercise your edits. Run the program from its source instead, with `bun src/<program>.ts` from the worktree’s root. A program it starts by bare name still runs the other checkout’s copy, so a test of a program that calls its siblings exercises only the one you ran.
 
+Until the main checkout pulls, its `dist` still runs the code from before the change. A refactor meant to leave output unchanged can therefore be checked by running the same read-only command through both builds, `node <main checkout>/dist/src/<program>.js` and `node dist/src/<program>.js`, and comparing the bytes. Where the output depends on the terminal width, run each under `script -qec "stty cols 120 rows 50; …" /dev/null`.
+
 Never run `jn_node_bin.js --do-link` or `--do-shim` from a worktree - that would repoint the shared shims at the worktree’s dist and break the main checkout and every other session.
 
 ### Pushing from a worktree
