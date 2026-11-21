@@ -6,6 +6,7 @@ import {ansi_bold} from "./lib_ansi.js"
 import {LF} from "./lib_char_control.js"
 import {EMPTY} from "./lib_char_empty.js"
 import {tui_repeat_spaces} from "./lib_tui_repeat.js"
+import {tui_width_columns, tui_width_truncate_ellipsis} from "./lib_tui_width.js"
 
 export type {HorizontalAlignment} from "cli-table3"
 
@@ -68,8 +69,12 @@ export class TuiTable {
   private table: Table
   private columns_total: number
   private style: TuiTableStyle
+  private options: TuiTableOptions
+  private rows: Array<Array<string>> = []
 
   constructor(options: TuiTableOptions) {
+    this.options = options
+
     const {alignments, style} = options
 
     const constructor_options = TUI_TABLE_OPTIONS[style]()
@@ -102,6 +107,7 @@ export class TuiTable {
     }
 
     this.table.push(row)
+    this.rows.push(row)
   }
 
   toString(): string {
@@ -120,5 +126,40 @@ export class TuiTable {
 
   to_lines(): Array<string> {
     return this.toString().split(LF)
+  }
+
+  // A line wider than the screen wraps, so the last column, usually the free text, is cut with an ellipsis until
+  // every row fits. Its cells must be plain text, because a cut can split a colour code. With no width, as when
+  // output is not a terminal, the table is left whole. Only a plain table can be fitted, since the others add
+  // borders and padding of their own.
+  to_lines_fitted({columns}: {columns: number | undefined}): Array<string> {
+    if (columns === undefined) {
+      return this.to_lines()
+    }
+
+    if (this.style !== TUI_TABLE_STYLE_PLAIN) {
+      abort_with_error("only a plain table can be fitted to a width")
+    }
+
+    const index_last = this.columns_total - 1
+    const headings = this.options.headings ?? []
+
+    let width_others = TUI_TABLE_PLAIN_GAP * index_last
+
+    for (let index = 0; index < index_last; index++) {
+      const cells = [headings[index] ?? EMPTY, ...this.rows.map((row) => row[index] ?? EMPTY)]
+      width_others += Math.max(...cells.map((cell) => tui_width_columns(cell)))
+    }
+
+    const width_last = Math.max(0, columns - width_others)
+
+    const fitted = new TuiTable(this.options)
+
+    for (const row of this.rows) {
+      const text = row[index_last] ?? EMPTY
+      fitted.push([...row.slice(0, index_last), tui_width_truncate_ellipsis({width: width_last, text})])
+    }
+
+    return fitted.to_lines()
   }
 }

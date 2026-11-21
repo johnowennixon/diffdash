@@ -20,6 +20,13 @@ function tui_table_test_rows(table: TuiTable): string {
   return ansi_strip(table.toString())
 }
 
+function tui_table_test_fitted(columns: number | undefined): Array<string> {
+  const table = new TuiTable({headings: ["Key", "Title"], style: TUI_TABLE_STYLE_PLAIN})
+  table.push(["A-1", "a long title here"])
+  table.push(["A-22", "short"])
+  return table.to_lines_fitted({columns}).map(ansi_strip)
+}
+
 describe("TuiTable", () => {
   test("draws a line between every row when boxed", () => {
     const table = new TuiTable({headings: ["Name", "Count"], style: TUI_TABLE_STYLE_BOXED})
@@ -104,6 +111,20 @@ describe("TuiTable", () => {
     expect(ansi_strip(table.toString()).split(LF)).toEqual(["Name    Count", "ab      1", "abcdef  2"])
   })
 
+  describe("to_lines_fitted", () => {
+    test("cuts the last column with an ellipsis so that every row fits", () => {
+      expect(tui_table_test_fitted(16)).toEqual(["Key   Title", "A-1   a long t …", "A-22  short"])
+    })
+
+    test("leaves the table whole when every row already fits", () => {
+      expect(tui_table_test_fitted(80)).toEqual(["Key   Title", "A-1   a long title here", "A-22  short"])
+    })
+
+    test("leaves the table whole when there is no width", () => {
+      expect(tui_table_test_fitted(undefined)).toEqual(["Key   Title", "A-1   a long title here", "A-22  short"])
+    })
+  })
+
   describe("with mismatched lengths", () => {
     let abort_spy: ReturnType<typeof spyOn>
 
@@ -133,6 +154,12 @@ describe("TuiTable", () => {
       const table = new TuiTable({headings: null, alignments: [LEFT, RIGHT], style: TUI_TABLE_STYLE_PLAIN})
 
       expect(() => table.push(["alpha", "1", "extra"])).toThrow(TuiTableTestAbort)
+    })
+
+    test("stops when a table with borders is to be fitted to a width", () => {
+      const table = new TuiTable({headings: ["Name", "Count"], style: TUI_TABLE_STYLE_BOXED})
+
+      expect(() => table.to_lines_fitted({columns: 40})).toThrow(TuiTableTestAbort)
     })
   })
 })
