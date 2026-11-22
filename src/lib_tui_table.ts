@@ -41,6 +41,9 @@ const TUI_TABLE_PLAIN_CHAR_NAMES: Array<CharName> = [
   "right-mid",
 ]
 
+// Even a plain table is drawn by cli-table3, which takes longer per row as the table grows: five columns of 4,000
+// rows took around 1.6 seconds in November 2026. So a plain table does not yet suit a listing that can run to
+// thousands of rows, such as a full Git history.
 function tui_table_options_plain(): TableConstructorOptions {
   const chars: Partial<Record<CharName, string>> = {middle: tui_repeat_spaces(TUI_TABLE_PLAIN_GAP)}
 
