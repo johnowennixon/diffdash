@@ -13,8 +13,6 @@ planning/source_files.md
 .claude/
 .crush/
 .gemini/
-.worktrees/*
-!.worktrees/.gitkeep
 
 # TypeScript
 dist/
