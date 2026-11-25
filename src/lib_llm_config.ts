@@ -3,7 +3,7 @@ import {COMMA, SPACE} from "./lib_char_punctuation.js"
 import {env_get} from "./lib_env.js"
 import {llm_access_available, llm_access_get} from "./lib_llm_access.js"
 import type {LlmApiCode} from "./lib_llm_api.js"
-import type {LlmModelDetail} from "./lib_llm_model.js"
+import type {LlmModelDetail, LlmModelRoute} from "./lib_llm_model.js"
 import {llm_model_find_detail, llm_model_get_choices} from "./lib_llm_model.js"
 import {parse_int_or_undefined} from "./lib_parse_number.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
@@ -14,6 +14,7 @@ export type LlmConfig = {
   llm_model_code: string
   llm_api_code: LlmApiCode
   llm_api_key: string
+  provider_options: LlmModelRoute["provider_options"]
   effective_context_window_input: number
 }
 
@@ -28,7 +29,7 @@ export function llm_config_get({
 
   const access = llm_access_get({llm_model_details, llm_model_name})
 
-  const {llm_model_code, llm_api_code, llm_api_key} = access
+  const {llm_model_code, llm_api_code, llm_api_key, provider_options} = access
 
   let effective_context_window_input = llm_model_detail.context_window_input
 
@@ -37,7 +38,15 @@ export function llm_config_get({
     effective_context_window_input = Math.min(effective_context_window_input, env_context_window_input)
   }
 
-  return {llm_model_name, llm_model_detail, llm_model_code, llm_api_code, llm_api_key, effective_context_window_input}
+  return {
+    llm_model_name,
+    llm_model_detail,
+    llm_model_code,
+    llm_api_code,
+    llm_api_key,
+    provider_options,
+    effective_context_window_input,
+  }
 }
 
 export function llm_config_get_all({

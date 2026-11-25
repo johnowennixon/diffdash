@@ -145,10 +145,17 @@ export type LlmModelPriceBreakpoint = {
   cents_cache_write: number | undefined
 }
 
+// One way of reaching a model: the provider’s API, the model code that API knows it by, and the
+// options sent with every request along this way
+export type LlmModelRoute = {
+  llm_api_code: LlmApiCode
+  llm_model_code: string
+  provider_options: ProviderOptions | undefined
+}
+
 export type LlmModelDetail = {
   llm_model_name: string
-  llm_model_code: string
-  llm_api_code: LlmApiCode
+  routes: Array<LlmModelRoute>
   context_window_input: number
   max_output_tokens: number
   cents_input: number
@@ -170,7 +177,6 @@ export type LlmModelDetail = {
   default_reasoning: boolean
   has_structured_json: boolean
   recommended_temperature: number | undefined
-  provider_options: ProviderOptions | undefined
 }
 
 // The context and output figures below are deliberately rounded down from the numbers providers
@@ -192,6 +198,14 @@ export type LlmModelDetail = {
 // provider’s default, plus a ‘none’ entry where the provider lets reasoning be turned off. Each
 // such entry is named after the effort it sends, as in ‘claude-haiku-5.5-high’, and sends it
 // explicitly rather than leaving the provider to apply its default.
+//
+// An entry’s routes are tried in order, and the first whose provider key is present is used. A
+// model a provider serves directly takes that provider first and OpenRouter second, pinned to the
+// same upstream and sending the same effort, so either route reaches one model at one list price
+// and the prices and limits stay on the entry rather than on each route. Two small differences
+// are accepted: OpenRouter serves faster and cheaper tiers of some upstreams under the same pin,
+// and its Anthropic cache-write price is the five-minute rate rather than the one-hour rate
+// recorded here.
 export const LLM_MODEL_DETAILS = [
   {
     // Fable 5.2 can not have thinking turned off at all (the Models API reports neither
@@ -200,8 +214,18 @@ export const LLM_MODEL_DETAILS = [
     // Anthropic’s token counter measured 3.03 characters per token on prose, 2.27 on TypeScript
     // and 1.43 on a lock file in November 2026, so the figure here is their mean rounded down
     llm_model_name: "claude-fable-5.2-high",
-    llm_model_code: "claude-fable-5-2",
-    llm_api_code: "anthropic",
+    routes: [
+      {
+        llm_api_code: "anthropic",
+        llm_model_code: "claude-fable-5-2",
+        provider_options: llm_model_provider_options_anthropic_effort({effort: "high"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "anthropic/claude-fable-5.2",
+        provider_options: llm_model_provider_options_openrouter({only: "anthropic", reasoning_effort: "high"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 800,
@@ -215,7 +239,6 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_anthropic_effort({effort: "high"}),
   },
   {
     // Haiku 5.5 is the one Anthropic model priced by prompt length: a prompt over 100,000 tokens
@@ -226,8 +249,18 @@ export const LLM_MODEL_DETAILS = [
     // allows for at 3.6. So the figure here is the measured average rounded down. Its API default
     // effort is ‘medium’, so this entry sends ‘high’ explicitly
     llm_model_name: "claude-haiku-5.5-high",
-    llm_model_code: "claude-haiku-5-5",
-    llm_api_code: "anthropic",
+    routes: [
+      {
+        llm_api_code: "anthropic",
+        llm_model_code: "claude-haiku-5-5",
+        provider_options: llm_model_provider_options_anthropic_effort({effort: "high"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "anthropic/claude-haiku-5.5",
+        provider_options: llm_model_provider_options_openrouter({only: "anthropic", reasoning_effort: "high"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 10,
@@ -247,12 +280,21 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_anthropic_effort({effort: "high"}),
   },
   {
     llm_model_name: "claude-haiku-5.5-none",
-    llm_model_code: "claude-haiku-5-5",
-    llm_api_code: "anthropic",
+    routes: [
+      {
+        llm_api_code: "anthropic",
+        llm_model_code: "claude-haiku-5-5",
+        provider_options: llm_model_provider_options_anthropic_effort({effort: "none"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "anthropic/claude-haiku-5.5",
+        provider_options: llm_model_provider_options_openrouter({only: "anthropic", reasoning_effort: "none"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 10,
@@ -272,7 +314,6 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_anthropic_effort({effort: "none"}),
   },
   {
     // Opus 5.5 can not have thinking turned off at any effort level (an explicit ‘disabled’ is a
@@ -280,8 +321,18 @@ export const LLM_MODEL_DETAILS = [
     // rather than ‘high’, so this entry sends ‘high’ explicitly. The cache write is the one-hour
     // rate, twice the input price
     llm_model_name: "claude-opus-5.5-high",
-    llm_model_code: "claude-opus-5-5",
-    llm_api_code: "anthropic",
+    routes: [
+      {
+        llm_api_code: "anthropic",
+        llm_model_code: "claude-opus-5-5",
+        provider_options: llm_model_provider_options_anthropic_effort({effort: "high"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "anthropic/claude-opus-5.5",
+        provider_options: llm_model_provider_options_openrouter({only: "anthropic", reasoning_effort: "high"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 400,
@@ -294,14 +345,23 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_anthropic_effort({effort: "high"}),
   },
   {
     // Sonnet 5.5 rejects ‘thinking: disabled’ and asks for ‘thinking: between_tools’ instead,
     // which the Anthropic provider does not yet offer, so there is no ‘none’ variant
     llm_model_name: "claude-sonnet-5.5-high",
-    llm_model_code: "claude-sonnet-5-5",
-    llm_api_code: "anthropic",
+    routes: [
+      {
+        llm_api_code: "anthropic",
+        llm_model_code: "claude-sonnet-5-5",
+        provider_options: llm_model_provider_options_anthropic_effort({effort: "high"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "anthropic/claude-sonnet-5.5",
+        provider_options: llm_model_provider_options_openrouter({only: "anthropic", reasoning_effort: "high"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 200,
@@ -314,7 +374,6 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_anthropic_effort({effort: "high"}),
   },
   {
     // ‘deepseek-flash’ is DeepSeek’s id for V4.1 Flash, which has served the 1017 snapshot since
@@ -325,8 +384,18 @@ export const LLM_MODEL_DETAILS = [
     // is superseded: it is less capable than this model and several times the price, so it is not
     // catalogued
     llm_model_name: "deepseek-v4.1-flash-1017",
-    llm_model_code: "deepseek-flash",
-    llm_api_code: "deepseek",
+    routes: [
+      {
+        llm_api_code: "deepseek",
+        llm_model_code: "deepseek-flash",
+        provider_options: undefined,
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "deepseek/deepseek-v4.1-flash-1017",
+        provider_options: llm_model_provider_options_openrouter({only: "deepseek"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 384_000,
     cents_input: 15,
@@ -339,16 +408,25 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
-    provider_options: undefined,
   },
   {
-    // The Gemini entries go through OpenRouter pinned to Google AI Studio, the backend of Google’s
-    // own API, at Google’s list rates. That provider also serves flex and priority endpoints at
-    // half and 1.8 times those rates, but six calls under the pin in November 2026 were all
-    // billed at the standard rate
+    // The Gemini entries go to Google’s own API first. Their OpenRouter fallback is pinned to
+    // Google AI Studio, the backend of that API, at Google’s list rates. That provider also serves
+    // flex and priority endpoints at half and 1.8 times those rates, but six calls under the pin
+    // in November 2026 were all billed at the standard rate
     llm_model_name: "gemini-3.5-flash-lite",
-    llm_model_code: "google/gemini-3.5-flash-lite",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "google",
+        llm_model_code: "gemini-3.5-flash-lite",
+        provider_options: undefined,
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "google/gemini-3.5-flash-lite",
+        provider_options: llm_model_provider_options_openrouter({only: "google-ai-studio"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 64_000,
     cents_input: 30,
@@ -361,13 +439,22 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "google-ai-studio"}),
   },
   {
     // Introductory pricing until 2026-12-31; standard pricing is 150/750 from 2027-01-01
     llm_model_name: "gemini-3.8-flash",
-    llm_model_code: "google/gemini-3.8-flash",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "google",
+        llm_model_code: "gemini-3.8-flash",
+        provider_options: undefined,
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "google/gemini-3.8-flash",
+        provider_options: llm_model_provider_options_openrouter({only: "google-ai-studio"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 64_000,
     cents_input: 75,
@@ -380,7 +467,6 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "google-ai-studio"}),
   },
   {
     // These are the standard rates from 2026-12-01: introductory rates of half these run until
@@ -391,8 +477,18 @@ export const LLM_MODEL_DETAILS = [
     // token on prose, 2.63 on TypeScript and 1.93 on a lock file in November 2026, so the figure
     // here is their mean rounded down
     llm_model_name: "gemini-4-carbon",
-    llm_model_code: "google/gemini-4-carbon",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "google",
+        llm_model_code: "gemini-4-carbon",
+        provider_options: undefined,
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "google/gemini-4-carbon",
+        provider_options: llm_model_provider_options_openrouter({only: "google-ai-studio"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 32_000,
     cents_input: 400,
@@ -406,14 +502,23 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "google-ai-studio"}),
   },
   {
     // Caching is implicit only, so there is no write price. It reasons with no thinking level
     // set, and shares Carbon’s tokenizer, so it shares its characters per token
     llm_model_name: "gemini-4-hydrogen",
-    llm_model_code: "google/gemini-4-hydrogen",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "google",
+        llm_model_code: "gemini-4-hydrogen",
+        provider_options: undefined,
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "google/gemini-4-hydrogen",
+        provider_options: llm_model_provider_options_openrouter({only: "google-ai-studio"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 64_000,
     cents_input: 150,
@@ -427,7 +532,6 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "google-ai-studio"}),
   },
   {
     // Priced flat across the whole window, with no introductory rate. Caching is implicit only,
@@ -435,8 +539,18 @@ export const LLM_MODEL_DETAILS = [
     // Carbon’s tokenizer, so it shares its characters per token. Six calls under the pin in
     // November 2026 were all billed at these standard rates
     llm_model_name: "gemini-4-neon",
-    llm_model_code: "google/gemini-4-neon",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "google",
+        llm_model_code: "gemini-4-neon",
+        provider_options: undefined,
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "google/gemini-4-neon",
+        provider_options: llm_model_provider_options_openrouter({only: "google-ai-studio"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 64_000,
     cents_input: 300,
@@ -450,12 +564,16 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "google-ai-studio"}),
   },
   {
     llm_model_name: "gemma-4-26b-a4b@nextbit",
-    llm_model_code: "google/gemma-4-26b-a4b-it",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "google/gemma-4-26b-a4b-it",
+        provider_options: llm_model_provider_options_openrouter({only: "nextbit"}),
+      },
+    ],
     context_window_input: 256_000,
     max_output_tokens: 200_000,
     cents_input: 9,
@@ -468,7 +586,6 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "nextbit"}),
   },
   {
     // DeepInfra serves this through four endpoints at different prices (flex, fp8, priority
@@ -477,8 +594,13 @@ export const LLM_MODEL_DETAILS = [
     // rate four times and the priority rate once. This records the fp8 rate, the one billed
     // most often, and since fp8 publishes no cache price a cached token costs the input price
     llm_model_name: "gemma-4-31b@deepinfra",
-    llm_model_code: "google/gemma-4-31b-it",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "google/gemma-4-31b-it",
+        provider_options: llm_model_provider_options_openrouter({only: "deepinfra"}),
+      },
+    ],
     context_window_input: 256_000,
     max_output_tokens: 16_000,
     cents_input: 20,
@@ -491,12 +613,16 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "deepinfra"}),
   },
   {
     llm_model_name: "glm-5.3@z-ai",
-    llm_model_code: "z-ai/glm-5.3",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "z-ai/glm-5.3",
+        provider_options: llm_model_provider_options_openrouter({only: "z-ai"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 140,
@@ -511,12 +637,16 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "z-ai"}),
   },
   {
     llm_model_name: "glm-5.3-flash@z-ai",
-    llm_model_code: "z-ai/glm-5.3-flash",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "z-ai/glm-5.3-flash",
+        provider_options: llm_model_provider_options_openrouter({only: "z-ai"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 15,
@@ -529,12 +659,21 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "z-ai"}),
   },
   {
     llm_model_name: "gpt-5.6-luna-high",
-    llm_model_code: "gpt-5.6-luna",
-    llm_api_code: "openai",
+    routes: [
+      {
+        llm_api_code: "openai",
+        llm_model_code: "gpt-5.6-luna",
+        provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "openai/gpt-5.6-luna",
+        provider_options: llm_model_provider_options_openrouter({only: "openai", reasoning_effort: "high"}),
+      },
+    ],
     context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-high
     max_output_tokens: 128_000,
     cents_input: 20,
@@ -553,12 +692,21 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
   },
   {
     llm_model_name: "gpt-5.6-luna-none",
-    llm_model_code: "gpt-5.6-luna",
-    llm_api_code: "openai",
+    routes: [
+      {
+        llm_api_code: "openai",
+        llm_model_code: "gpt-5.6-luna",
+        provider_options: llm_model_provider_options_openai({reasoning_effort: "none"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "openai/gpt-5.6-luna",
+        provider_options: llm_model_provider_options_openrouter({only: "openai", reasoning_effort: "none"}),
+      },
+    ],
     context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-high
     max_output_tokens: 128_000,
     cents_input: 20,
@@ -577,12 +725,21 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openai({reasoning_effort: "none"}),
   },
   {
     llm_model_name: "gpt-5.6-sol-high",
-    llm_model_code: "gpt-5.6-sol",
-    llm_api_code: "openai",
+    routes: [
+      {
+        llm_api_code: "openai",
+        llm_model_code: "gpt-5.6-sol",
+        provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "openai/gpt-5.6-sol",
+        provider_options: llm_model_provider_options_openrouter({only: "openai", reasoning_effort: "high"}),
+      },
+    ],
     context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-high
     max_output_tokens: 128_000,
     cents_input: 400,
@@ -601,12 +758,21 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
   },
   {
     llm_model_name: "gpt-5.6-sol-none",
-    llm_model_code: "gpt-5.6-sol",
-    llm_api_code: "openai",
+    routes: [
+      {
+        llm_api_code: "openai",
+        llm_model_code: "gpt-5.6-sol",
+        provider_options: llm_model_provider_options_openai({reasoning_effort: "none"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "openai/gpt-5.6-sol",
+        provider_options: llm_model_provider_options_openrouter({only: "openai", reasoning_effort: "none"}),
+      },
+    ],
     context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-high
     max_output_tokens: 128_000,
     cents_input: 400,
@@ -625,12 +791,21 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openai({reasoning_effort: "none"}),
   },
   {
     llm_model_name: "gpt-5.6-terra-high",
-    llm_model_code: "gpt-5.6-terra",
-    llm_api_code: "openai",
+    routes: [
+      {
+        llm_api_code: "openai",
+        llm_model_code: "gpt-5.6-terra",
+        provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "openai/gpt-5.6-terra",
+        provider_options: llm_model_provider_options_openrouter({only: "openai", reasoning_effort: "high"}),
+      },
+    ],
     context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-high
     max_output_tokens: 128_000,
     cents_input: 200,
@@ -649,12 +824,21 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
   },
   {
     llm_model_name: "gpt-5.6-terra-none",
-    llm_model_code: "gpt-5.6-terra",
-    llm_api_code: "openai",
+    routes: [
+      {
+        llm_api_code: "openai",
+        llm_model_code: "gpt-5.6-terra",
+        provider_options: llm_model_provider_options_openai({reasoning_effort: "none"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "openai/gpt-5.6-terra",
+        provider_options: llm_model_provider_options_openrouter({only: "openai", reasoning_effort: "none"}),
+      },
+    ],
     context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-high
     max_output_tokens: 128_000,
     cents_input: 200,
@@ -673,7 +857,6 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openai({reasoning_effort: "none"}),
   },
   {
     // OpenAI publishes a 1,050,000 window for the GPT-5.6 and GPT-6 families. Probing GPT-6
@@ -684,8 +867,18 @@ export const LLM_MODEL_DETAILS = [
     // Astra’s documented efforts are ‘low’ through ‘max’ with no ‘none’, so unlike the
     // GPT-5.6 family there is no non-reasoning variant to offer
     llm_model_name: "gpt-6-astra-high",
-    llm_model_code: "gpt-6-astra",
-    llm_api_code: "openai",
+    routes: [
+      {
+        llm_api_code: "openai",
+        llm_model_code: "gpt-6-astra",
+        provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "openai/gpt-6-astra",
+        provider_options: llm_model_provider_options_openrouter({only: "openai", reasoning_effort: "high"}),
+      },
+    ],
     context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-high
     max_output_tokens: 128_000,
     cents_input: 1000,
@@ -704,12 +897,21 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
   },
   {
     llm_model_name: "gpt-6-luna-high",
-    llm_model_code: "gpt-6-luna",
-    llm_api_code: "openai",
+    routes: [
+      {
+        llm_api_code: "openai",
+        llm_model_code: "gpt-6-luna",
+        provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "openai/gpt-6-luna",
+        provider_options: llm_model_provider_options_openrouter({only: "openai", reasoning_effort: "high"}),
+      },
+    ],
     context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-high
     max_output_tokens: 128_000,
     cents_input: 10,
@@ -728,12 +930,21 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
   },
   {
     llm_model_name: "gpt-6-luna-none",
-    llm_model_code: "gpt-6-luna",
-    llm_api_code: "openai",
+    routes: [
+      {
+        llm_api_code: "openai",
+        llm_model_code: "gpt-6-luna",
+        provider_options: llm_model_provider_options_openai({reasoning_effort: "none"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "openai/gpt-6-luna",
+        provider_options: llm_model_provider_options_openrouter({only: "openai", reasoning_effort: "none"}),
+      },
+    ],
     context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-high
     max_output_tokens: 128_000,
     cents_input: 10,
@@ -752,13 +963,22 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openai({reasoning_effort: "none"}),
   },
   {
     // GPT-6.1 Sol rejects ‘none’ and ‘minimal’, so there is no non-reasoning variant
     llm_model_name: "gpt-6.1-sol-high",
-    llm_model_code: "gpt-6.1-sol",
-    llm_api_code: "openai",
+    routes: [
+      {
+        llm_api_code: "openai",
+        llm_model_code: "gpt-6.1-sol",
+        provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "openai/gpt-6.1-sol",
+        provider_options: llm_model_provider_options_openrouter({only: "openai", reasoning_effort: "high"}),
+      },
+    ],
     context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-high
     max_output_tokens: 128_000,
     cents_input: 200,
@@ -777,13 +997,22 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
   },
   {
     // GPT-6.1 Terra rejects ‘minimal’ but accepts ‘none’, so it has a non-reasoning variant
     llm_model_name: "gpt-6.1-terra-high",
-    llm_model_code: "gpt-6.1-terra",
-    llm_api_code: "openai",
+    routes: [
+      {
+        llm_api_code: "openai",
+        llm_model_code: "gpt-6.1-terra",
+        provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "openai/gpt-6.1-terra",
+        provider_options: llm_model_provider_options_openrouter({only: "openai", reasoning_effort: "high"}),
+      },
+    ],
     context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-high
     max_output_tokens: 128_000,
     cents_input: 100,
@@ -802,12 +1031,21 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
   },
   {
     llm_model_name: "gpt-6.1-terra-none",
-    llm_model_code: "gpt-6.1-terra",
-    llm_api_code: "openai",
+    routes: [
+      {
+        llm_api_code: "openai",
+        llm_model_code: "gpt-6.1-terra",
+        provider_options: llm_model_provider_options_openai({reasoning_effort: "none"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "openai/gpt-6.1-terra",
+        provider_options: llm_model_provider_options_openrouter({only: "openai", reasoning_effort: "none"}),
+      },
+    ],
     context_window_input: 920_000, // just below the measured 921,858, see the note on gpt-6-astra-high
     max_output_tokens: 128_000,
     cents_input: 100,
@@ -826,14 +1064,23 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openai({reasoning_effort: "none"}),
   },
   {
     // GPT-6.2 Astra rejects ‘none’, so there is no non-reasoning variant. OpenAI documents a
     // 922,000 input limit, and like the other GPT entries this records a round figure below it
     llm_model_name: "gpt-6.2-astra-high",
-    llm_model_code: "gpt-6.2-astra",
-    llm_api_code: "openai",
+    routes: [
+      {
+        llm_api_code: "openai",
+        llm_model_code: "gpt-6.2-astra",
+        provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "openai/gpt-6.2-astra",
+        provider_options: llm_model_provider_options_openrouter({only: "openai", reasoning_effort: "high"}),
+      },
+    ],
     context_window_input: 920_000,
     max_output_tokens: 128_000,
     cents_input: 800,
@@ -852,14 +1099,23 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
   },
   {
     // GPT-6.2 Sol rejects ‘none’, so there is no non-reasoning variant. OpenAI documents a
     // 922,000 input limit, and like the other GPT entries this records a round figure below it
     llm_model_name: "gpt-6.2-sol-high",
-    llm_model_code: "gpt-6.2-sol",
-    llm_api_code: "openai",
+    routes: [
+      {
+        llm_api_code: "openai",
+        llm_model_code: "gpt-6.2-sol",
+        provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
+      },
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "openai/gpt-6.2-sol",
+        provider_options: llm_model_provider_options_openrouter({only: "openai", reasoning_effort: "high"}),
+      },
+    ],
     context_window_input: 920_000,
     max_output_tokens: 128_000,
     cents_input: 200,
@@ -878,12 +1134,16 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openai({reasoning_effort: "high"}),
   },
   {
     llm_model_name: "gpt-oss-120b@cerebras",
-    llm_model_code: "openai/gpt-oss-120b",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "openai/gpt-oss-120b",
+        provider_options: llm_model_provider_options_openrouter({only: "cerebras"}),
+      },
+    ],
     context_window_input: 128_000,
     max_output_tokens: 40_000,
     cents_input: 35,
@@ -896,12 +1156,16 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "cerebras"}),
   },
   {
     llm_model_name: "gpt-oss-120b@groq",
-    llm_model_code: "openai/gpt-oss-120b",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "openai/gpt-oss-120b",
+        provider_options: llm_model_provider_options_openrouter({only: "groq"}),
+      },
+    ],
     context_window_input: 128_000,
     max_output_tokens: 64_000,
     cents_input: 15,
@@ -914,14 +1178,19 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "groq"}),
   },
   {
     // xAI charges the higher rates once a prompt reaches 200,000 tokens rather than once it
-    // passes them, so the breakpoint is recorded one token lower
+    // passes them, so the breakpoint is recorded one token lower. OpenRouter also serves it from
+    // Amazon Bedrock at the same rates, but the pin keeps it on xAI like every other route
     llm_model_name: "grok-4.7-high",
-    llm_model_code: "x-ai/grok-4.7",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "x-ai/grok-4.7",
+        provider_options: llm_model_provider_options_openrouter({only: "xai", reasoning_effort: "high"}),
+      },
+    ],
     context_window_input: 500_000,
     max_output_tokens: 450_000,
     cents_input: 200,
@@ -940,7 +1209,6 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({reasoning_effort: "high"}),
   },
   {
     // OpenRouter describes a no-think default with ‘low’ and ‘high’ modes on top, but a plain
@@ -949,8 +1217,13 @@ export const LLM_MODEL_DETAILS = [
     // time of day: these are the rates from 16:00 to midnight UTC, and from midnight to 16:00 it
     // charges 13.2 for input, 52.8 for output and 3.3 for a cache read
     llm_model_name: "hy3@tencent",
-    llm_model_code: "tencent/hy3",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "tencent/hy3",
+        provider_options: llm_model_provider_options_openrouter({only: "tencent"}),
+      },
+    ],
     context_window_input: 256_000,
     max_output_tokens: 128_000,
     cents_input: 8,
@@ -963,7 +1236,6 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "tencent"}),
   },
   {
     // A quarter of Hy4’s size, with no effort setting: it reasons by default, so it is
@@ -972,8 +1244,13 @@ export const LLM_MODEL_DETAILS = [
     // 4.31 characters per token on prose, 3.26 on TypeScript and 1.98 on a lock file, so the
     // figure here is their mean rounded down
     llm_model_name: "hy4-flash@tencent",
-    llm_model_code: "tencent/hy4-flash",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "tencent/hy4-flash",
+        provider_options: llm_model_provider_options_openrouter({only: "tencent"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 64_000,
     cents_input: 7,
@@ -987,15 +1264,19 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "tencent"}),
   },
   {
     // Hy4 reasons by default, and an effort of ‘none’ turns that off. Tencent bills half these
     // list rates, a 50% discount (‘pricing.discount’ 0.5) with no stated end, so the list rates
     // are kept. It shares Hy4 Flash’s tokenizer, so it shares its characters per token
     llm_model_name: "hy4-high",
-    llm_model_code: "tencent/hy4",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "tencent/hy4",
+        provider_options: llm_model_provider_options_openrouter({only: "tencent", reasoning_effort: "high"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 64_000,
     cents_input: 83.4,
@@ -1009,12 +1290,16 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "tencent", reasoning_effort: "high"}),
   },
   {
     llm_model_name: "hy4-none",
-    llm_model_code: "tencent/hy4",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "tencent/hy4",
+        provider_options: llm_model_provider_options_openrouter({only: "tencent", reasoning_effort: "none"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 64_000,
     cents_input: 83.4,
@@ -1028,14 +1313,18 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "tencent", reasoning_effort: "none"}),
   },
   {
     // Moonshot serves two endpoints, the second ‘highspeed’ at double these rates; every test
     // call was billed at these
     llm_model_name: "kimi-k3.1-pro@moonshot",
-    llm_model_code: "moonshotai/kimi-k3.1-pro",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "moonshotai/kimi-k3.1-pro",
+        provider_options: llm_model_provider_options_openrouter({only: "moonshotai"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 200,
@@ -1049,15 +1338,19 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "moonshotai"}),
   },
   {
     // Ant Group’s 124B MoE with 5.1B active. DeepInfra serves it at the standard rate with a
     // 128K window; Novita offers the full 256K at a third of the price, but that is a 65%
     // promotion (‘pricing.discount’ 0.65) with no stated end, so the pin stays here
     llm_model_name: "ling-3.0-flash@deepinfra",
-    llm_model_code: "inclusionai/ling-3.0-flash",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "inclusionai/ling-3.0-flash",
+        provider_options: llm_model_provider_options_openrouter({only: "deepinfra"}),
+      },
+    ],
     context_window_input: 128_000,
     max_output_tokens: 32_000,
     cents_input: 6,
@@ -1070,7 +1363,6 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "deepinfra"}),
   },
   {
     // inclusionAI’s 560B MoE with 25B active. Novita bills 15% of these list rates, an 85%
@@ -1078,8 +1370,13 @@ export const LLM_MODEL_DETAILS = [
     // DeepInfra’s endpoint was rate-limited upstream when this was added, so the pin is Novita,
     // whose endpoint offers no structured output
     llm_model_name: "ling-3.1-flash@novita",
-    llm_model_code: "inclusionai/ling-3.1-flash",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "inclusionai/ling-3.1-flash",
+        provider_options: llm_model_provider_options_openrouter({only: "novita"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 256_000,
     cents_input: 30,
@@ -1093,12 +1390,16 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "novita"}),
   },
   {
     llm_model_name: "llama-4-maverick@parasail",
-    llm_model_code: "meta-llama/llama-4-maverick",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "meta-llama/llama-4-maverick",
+        provider_options: llm_model_provider_options_openrouter({only: "parasail"}),
+      },
+    ],
     context_window_input: 512_000,
     max_output_tokens: 32_000,
     cents_input: 35,
@@ -1111,7 +1412,6 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "parasail"}),
   },
   {
     // DeepInfra serves this through three endpoints at different prices (flex, fp8 and
@@ -1120,8 +1420,13 @@ export const LLM_MODEL_DETAILS = [
     // 16,384 tokens, and since none of them publishes a cache price a cached token costs the
     // input price. Groq, the previous pin, no longer serves the model
     llm_model_name: "llama-4-scout@deepinfra",
-    llm_model_code: "meta-llama/llama-4-scout",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "meta-llama/llama-4-scout",
+        provider_options: llm_model_provider_options_openrouter({only: "deepinfra"}),
+      },
+    ],
     context_window_input: 320_000,
     max_output_tokens: 16_000,
     cents_input: 15,
@@ -1134,12 +1439,16 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "deepinfra"}),
   },
   {
     llm_model_name: "mimo-v2.6-flash",
-    llm_model_code: "xiaomi/mimo-v2.6-flash",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "xiaomi/mimo-v2.6-flash",
+        provider_options: llm_model_provider_options_openrouter({only: "xiaomi"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 14,
@@ -1152,12 +1461,16 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "xiaomi"}),
   },
   {
     llm_model_name: "mimo-v2.6-pro",
-    llm_model_code: "xiaomi/mimo-v2.6-pro",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "xiaomi/mimo-v2.6-pro",
+        provider_options: llm_model_provider_options_openrouter({only: "xiaomi"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 43.5,
@@ -1170,14 +1483,18 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "xiaomi"}),
   },
   {
     // MiniMax bills double these rates from 01:00 to 15:00 UTC, which covers a UK working
     // morning; these are the rates for the rest of the day
     llm_model_name: "minimax-m3.1-flash",
-    llm_model_code: "minimax/minimax-m3.1-flash",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "minimax/minimax-m3.1-flash",
+        provider_options: llm_model_provider_options_openrouter({only: "minimax"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 512_000,
     cents_input: 7.5,
@@ -1191,7 +1508,6 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "minimax"}),
   },
   {
     // Generally available since 2026-11-05. Mistral serves it through two endpoints and
@@ -1200,8 +1516,13 @@ export const LLM_MODEL_DETAILS = [
     // also caps the window at 524,288, so that is the figure recorded. With no effort set it
     // reasons
     llm_model_name: "mistral-large-4",
-    llm_model_code: "mistralai/mistral-large-4-0",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "mistralai/mistral-large-4-0",
+        provider_options: llm_model_provider_options_openrouter({only: "mistral"}),
+      },
+    ],
     context_window_input: 500_000,
     max_output_tokens: 256_000,
     cents_input: 70,
@@ -1215,7 +1536,6 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "mistral"}),
   },
   {
     // With no effort set it reasons. Meta publishes no output cap; OpenRouter’s 943,718 is just
@@ -1223,8 +1543,13 @@ export const LLM_MODEL_DETAILS = [
     // billed at 4.41 characters per token on prose, 3.33 on TypeScript and 2.09 on a lock file,
     // so the figure here is their mean rounded down
     llm_model_name: "muse-ember",
-    llm_model_code: "meta/muse-ember",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "meta/muse-ember",
+        provider_options: llm_model_provider_options_openrouter({only: "meta"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 10,
@@ -1238,7 +1563,6 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "meta"}),
   },
   {
     // The contributor tier of Muse Spark 1.3, priced far below the standard tier in exchange
@@ -1246,8 +1570,13 @@ export const LLM_MODEL_DETAILS = [
     // content off this entry. The standard tier is ‘meta/muse-spark-1.3’ at 125/425 and is not
     // catalogued
     llm_model_name: "muse-spark-1.3-contributor",
-    llm_model_code: "meta/muse-spark-1.3-contributor",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "meta/muse-spark-1.3-contributor",
+        provider_options: llm_model_provider_options_openrouter({only: "meta"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 10,
@@ -1260,15 +1589,19 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "meta"}),
   },
   {
     // With no effort set the model chooses its own, and it can not be told not to reason. Meta
     // publishes no output cap; OpenRouter’s 943,718 is just 90% of the window, so this follows
     // the Muse Spark entry
     llm_model_name: "muse-wonder",
-    llm_model_code: "meta/muse-wonder",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "meta/muse-wonder",
+        provider_options: llm_model_provider_options_openrouter({only: "meta"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 400,
@@ -1282,13 +1615,17 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "meta"}),
   },
   {
     // DeepInfra, the previous pin, no longer serves the model
     llm_model_name: "qwen3.8-2.4t-a95b@alibaba",
-    llm_model_code: "qwen/qwen3.8-2.4t-a95b",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "qwen/qwen3.8-2.4t-a95b",
+        provider_options: llm_model_provider_options_openrouter({only: "alibaba"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 200,
@@ -1301,12 +1638,16 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "alibaba"}),
   },
   {
     llm_model_name: "qwen3.8-flash@alibaba",
-    llm_model_code: "qwen/qwen3.8-flash",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "qwen/qwen3.8-flash",
+        provider_options: llm_model_provider_options_openrouter({only: "alibaba"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 15,
@@ -1319,15 +1660,19 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "alibaba"}),
   },
   {
     // Alibaba is its one provider and publishes no cache write price. Calls in November 2026 were
     // billed at 4.28 characters per token on prose, 2.79 on TypeScript and 1.90 on a lock file,
     // so the figure here is their mean rounded down
     llm_model_name: "qwen4-max@alibaba",
-    llm_model_code: "qwen/qwen4-max",
-    llm_api_code: "openrouter",
+    routes: [
+      {
+        llm_api_code: "openrouter",
+        llm_model_code: "qwen/qwen4-max",
+        provider_options: llm_model_provider_options_openrouter({only: "alibaba"}),
+      },
+    ],
     context_window_input: 1_000_000,
     max_output_tokens: 128_000,
     cents_input: 142.5,
@@ -1341,7 +1686,6 @@ export const LLM_MODEL_DETAILS = [
     default_reasoning: true,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: llm_model_provider_options_openrouter({only: "alibaba"}),
   },
 ] as const satisfies Array<LlmModelDetail>
 

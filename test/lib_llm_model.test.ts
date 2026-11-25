@@ -1,6 +1,6 @@
 import {describe, expect, test} from "#test-harness"
 
-import type {LlmModelDetail} from "../src/lib_llm_model.js"
+import type {LlmModelDetail, LlmModelRoute} from "../src/lib_llm_model.js"
 import {
   LLM_MODEL_DETAILS,
   llm_model_find_detail,
@@ -12,6 +12,29 @@ import {
   llm_model_provider_options_openai,
   llm_model_provider_options_openrouter,
 } from "../src/lib_llm_model.js"
+
+// The route an entry prefers, which is the one used wherever its key is present. This avoids
+// lib_array_get because some of the projects that share this test do not carry it
+function first_route(detail: LlmModelDetail): LlmModelRoute {
+  const [route] = detail.routes
+
+  if (route === undefined) {
+    throw new Error(`No route for ${detail.llm_model_name}`)
+  }
+
+  return route
+}
+
+// The reasoning effort a route sends, read from whichever provider’s form its options take
+function route_effort(route: LlmModelRoute): string | undefined {
+  const options = JSON.stringify(route.provider_options ?? {})
+
+  if (options.includes('"type":"disabled"')) {
+    return "none"
+  }
+
+  return /"(?:effort|reasoningEffort)":"([a-z]+)"/.exec(options)?.[1] ?? undefined
+}
 
 describe("llm_model_provider_options_anthropic", () => {
   test("returns thinking-enabled options when thinking is true", () => {
@@ -88,8 +111,7 @@ describe("llm_model_provider_options_openrouter", () => {
 const fake_details: Array<LlmModelDetail> = [
   {
     llm_model_name: "alpha",
-    llm_model_code: "alpha-code",
-    llm_api_code: "openai",
+    routes: [{llm_api_code: "openai", llm_model_code: "alpha-code", provider_options: undefined}],
     context_window_input: 1000,
     max_output_tokens: 100,
     cents_input: 5,
@@ -102,12 +124,10 @@ const fake_details: Array<LlmModelDetail> = [
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: undefined,
   },
   {
     llm_model_name: "beta",
-    llm_model_code: "beta-code",
-    llm_api_code: "anthropic",
+    routes: [{llm_api_code: "anthropic", llm_model_code: "beta-code", provider_options: undefined}],
     context_window_input: 2000,
     max_output_tokens: 200,
     cents_input: 15,
@@ -120,7 +140,6 @@ const fake_details: Array<LlmModelDetail> = [
     default_reasoning: true,
     has_structured_json: false,
     recommended_temperature: 0.5,
-    provider_options: undefined,
   },
 ]
 
@@ -137,8 +156,8 @@ describe("llm_model_get_choices", () => {
 describe("llm_model_find_detail", () => {
   test("finds a detail by exact name", () => {
     const detail = llm_model_find_detail({llm_model_details: fake_details, llm_model_name: "beta"})
-    expect(detail.llm_model_code).toBe("beta-code")
-    expect(detail.llm_api_code).toBe("anthropic")
+    expect(first_route(detail).llm_model_code).toBe("beta-code")
+    expect(first_route(detail).llm_api_code).toBe("anthropic")
   })
 })
 
@@ -148,7 +167,7 @@ describe("the z.ai and Meta OpenRouter models", () => {
       llm_model_names: ["glm-5.3@z-ai", "glm-5.3-flash@z-ai", "muse-spark-1.3-contributor"],
     })
 
-    expect(details.map((detail) => detail.llm_model_code)).toEqual([
+    expect(details.map((detail) => first_route(detail).llm_model_code)).toEqual([
       "z-ai/glm-5.3",
       "z-ai/glm-5.3-flash",
       "meta/muse-spark-1.3-contributor",
@@ -161,15 +180,92 @@ describe("the z.ai and Meta OpenRouter models", () => {
     ])
 
     for (const detail of details) {
-      expect(detail.llm_api_code).toBe("openrouter")
+      expect(first_route(detail).llm_api_code).toBe("openrouter")
       // Every one of these three reasons by default and can not be asked not to
       expect(detail.default_reasoning).toBe(true)
     }
 
-    expect(details.map((detail) => detail.provider_options)).toEqual([
+    expect(details.map((detail) => first_route(detail).provider_options)).toEqual([
       {openrouter: {provider: {only: ["z-ai"]}}},
       {openrouter: {provider: {only: ["z-ai"]}}},
       {openrouter: {provider: {only: ["meta"]}}},
+    ])
+  })
+})
+
+describe("the routes of each catalogue entry", () => {
+  const details = LLM_MODEL_DETAILS as ReadonlyArray<LlmModelDetail>
+
+  test("give every entry at least one route", () => {
+    for (const detail of details) {
+      expect([detail.llm_model_name, detail.routes.length > 0]).toEqual([detail.llm_model_name, true])
+    }
+  })
+
+  // A second route through the same API uses the same key, so it could never be reached
+  test("never send two routes of one entry through the same API", () => {
+    for (const detail of details) {
+      const codes = detail.routes.map((route) => route.llm_api_code)
+      expect([detail.llm_model_name, new Set(codes).size]).toEqual([detail.llm_model_name, codes.length])
+    }
+  })
+
+  // The pin keeps a route on the upstream whose rates the entry records, whichever route is taken
+  test("pin every OpenRouter route to one provider", () => {
+    for (const detail of details) {
+      for (const route of detail.routes) {
+        if (route.llm_api_code !== "openrouter") {
+          continue
+        }
+
+        const only = route.provider_options?.["openrouter"]?.["provider"]
+        expect([detail.llm_model_name, only]).toEqual([detail.llm_model_name, {only: [expect.any(String)]}])
+      }
+    }
+  })
+
+  // A direct provider’s fallback goes to the same upstream through OpenRouter, so it is billed at
+  // the rates the entry records
+  test("follow every direct route with OpenRouter pinned to the same upstream", () => {
+    const UPSTREAMS: Record<string, string> = {
+      anthropic: "anthropic",
+      deepseek: "deepseek",
+      google: "google-ai-studio",
+      openai: "openai",
+    }
+
+    for (const detail of details) {
+      const direct = first_route(detail)
+
+      if (direct.llm_api_code === "openrouter") {
+        expect([detail.llm_model_name, detail.routes.length]).toEqual([detail.llm_model_name, 1])
+        continue
+      }
+
+      const fallback = detail.routes.map((route) => [
+        route.llm_api_code,
+        route.provider_options?.["openrouter"]?.["provider"],
+      ])
+
+      expect([detail.llm_model_name, fallback]).toEqual([
+        detail.llm_model_name,
+        [
+          [direct.llm_api_code, undefined],
+          ["openrouter", {only: [UPSTREAMS[direct.llm_api_code]]}],
+        ],
+      ])
+    }
+  })
+
+  test("give the OpenRouter fallbacks OpenRouter’s names for the direct models", () => {
+    const pairs = LLM_MODEL_DETAILS.filter((detail) =>
+      ["claude-haiku-5.5-none", "deepseek-v4.1-flash-1017", "gpt-6.1-terra-high"].includes(detail.llm_model_name),
+    ).map((detail) => detail.routes.map((route) => route.llm_model_code))
+
+    expect(pairs).toEqual([
+      ["claude-haiku-5-5", "anthropic/claude-haiku-5.5"],
+      ["deepseek-flash", "deepseek/deepseek-v4.1-flash-1017"],
+      ["gpt-6.1-terra", "openai/gpt-6.1-terra"],
     ])
   })
 })
@@ -203,9 +299,9 @@ describe("llm_model_get_details", () => {
       llm_model_names: ["claude-fable-5.2-high", "gemini-3.8-flash", "gpt-6-astra-high"],
     })
 
-    expect(details.map((detail) => [detail.llm_model_code, detail.llm_api_code])).toEqual([
+    expect(details.map((detail) => [first_route(detail).llm_model_code, first_route(detail).llm_api_code])).toEqual([
       ["claude-fable-5-2", "anthropic"],
-      ["google/gemini-3.8-flash", "openrouter"],
+      ["gemini-3.8-flash", "google"],
       ["gpt-6-astra", "openai"],
     ])
 
@@ -227,11 +323,13 @@ describe("llm_model_get_details", () => {
   test("pins the single-provider OpenRouter addition at its standing rate", () => {
     const details = llm_model_get_details({llm_model_names: ["ling-3.0-flash@deepinfra"]})
 
-    expect(details.map((detail) => [detail.llm_model_code, detail.cents_input, detail.cents_output])).toEqual([
-      ["inclusionai/ling-3.0-flash", 6, 18],
-    ])
+    expect(
+      details.map((detail) => [first_route(detail).llm_model_code, detail.cents_input, detail.cents_output]),
+    ).toEqual([["inclusionai/ling-3.0-flash", 6, 18]])
 
-    expect(details.map((detail) => detail.provider_options)).toEqual([{openrouter: {provider: {only: ["deepinfra"]}}}])
+    expect(details.map((detail) => first_route(detail).provider_options)).toEqual([
+      {openrouter: {provider: {only: ["deepinfra"]}}},
+    ])
   })
 
   test("prices the October 2026 audit corrections at their pinned providers’ rates", () => {
@@ -269,7 +367,7 @@ describe("llm_model_get_details", () => {
 
     expect(
       details.map((detail) => [
-        detail.llm_model_code,
+        first_route(detail).llm_model_code,
         detail.context_window_input,
         detail.max_output_tokens,
         detail.cents_input,
@@ -282,7 +380,7 @@ describe("llm_model_get_details", () => {
       ["qwen/qwen3.8-2.4t-a95b", 1_000_000, 128_000, 200, 600, 25, 250],
     ])
 
-    expect(details.map((detail) => detail.provider_options)).toEqual([
+    expect(details.map((detail) => first_route(detail).provider_options)).toEqual([
       {openrouter: {provider: {only: ["deepinfra"]}}},
       {openrouter: {provider: {only: ["alibaba"]}}},
     ])
@@ -302,7 +400,7 @@ describe("llm_model_get_details", () => {
       ],
     })
 
-    expect(details.map((detail) => [detail.llm_model_code, detail.price_breakpoint])).toEqual([
+    expect(details.map((detail) => [first_route(detail).llm_model_code, detail.price_breakpoint])).toEqual([
       [
         "claude-haiku-5-5",
         {input_tokens: 100_000, cents_input: 50, cents_output: 250, cents_cache_read: 5, cents_cache_write: 100},
@@ -350,7 +448,7 @@ describe("llm_model_get_details", () => {
     const breakpoints = new Map<string, LlmModelDetail["price_breakpoint"]>()
 
     for (const detail of LLM_MODEL_DETAILS as ReadonlyArray<LlmModelDetail>) {
-      const key = `${detail.llm_api_code}:${detail.llm_model_code}`
+      const key = `${first_route(detail).llm_api_code}:${first_route(detail).llm_model_code}`
 
       if (!breakpoints.has(key)) {
         breakpoints.set(key, detail.price_breakpoint)
@@ -404,13 +502,13 @@ describe("llm_model_get_details", () => {
 
     expect(
       details.map((detail) => [
-        detail.llm_model_code,
+        first_route(detail).llm_model_code,
         detail.cents_input,
         detail.cents_output,
         detail.cents_cache_read,
         detail.aaii_5_0_1,
         detail.default_reasoning,
-        detail.provider_options,
+        first_route(detail).provider_options,
       ]),
     ).toEqual([
       ["gpt-6.1-terra", 100, 500, 5, 51, false, {openai: {reasoningEffort: "none"}}],
@@ -427,7 +525,7 @@ describe("llm_model_get_details", () => {
 
     for (const detail of details) {
       expect([
-        detail.llm_model_code,
+        first_route(detail).llm_model_code,
         detail.cents_input,
         detail.cents_output,
         detail.cents_cache_read,
@@ -445,7 +543,7 @@ describe("llm_model_get_details", () => {
     const figures = new Map<string, number | undefined>()
 
     for (const detail of LLM_MODEL_DETAILS as ReadonlyArray<LlmModelDetail>) {
-      const key = `${detail.llm_api_code}:${detail.llm_model_code}`
+      const key = `${first_route(detail).llm_api_code}:${first_route(detail).llm_model_code}`
 
       if (!figures.has(key)) {
         figures.set(key, detail.chars_per_token)
@@ -460,7 +558,7 @@ describe("llm_model_get_details", () => {
 
     expect(
       details.map((detail) => [
-        detail.llm_model_code,
+        first_route(detail).llm_model_code,
         detail.cents_input,
         detail.cents_output,
         detail.cents_cache_read,
@@ -482,15 +580,21 @@ describe("llm_model_get_details", () => {
 
   // A model is catalogued at ‘high’ effort whatever its provider’s default, plus ‘none’ where the
   // provider can turn reasoning off, and every such entry names the effort it sends rather than
-  // relying on the provider’s default
+  // relying on the provider’s default. Each route sends it in its own provider’s form, so a
+  // fallback must send the same effort as the route it stands in for
   test("names each effort entry after the effort it sends, at high and none only", () => {
     const efforts = new Map<string, Array<string>>()
 
     for (const detail of LLM_MODEL_DETAILS as ReadonlyArray<LlmModelDetail>) {
-      const options = JSON.stringify(detail.provider_options ?? {})
-      const sent = options.includes('"type":"disabled"')
-        ? "none"
-        : (/"(?:effort|reasoningEffort)":"([a-z]+)"/.exec(options)?.[1] ?? undefined)
+      const sent = route_effort(first_route(detail))
+
+      for (const route of detail.routes) {
+        expect([detail.llm_model_name, route.llm_api_code, route_effort(route)]).toEqual([
+          detail.llm_model_name,
+          route.llm_api_code,
+          sent,
+        ])
+      }
 
       if (sent === undefined) {
         continue
@@ -498,9 +602,9 @@ describe("llm_model_get_details", () => {
 
       expect([detail.llm_model_name, detail.llm_model_name.endsWith(`-${sent}`)]).toEqual([detail.llm_model_name, true])
 
-      const list = efforts.get(detail.llm_model_code) ?? []
+      const list = efforts.get(first_route(detail).llm_model_code) ?? []
       list.push(sent)
-      efforts.set(detail.llm_model_code, list)
+      efforts.set(first_route(detail).llm_model_code, list)
     }
 
     for (const [code, list] of efforts) {
@@ -514,7 +618,7 @@ describe("llm_model_get_details", () => {
 
     expect(
       details.map((detail) => [
-        detail.llm_model_code,
+        first_route(detail).llm_model_code,
         detail.cents_input,
         detail.cents_output,
         detail.cents_cache_read,
@@ -527,7 +631,7 @@ describe("llm_model_get_details", () => {
     expect(details.map((detail) => detail.default_reasoning)).toEqual([false])
   })
 
-  test("routes every Gemini entry through OpenRouter, pinned to Google AI Studio", () => {
+  test("routes every Gemini entry to Google first, then to OpenRouter pinned to Google AI Studio", () => {
     const gemini = LLM_MODEL_DETAILS.filter((detail) => detail.llm_model_name.startsWith("gemini-"))
 
     expect(gemini.map((detail) => detail.llm_model_name)).toEqual([
@@ -539,24 +643,25 @@ describe("llm_model_get_details", () => {
     ])
 
     for (const detail of gemini) {
-      expect([detail.llm_model_code, detail.llm_api_code, detail.provider_options]).toEqual([
-        `google/${detail.llm_model_name}`,
-        "openrouter",
-        {openrouter: {provider: {only: ["google-ai-studio"]}}},
+      expect(detail.routes).toEqual([
+        {llm_api_code: "google", llm_model_code: detail.llm_model_name, provider_options: undefined},
+        {
+          llm_api_code: "openrouter",
+          llm_model_code: `google/${detail.llm_model_name}`,
+          provider_options: {openrouter: {provider: {only: ["google-ai-studio"]}}},
+        },
       ])
     }
   })
 
   test("prices Gemini 4 Carbon at its standard rate, and Hydrogen and Neon at their list rates", () => {
-    const GOOGLE_AI_STUDIO = {openrouter: {provider: {only: ["google-ai-studio"]}}}
     const details = llm_model_get_details({
       llm_model_names: ["gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon"],
     })
 
     expect(
       details.map((detail) => [
-        detail.llm_model_code,
-        detail.llm_api_code,
+        first_route(detail).llm_model_code,
         detail.max_output_tokens,
         detail.cents_input,
         detail.cents_output,
@@ -564,12 +669,11 @@ describe("llm_model_get_details", () => {
         detail.cents_cache_write,
         detail.aaii_5_0_1,
         detail.chars_per_token,
-        detail.provider_options,
       ]),
     ).toEqual([
-      ["google/gemini-4-carbon", "openrouter", 32_000, 400, 2000, 20, undefined, 60, 2.9, GOOGLE_AI_STUDIO],
-      ["google/gemini-4-hydrogen", "openrouter", 64_000, 150, 750, 7.5, undefined, 54, 2.9, GOOGLE_AI_STUDIO],
-      ["google/gemini-4-neon", "openrouter", 64_000, 300, 1500, 15, undefined, 61, 2.9, GOOGLE_AI_STUDIO],
+      ["gemini-4-carbon", 32_000, 400, 2000, 20, undefined, 60, 2.9],
+      ["gemini-4-hydrogen", 64_000, 150, 750, 7.5, undefined, 54, 2.9],
+      ["gemini-4-neon", 64_000, 300, 1500, 15, undefined, 61, 2.9],
     ])
   })
 
@@ -587,7 +691,7 @@ describe("llm_model_get_details", () => {
         detail.price_breakpoint?.cents_input,
         detail.aaii_5_0_1,
         detail.default_reasoning,
-        detail.provider_options,
+        first_route(detail).provider_options,
       ]),
     ).toEqual([
       ["gpt-6.2-astra-high", 800, 4000, 40, 1600, 62, true, {openai: {reasoningEffort: "high"}}],
@@ -621,14 +725,14 @@ describe("llm_model_get_details", () => {
 
     expect(
       details.map((detail) => [
-        detail.llm_model_code,
+        first_route(detail).llm_model_code,
         detail.cents_input,
         detail.cents_output,
         detail.cents_cache_read,
         detail.cents_cache_write,
         detail.aaii_5_0_1,
         detail.chars_per_token,
-        detail.provider_options,
+        first_route(detail).provider_options,
       ]),
     ).toEqual([
       ["qwen/qwen4-max", 142.5, 427.5, 7.125, undefined, 43, 2.9, {openrouter: {provider: {only: ["alibaba"]}}}],
@@ -640,14 +744,14 @@ describe("llm_model_get_details", () => {
 
     expect(
       details.map((detail) => [
-        detail.llm_model_code,
+        first_route(detail).llm_model_code,
         detail.max_output_tokens,
         detail.cents_input,
         detail.cents_output,
         detail.cents_cache_read,
         detail.aaii_5_0_1,
         detail.chars_per_token,
-        detail.provider_options,
+        first_route(detail).provider_options,
       ]),
     ).toEqual([["meta/muse-ember", 128_000, 10, 50, 0.4, 36, 3.2, {openrouter: {provider: {only: ["meta"]}}}]])
   })
@@ -657,14 +761,14 @@ describe("llm_model_get_details", () => {
 
     expect(
       details.map((detail) => [
-        detail.llm_model_code,
+        first_route(detail).llm_model_code,
         detail.context_window_input,
         detail.cents_input,
         detail.cents_output,
         detail.cents_cache_read,
         detail.aaii_4_3_2,
         detail.chars_per_token,
-        detail.provider_options,
+        first_route(detail).provider_options,
       ]),
     ).toEqual([
       ["mistralai/mistral-large-4-0", 500_000, 70, 210, 7, 38, 3.4, {openrouter: {provider: {only: ["mistral"]}}}],
@@ -677,7 +781,7 @@ describe("llm_model_get_details", () => {
 
     expect(
       details.map((detail) => [
-        detail.llm_model_code,
+        first_route(detail).llm_model_code,
         detail.cents_input,
         detail.cents_output,
         detail.cents_cache_read,

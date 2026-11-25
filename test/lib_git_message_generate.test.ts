@@ -17,8 +17,7 @@ const llm_config: LlmConfig = {
   llm_model_name: "plain-model",
   llm_model_detail: {
     llm_model_name: "plain-model",
-    llm_model_code: "plain-model-1",
-    llm_api_code: "deepseek",
+    routes: [{llm_api_code: "deepseek", llm_model_code: "plain-model-1", provider_options: undefined}],
     context_window_input: 128_000,
     max_output_tokens: 16_384,
     cents_input: 100,
@@ -31,11 +30,11 @@ const llm_config: LlmConfig = {
     default_reasoning: false,
     has_structured_json: false,
     recommended_temperature: undefined,
-    provider_options: undefined,
   },
   llm_model_code: "plain-model-1",
   llm_api_code: "deepseek",
   llm_api_key: "test-key",
+  provider_options: undefined,
   effective_context_window_input: 128_000,
 }
 

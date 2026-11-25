@@ -7,8 +7,7 @@ import type {LlmModelDetail} from "../src/lib_llm_model.js"
 function make_detail(llm_model_name: string): LlmModelDetail {
   return {
     llm_model_name,
-    llm_model_code: `${llm_model_name}-1`,
-    llm_api_code: "openai",
+    routes: [{llm_api_code: "openai", llm_model_code: `${llm_model_name}-1`, provider_options: undefined}],
     context_window_input: 128_000,
     max_output_tokens: 16_384,
     cents_input: 100,
@@ -21,7 +20,6 @@ function make_detail(llm_model_name: string): LlmModelDetail {
     default_reasoning: false,
     has_structured_json: true,
     recommended_temperature: undefined,
-    provider_options: undefined,
   }
 }
 

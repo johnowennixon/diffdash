@@ -105,11 +105,11 @@ The run refuses to start in a bare repository or while a merge has unresolved co
 
 Secret-looking strings are redacted from the diff before it is sent, and the run says how many there were. Redacting changes only what the LLM sees, so the secrets are still committed and pushed. --show-redacted lists each one, which prints it to the terminal, and --approve-secrets stops the run when the diff holds a recognised secret.
 
---llm-compare sends the staged diff to every model DiffDash offers whose provider key is set, prints each message, and commits nothing. When nothing is staged, it still stages changes as a normal run does, and leaves them staged. --llm-excludes drops a model when a value names the model’s provider, such as openai, or appears anywhere in the model’s name.
+--llm-compare sends the staged diff to every model DiffDash offers that some provider key reaches, prints each message, and commits nothing. When nothing is staged, it still stages changes as a normal run does, and leaves them staged. --llm-excludes drops a model when a value names the provider it would be sent to, such as openai, or appears anywhere in the model’s name.
 
 --just-output prints only the message, for a script to capture. It needs changes to be staged already, and never stages, commits or pushes.
 
-Each provider’s API key is read from its environment variable, such as OPENAI_API_KEY, and the run stops if the chosen model’s key is missing.
+Each provider’s API key is read from its environment variable, such as OPENAI_API_KEY. A model that Anthropic, DeepSeek, Google or OpenAI serves directly is sent there when that provider’s key is set, and otherwise through OpenRouter when OPENROUTER_API_KEY is set. The run stops only if no key reaches the chosen model.
 
 A .diffdash.json5 file is read from the home directory and from the top of the repository, wherever in it DiffDash is run, and the repository’s file wins. It may set llm_model, language, extra_prompts, which are added to the instructions the LLM is given, and env, whose entries override variables already set in the shell. Any other key stops the run. The model comes from --llm-model, then the DIFFDASH_LLM_MODEL variable, then a config file, then the built-in default, and the help for --llm-model names the one a run would use and where it came from.
 

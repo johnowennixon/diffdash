@@ -1,5 +1,8 @@
-import {DOLLAR} from "./lib_char_punctuation.js"
+import {ansi_bold} from "./lib_ansi.js"
+import {COMMA, DOLLAR, SPACE} from "./lib_char_punctuation.js"
 import {english_count} from "./lib_english.js"
+import type {LlmApiCode} from "./lib_llm_api.js"
+import {llm_api_get_api_key} from "./lib_llm_api.js"
 import type {LlmModelDetail} from "./lib_llm_model.js"
 import {stdio_write_stdout_linefeed} from "./lib_stdio_write.js"
 import {tell_info, tell_warning} from "./lib_tell.js"
@@ -114,7 +117,7 @@ export function llm_list_sort_aaii(llm_model_details: Array<LlmModelDetail>): Ar
   return llm_model_details.toSorted((a, b) => (b.aaii_5_0_1 ?? -1) - (a.aaii_5_0_1 ?? -1))
 }
 
-// Case-insensitive, matching anywhere in the model name or the API code, in catalogue order
+// Case-insensitive, matching anywhere in the model name or in the API code of any of its routes, in catalogue order
 export function llm_list_filter_text({
   llm_model_details,
   text,
@@ -126,8 +129,33 @@ export function llm_list_filter_text({
 
   return llm_model_details.filter(
     (detail) =>
-      detail.llm_model_name.toLowerCase().includes(needle) || detail.llm_api_code.toLowerCase().includes(needle),
+      detail.llm_model_name.toLowerCase().includes(needle) ||
+      detail.routes.some((route) => route.llm_api_code.toLowerCase().includes(needle)),
   )
+}
+
+// The APIs this machine holds a key for, read once for a whole listing rather than once per row,
+// because each key may have to be decrypted from the credential store
+export function llm_list_keyed_apis(llm_model_details: Array<LlmModelDetail>): Set<LlmApiCode> {
+  const llm_api_codes = new Set(llm_model_details.flatMap((detail) => detail.routes.map((route) => route.llm_api_code)))
+
+  return new Set([...llm_api_codes].filter((llm_api_code) => llm_api_get_api_key(llm_api_code) !== null))
+}
+
+// Every route’s API code, in the order the routes are tried, with the one this machine would use in
+// bold. That is the first route whose key is present, the same choice llm_access_choose makes
+export function llm_list_routes_text({
+  detail,
+  keyed_apis,
+}: {
+  detail: LlmModelDetail
+  keyed_apis: Set<LlmApiCode>
+}): string {
+  const chosen = detail.routes.find((route) => keyed_apis.has(route.llm_api_code))
+
+  return detail.routes
+    .map((route) => (route === chosen ? ansi_bold(route.llm_api_code) : route.llm_api_code))
+    .join(COMMA + SPACE)
 }
 
 // A context window as people say it: ‘1M’, ‘500K’, ‘128K’. The catalogue already holds metric
@@ -169,11 +197,13 @@ export function llm_list_models({
 
   const table = new TuiTable({headings, alignments, style: TUI_TABLE_STYLE_COMPACT})
 
+  const keyed_apis = llm_list_keyed_apis(llm_model_details)
+
   for (const detail of llm_model_details) {
-    const {llm_model_name, llm_api_code, context_window_input, cents_input, cents_output, default_reasoning} = detail
+    const {llm_model_name, context_window_input, cents_input, cents_output, default_reasoning} = detail
 
     const tui_name = llm_model_name
-    const tui_api = llm_api_code
+    const tui_api = llm_list_routes_text({detail, keyed_apis})
     const tui_context = context_window_input.toString()
     const tui_breakpoint = tui_none_dash(detail.price_breakpoint?.input_tokens)
     const tui_reasoning = default_reasoning ? "True" : "False"
@@ -206,6 +236,7 @@ export function llm_list_models({
   stdio_write_stdout_linefeed(table.toString())
 
   tell_info(`This is a total of ${english_count("model", llm_model_details.length)}.`)
+  tell_info("API lists each model’s routes in the order they are tried, with the one used here in bold.")
   tell_info("AAII is the Artificial Analysis Intelligence Index, version 5.0.1.")
   tell_info("Prices are per million tokens; READ is the prompt-cache read price.")
   tell_info("A request whose input is over BREAKPOINT tokens pays higher prices than INPUT, OUTPUT and READ.")

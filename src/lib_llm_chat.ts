@@ -69,7 +69,7 @@ export async function llm_chat_generate_text({
   max_steps?: number
   min_steps?: number
 }): Promise<LlmChatGenerateTextOutputs> {
-  const {llm_model_name, llm_model_detail, llm_model_code, llm_api_code, llm_api_key} = llm_config
+  const {llm_model_name, llm_model_detail, llm_model_code, llm_api_code, llm_api_key, provider_options} = llm_config
 
   llm_chat_debug_prompts({system_prompt, user_prompt, llm_model_name})
 
@@ -79,7 +79,7 @@ export async function llm_chat_generate_text({
     llm_api_key,
   })
 
-  const {recommended_temperature, provider_options, max_output_tokens: max_output_tokens_model} = llm_model_detail
+  const {recommended_temperature, max_output_tokens: max_output_tokens_model} = llm_model_detail
 
   const temperature = recommended_temperature
 
@@ -194,7 +194,7 @@ export async function llm_chat_generate_object<T>({
   max_output_tokens: number | undefined
   schema: ZodType<T>
 }): Promise<LlmChatGenerateObjectOutputs<T>> {
-  const {llm_model_name, llm_model_detail, llm_model_code, llm_api_code, llm_api_key} = llm_config
+  const {llm_model_name, llm_model_detail, llm_model_code, llm_api_code, llm_api_key, provider_options} = llm_config
 
   llm_chat_debug_prompts({system_prompt, user_prompt, llm_model_name})
 
@@ -204,7 +204,7 @@ export async function llm_chat_generate_object<T>({
     llm_api_key,
   })
 
-  const {recommended_temperature, provider_options, max_output_tokens: max_output_tokens_model} = llm_model_detail
+  const {recommended_temperature, max_output_tokens: max_output_tokens_model} = llm_model_detail
 
   const temperature = recommended_temperature
 

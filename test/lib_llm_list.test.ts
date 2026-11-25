@@ -1,8 +1,9 @@
 import {afterAll, beforeAll, describe, expect, spyOn, test} from "#test-harness"
 
-import {ansi_strip} from "../src/lib_ansi.js"
+import {ansi_bold, ansi_strip} from "../src/lib_ansi.js"
 import {LF} from "../src/lib_char_control.js"
 import {EMPTY} from "../src/lib_char_empty.js"
+import type {LlmApiCode} from "../src/lib_llm_api.js"
 import type {LlmListLoaded} from "../src/lib_llm_list.js"
 import {
   llm_list_coding_cents,
@@ -10,19 +11,20 @@ import {
   llm_list_dollars_text,
   llm_list_dollars_text_fine,
   llm_list_filter_text,
+  llm_list_keyed_apis,
   llm_list_loaded_cents,
   llm_list_models,
+  llm_list_routes_text,
   llm_list_sort_aaii,
   llm_list_sort_coding,
 } from "../src/lib_llm_list.js"
-import type {LlmModelDetail} from "../src/lib_llm_model.js"
+import type {LlmModelDetail, LlmModelRoute} from "../src/lib_llm_model.js"
 import * as stdio from "../src/lib_stdio_write.js"
 import * as tell from "../src/lib_tell.js"
 
 const detail: LlmModelDetail = {
   llm_model_name: "test-model",
-  llm_model_code: "test-model",
-  llm_api_code: "openai",
+  routes: [{llm_api_code: "openai", llm_model_code: "test-model", provider_options: undefined}],
   context_window_input: 128_000,
   max_output_tokens: 16_000,
   cents_input: 100,
@@ -35,7 +37,6 @@ const detail: LlmModelDetail = {
   default_reasoning: false,
   has_structured_json: true,
   recommended_temperature: undefined,
-  provider_options: undefined,
 }
 
 describe("llm_list_coding_cents", () => {
@@ -126,16 +127,27 @@ describe("llm_list_models", () => {
   let info: ReturnType<typeof spyOn>
   let warning: ReturnType<typeof spyOn>
 
+  // The fixture’s one route is OpenAI, so setting its key keeps the listing away from the credential store
+  let saved_api_key: string | undefined
+
   beforeAll(() => {
     write = spyOn(stdio, "stdio_write_stdout_linefeed").mockImplementation(tell.tell_nowhere)
     info = spyOn(tell, "tell_info").mockImplementation(tell.tell_nowhere)
     warning = spyOn(tell, "tell_warning").mockImplementation(tell.tell_nowhere)
+    saved_api_key = process.env["OPENAI_API_KEY"]
+    process.env["OPENAI_API_KEY"] = "test-key"
   })
 
   afterAll(() => {
     write.mockRestore()
     info.mockRestore()
     warning.mockRestore()
+
+    if (saved_api_key === undefined) {
+      delete process.env["OPENAI_API_KEY"]
+    } else {
+      process.env["OPENAI_API_KEY"] = saved_api_key
+    }
   })
 
   const workload: LlmListLoaded = {heading: "WORKLOAD", cents: () => 1234}
@@ -222,6 +234,12 @@ describe("llm_list_models", () => {
     expect(list_line(table, "test-model").charAt(column)).toBe("-")
   })
 
+  test("shows the route used here in bold, and explains the bold in a note", () => {
+    const table = render({model: detail, loaded: undefined})
+    expect(table).toContain(ansi_bold("openai"))
+    expect(notes()).toContain("with the one used here in bold")
+  })
+
   test("leaves out the loaded column and its note when there is no workload", () => {
     const table = render({model: detail, loaded: undefined})
     expect(table).not.toContain("WORKLOAD")
@@ -293,11 +311,16 @@ describe("llm_list_sort_aaii", () => {
   })
 })
 
+function routed(...llm_api_codes: Array<LlmApiCode>): Array<LlmModelRoute> {
+  return llm_api_codes.map((llm_api_code) => ({llm_api_code, llm_model_code: "code", provider_options: undefined}))
+}
+
 describe("llm_list_filter_text", () => {
   const models = [
-    named("claude-opus", {llm_api_code: "anthropic"}),
-    named("gpt-mini", {llm_api_code: "openai"}),
-    named("kimi-pro", {llm_api_code: "openrouter"}),
+    named("claude-opus", {routes: routed("anthropic")}),
+    named("gpt-mini", {routes: routed("openai")}),
+    named("kimi-pro", {routes: routed("openrouter")}),
+    named("deep-flash", {routes: routed("deepseek", "openrouter")}),
   ]
 
   test("matches the model name case-insensitively", () => {
@@ -305,10 +328,70 @@ describe("llm_list_filter_text", () => {
   })
 
   test("matches the API code case-insensitively and keeps catalogue order", () => {
-    expect(names(llm_list_filter_text({llm_model_details: models, text: "Open"}))).toEqual(["gpt-mini", "kimi-pro"])
+    expect(names(llm_list_filter_text({llm_model_details: models, text: "Open"}))).toEqual([
+      "gpt-mini",
+      "kimi-pro",
+      "deep-flash",
+    ])
+  })
+
+  test("matches the API code of a route that is not the first", () => {
+    expect(names(llm_list_filter_text({llm_model_details: models, text: "openrouter"}))).toEqual([
+      "kimi-pro",
+      "deep-flash",
+    ])
   })
 
   test("returns nothing when no name or API code contains the text", () => {
     expect(llm_list_filter_text({llm_model_details: models, text: "gemini"})).toEqual([])
+  })
+})
+
+describe("llm_list_routes_text", () => {
+  const two_routes = {...detail, routes: routed("deepseek", "openrouter")}
+
+  test("lists every route’s API code in the order they are tried", () => {
+    const text = llm_list_routes_text({detail: two_routes, keyed_apis: new Set()})
+    expect(text).toBe("deepseek, openrouter")
+  })
+
+  test("puts the first route with a key in bold", () => {
+    const both = llm_list_routes_text({detail: two_routes, keyed_apis: new Set(["deepseek", "openrouter"])})
+    expect(both).toBe(`${ansi_bold("deepseek")}, openrouter`)
+
+    const fallback = llm_list_routes_text({detail: two_routes, keyed_apis: new Set(["openrouter"])})
+    expect(fallback).toBe(`deepseek, ${ansi_bold("openrouter")}`)
+  })
+
+  test("shows a single route on its own", () => {
+    expect(llm_list_routes_text({detail, keyed_apis: new Set(["openai"])})).toBe(ansi_bold("openai"))
+  })
+})
+
+describe("llm_list_keyed_apis", () => {
+  const TEST_KEYS: Record<string, string> = {DEEPSEEK_API_KEY: "", OPENROUTER_API_KEY: "test-key"}
+  const saved_keys = new Map<string, string | undefined>()
+
+  beforeAll(() => {
+    for (const [name, value] of Object.entries(TEST_KEYS)) {
+      saved_keys.set(name, process.env[name])
+      process.env[name] = value
+    }
+  })
+
+  afterAll(() => {
+    for (const [name, value] of saved_keys) {
+      if (value === undefined) {
+        delete process.env[name]
+      } else {
+        process.env[name] = value
+      }
+    }
+  })
+
+  // An empty value counts as a missing key
+  test("holds the APIs named by any route whose key is present", () => {
+    const keyed = llm_list_keyed_apis([named("deep-flash", {routes: routed("deepseek", "openrouter")})])
+    expect([...keyed]).toEqual(["openrouter"])
   })
 })
