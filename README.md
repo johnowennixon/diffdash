@@ -55,9 +55,14 @@ export ANTHROPIC_API_KEY=your-api-key
 # For DeepSeek
 export DEEPSEEK_API_KEY=your-api-key
 
-# For OpenRouter (all other models, including Google Gemini)
+# For Google Gemini
+export GEMINI_API_KEY=your-api-key
+
+# For OpenRouter (all other models, and a fallback for the providers above)
 export OPENROUTER_API_KEY=your-api-key
 ```
+
+A model that Anthropic, DeepSeek, Google or OpenAI serves directly is sent to that provider when its key is set, and otherwise through OpenRouter when `OPENROUTER_API_KEY` is set, so an OpenRouter key alone reaches every model.
 
 ## Usage
 
