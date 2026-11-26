@@ -1,11 +1,6 @@
 # Operating system utilities
 .DS_Store
 
-# Planning
-planning/library_files.md
-planning/program_files.md
-planning/source_files.md
-
 # TypeScript
 dist/
 lib/

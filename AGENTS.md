@@ -10,4 +10,3 @@ Before editing or debugging code in this repository:
 Read these as well where they bear on the task:
 
 * `planning/software_requirements_specification.md`
-* `planning/other_memories.md`
