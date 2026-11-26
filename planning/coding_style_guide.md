@@ -55,13 +55,15 @@ Many of these coding style rules are enforced using linters and other tools.
 ### Constants
 
 * Use UPPER_SNAKE_CASE for module-level constant names.
+* A program’s own constants take plain names, with no prefix taken from the program’s name: `MAX_OUTPUT_TOKENS` in `jn_llm_ask.ts`, not `LLM_ASK_MAX_OUTPUT_TOKENS`. Such a prefix reads as if the constant came from a library of that name, here `lib_llm_ask`, and several program names do match a real library.
 * Declare constants using `const`.
 * Consider using `as const`.
 
 ### Functions and Methods
 
 * Use snake_case for function and method names.
-* Names of functions should start with the words in the module file name. The remainder should be verbs or verb phrases that clearly indicate the action (e.g., `debug_inspect_if`, `llm_chat_generate_text`, `pushover_send`).
+* In a library, names of functions should start with the words in the file name after `lib_`. The remainder should be verbs or verb phrases that clearly indicate the action (e.g., `debug_inspect_if`, `llm_chat_generate_text`, `pushover_send`).
+* A program’s own functions take plain names, with no prefix taken from the program’s name, for the same reason as its constants.
 * One exception to the module-prefix rule: a tiny unexported helper whose only job is to construct entries of a large static data table in the same file takes a short bare name, so the call sites read as data rows rather than code (e.g. `config_user` and `config_sudo` in `lib_has_configs.ts`). Ordinary local helpers still carry the prefix. Do not "fix" these two names.
 * Where a helper comes in variants, give every variant an explicit discriminating suffix rather than leaving one as the unmarked default: `config_user` and `config_sudo`, not `config` and `config_sudo`.
 * Do not give a function a boolean mode flag, and do not default an argument that carries intent. Split it into separate functions, or require the argument explicitly at every call site so the intent is visible where the call is written. `file_sync_make_symlink` requires its `kind` for exactly this reason.
@@ -69,7 +71,8 @@ Many of these coding style rules are enforced using linters and other tools.
 ### Classes, Interfaces and other Types
 
 * Use PascalCase for names of types and classes.
-* Names of types should start with the words in the module file name. The remainder should be nouns or noun phrases representing the object or concept the class models (e.g., `DebugChannel`, `EnvRecord`, `MessageResult`).
+* In a library, names of types should start with the words in the file name after `lib_`. The remainder should be nouns or noun phrases representing the object or concept the class models (e.g., `DebugChannel`, `EnvRecord`, `MessageResult`).
+* A program’s own types take plain names, with no prefix taken from the program’s name, for the same reason as its constants.
 
 ### Enums
 
