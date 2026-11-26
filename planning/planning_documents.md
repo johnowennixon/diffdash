@@ -36,7 +36,7 @@ AI coding agents may be asked to keep this file up-to-date.
 
 ## planning/other_memories.md
 
-Miscellaneous durable project-specific memories: design rationale, settled decisions, and other context that does not fit the other planning documents. This file is included in the assembled agent memory files (CLAUDE.md, AGENTS.md, GEMINI.md).
+Miscellaneous durable project-specific memories: design rationale, settled decisions, and other context that does not fit the other planning documents. This file is included in the assembled agent memory file (AGENTS.md).
 
 AI coding agents are encouraged to add memories to this file instead of using any harness-specific memory locations.
 
