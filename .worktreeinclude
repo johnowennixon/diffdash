@@ -1,4 +1,0 @@
-# Git-ignored paths that Claude Code copies from the main checkout into each new worktree.
-# One git pathspec per line. Symlinks are skipped, so every path listed here must be a real file.
-# Claude Code loads AGENTS.md as project memory, so that one file is enough.
-AGENTS.md
