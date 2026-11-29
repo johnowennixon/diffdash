@@ -205,10 +205,10 @@ export function child_run_generic_result(argu: ArgUnion, options: ChildOptions):
   const command: string = shell ? arg_convert_to_string(argu) : assert_type_string(argv[0])
   const extras: Array<string> = shell ? [] : argv.slice(1)
 
-  const spawn = spawnSync(command, extras, spawn_sync_options)
+  const spawned = spawnSync(command, extras, spawn_sync_options)
 
   // Be careful: stdout and stderr can actually be undefined at runtime despite their declared type
-  const {error: spawn_err, signal: signal_code, status: exit_code, stdout = EMPTY, stderr = EMPTY} = spawn
+  const {error: spawn_err, signal: signal_code, status: exit_code, stdout = EMPTY, stderr = EMPTY} = spawned
 
   // Under Node, a child that exits without reading all its input leaves spawnSync reporting ‘EPIPE’ beside the
   // child’s real status. It means only that the child did not want the input, so the status decides, as it does
@@ -236,7 +236,7 @@ export function child_run_generic_result(argu: ArgUnion, options: ChildOptions):
   const failed: boolean = child_result_failed(result)
 
   if (debug_channels.child_output || (failed && inspect)) {
-    debug_inspect(spawn)
+    debug_inspect(spawned)
   }
 
   if (failed) {
