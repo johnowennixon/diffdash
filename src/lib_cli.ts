@@ -6,7 +6,7 @@ import type {
   MutuallyExclusiveGroup,
   Namespace,
 } from "argparse"
-import {ArgumentParser, HelpFormatter} from "argparse"
+import {Action, ArgumentError, ArgumentParser, HelpFormatter} from "argparse"
 
 import {LF} from "./lib_char_control.js"
 import {EMPTY} from "./lib_char_empty.js"
@@ -138,8 +138,8 @@ export function cli_boolean_always(params: CliParamsHelp): CliBooleanAlways {
   return {kind: "boolean", options, value: false}
 }
 
-// A boolean flag is registered with argparse as store_true, which can only ever set the value to
-// true, so a default of true makes the flag inert - prefer cli_boolean_always and a false default
+// A boolean flag can only ever set the value to true, like argparse’s ‘store_true’, so a default of
+// true makes the flag inert - prefer cli_boolean_always and a false default
 export function cli_boolean_default(params: CliParamsDefault<boolean>): CliBooleanAlways {
   const {help, default: _default} = params
   const options: CliOptions = {help, default: _default}
@@ -243,6 +243,31 @@ function cli_omit<T, K extends keyof T>(obj: T, key_to_omit: K): Omit<T, K> {
   return rest
 }
 
+// The options given so far in each parse. Every parse fills a namespace of its own, so keying on it keeps
+// one parse from seeing the options of another.
+const cli_given_dests = new WeakMap<Namespace, Set<string>>()
+
+// argparse’s own ‘store’ and ‘store_true’ actions keep the last of several occurrences, so a repeated option
+// would silently replace the earlier ones. This action refuses the repeat instead. A flag that takes no
+// value is registered with ‘nargs’ 0 and stores its ‘const’.
+class CliActionOnce extends Action {
+  override call(_parser: ArgumentParser, namespace: Namespace, values: unknown): void {
+    let given = cli_given_dests.get(namespace)
+    if (given === undefined) {
+      given = new Set()
+      cli_given_dests.set(namespace, given)
+    }
+
+    if (given.has(this.dest)) {
+      throw new ArgumentError(this, "may be given only once")
+    }
+
+    given.add(this.dest)
+
+    namespace[this.dest] = this.nargs === 0 ? this.const : values
+  }
+}
+
 function cli_add_argument({
   key,
   cli,
@@ -252,20 +277,26 @@ function cli_add_argument({
   cli: CliGeneric<unknown>
   container: ArgumentGroup | MutuallyExclusiveGroup
 }): void {
-  const key_amended = cli.options.positional === true ? key : `--${key.replaceAll(UNDERSCORE, DASH)}`
+  const is_positional = cli.options.positional === true
+
+  const key_amended = is_positional ? key : `--${key.replaceAll(UNDERSCORE, DASH)}`
 
   const options = cli_omit(cli.options, "positional")
+
+  // A positional argument is filled once by its position, so only an option can be repeated
+  const options_single: CliOptions = is_positional ? {} : {action: CliActionOnce}
 
   switch (cli.kind) {
     case "string":
     case "choice":
-      container.add_argument(key_amended, {...options})
+      container.add_argument(key_amended, {...options, ...options_single})
       break
     case "integer":
-      container.add_argument(key_amended, {...options, type: "int"})
+      container.add_argument(key_amended, {...options, type: "int", ...options_single})
       break
     case "boolean":
-      container.add_argument(key_amended, {...options, action: "store_true"})
+      // The same as argparse’s ‘store_true’, which defaults to false
+      container.add_argument(key_amended, {default: false, ...options, nargs: 0, const: true, action: CliActionOnce})
       break
     case "list_space":
       // An nargs already present in the options (e.g. ‘*’ for an optional positional list) wins

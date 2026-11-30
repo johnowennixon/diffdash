@@ -6,6 +6,7 @@ import {ansi_strip} from "../src/lib_ansi.js"
 import {
   cli_boolean_always,
   cli_boolean_default,
+  cli_choice_optional,
   cli_fill_paragraphs,
   cli_help_width_choose,
   cli_integer_default,
@@ -18,6 +19,7 @@ import {
   cli_split_command,
   cli_string_default,
   cli_string_optional,
+  cli_string_positional_optional,
   cli_string_positional_required,
   cli_string_required,
   cli_wrap_command,
@@ -226,6 +228,12 @@ describe("cli_make_argument_parser", () => {
     expect(parser.parse_args(["--do-alpha", "--json"])).toMatchObject({do_alpha: true, json: true})
   })
 
+  test("refuses a command given twice", () => {
+    const parser = cli_make_argument_parser({cli_schema, description: "Test - parser"})
+    parser.exit_on_error = false
+    expect(() => parser.parse_args(["--do-alpha", "--do-alpha"])).toThrow("argument --do-alpha: may be given only once")
+  })
+
   test("merges repeated occurrences of a space-separated list option in the order given", () => {
     const parser = cli_make_argument_parser({
       cli_schema: {names: cli_list_space_optional({help: "h", metavar: "NAME"})},
@@ -294,6 +302,68 @@ describe("cli_make_argument_parser", () => {
     expect(() => cli_make_argument_parser({cli_schema: nested_schema, description: "Test"})).toThrow(
       "Cannot nest a mutually exclusive group inside another",
     )
+  })
+})
+
+describe("cli_make_argument_parser with options given once", () => {
+  const cli_schema = {
+    path: cli_string_optional({help: "h"}),
+    name: cli_string_default({help: "h", metavar: "NAME", default: "anon"}),
+    count: cli_integer_default({help: "h", metavar: "N", default: 1}),
+    colour: cli_choice_optional<"red" | "blue">({help: "h", choices: ["red", "blue"]}),
+    yes: cli_boolean_always({help: "h"}),
+    target: cli_string_positional_optional({help: "h", metavar: "TARGET"}),
+  }
+
+  function make_parser(): ArgumentParser {
+    const parser = cli_make_argument_parser({cli_schema, description: "Test"})
+    parser.exit_on_error = false
+    return parser
+  }
+
+  test("keeps the defaults when nothing is given", () => {
+    expect(make_parser().parse_args([])).toEqual({
+      path: undefined,
+      name: "anon",
+      count: 1,
+      colour: undefined,
+      yes: false,
+      target: undefined,
+    })
+  })
+
+  test("stores each option given once", () => {
+    const args = ["--path", "a", "--name=b", "--count", "3", "--colour", "blue", "--yes", "t"]
+    expect(make_parser().parse_args(args)).toEqual({
+      path: "a",
+      name: "b",
+      count: 3,
+      colour: "blue",
+      yes: true,
+      target: "t",
+    })
+  })
+
+  test("still converts and checks values", () => {
+    expect(() => make_parser().parse_args(["--count", "x"])).toThrow("argument --count: invalid")
+    expect(() => make_parser().parse_args(["--colour", "green"])).toThrow("argument --colour: invalid choice")
+  })
+
+  test.each([
+    ["a string option", ["--path", "a", "--path", "b"], "--path"],
+    ["a string option written with an equals sign", ["--path=a", "--path", "b"], "--path"],
+    ["a string option with a default", ["--name", "a", "--name", "b"], "--name"],
+    ["an integer option", ["--count", "1", "--count", "2"], "--count"],
+    ["a choice option", ["--colour", "red", "--colour", "red"], "--colour"],
+    ["a boolean option", ["--yes", "--yes"], "--yes"],
+  ])("refuses %s given twice", (_label, args, option) => {
+    expect(() => make_parser().parse_args(args)).toThrow(`argument ${option}: may be given only once`)
+  })
+
+  test("keeps one parse from seeing the options of another", () => {
+    const parser = make_parser()
+    expect(parser.parse_args(["--path", "a", "--yes"])).toMatchObject({path: "a", yes: true})
+    expect(parser.parse_args(["--path", "b", "--yes"])).toMatchObject({path: "b", yes: true})
   })
 })
 
