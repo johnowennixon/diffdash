@@ -1,8 +1,18 @@
 import {describe, expect, test} from "#test-harness"
 
-import {env_get_empty, env_get_substitute} from "../src/lib_env.js"
+import {env_get_empty, env_get_substitute, env_is_set} from "../src/lib_env.js"
 
 const ABSENT_KEY = "JET_TEST_DEFINITELY_ABSENT_KEY_9f3c2a"
+
+describe("env_is_set", () => {
+  test("is false when the key is absent", () => {
+    expect(env_is_set(ABSENT_KEY)).toBe(false)
+  })
+
+  test("is true when the key is present", () => {
+    expect(env_is_set("PATH")).toBe(true)
+  })
+})
 
 describe("env_get_substitute", () => {
   test("returns the substitute when the key is absent", () => {

@@ -10,6 +10,10 @@ export function env_get(key: string): string | null {
   return process.env[key] ?? null
 }
 
+export function env_is_set(key: string): boolean {
+  return env_get(key) !== null
+}
+
 export function env_get_substitute(key: string, substitute: string): string {
   return env_get(key) ?? substitute
 }
