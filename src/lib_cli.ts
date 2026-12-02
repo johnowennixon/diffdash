@@ -29,7 +29,7 @@ import {SPACES_2} from "./lib_tui_columns.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 import type {TypeInferExpand} from "./lib_type_infer.js"
 
-type CliKind = "string" | "integer" | "boolean" | "choice" | "list_space" | "list_append" | "meg"
+type CliKind = "string" | "integer" | "boolean" | "choice" | "list_space" | "list_append" | "meg" | "group"
 
 type CliOptions = ArgumentOptions & {positional?: boolean}
 
@@ -57,7 +57,24 @@ type CliMeg<V extends CliSchema> = {
   description?: string
 }
 
+// A group gathers its options under a heading of their own in the help, and unlike a mutually exclusive
+// group lets any number of them be given together
+type CliGroup<V extends CliSchema> = {
+  kind: "group"
+  options: CliOptions
+  value: V
+  title?: string
+  description: string
+}
+
+type CliNested<V extends CliSchema> = CliMeg<V> | CliGroup<V>
+
 type CliParamsMeg = {
+  title?: string
+  description: string
+}
+
+type CliParamsGroup = {
   title?: string
   description: string
 }
@@ -196,6 +213,10 @@ export function cli_meg_required<T extends CliSchema>(meg_schema: T, params?: Cl
   return {kind: "meg", options: {required: true}, value: meg_schema, ...params}
 }
 
+export function cli_group<T extends CliSchema>(group_schema: T, params: CliParamsGroup): CliGroup<T> {
+  return {kind: "group", options: {}, value: group_schema, ...params}
+}
+
 type CliParsedArgsOld<T extends CliSchema> = {
   [K in keyof T]: T[K] extends CliBooleanAlways
     ? boolean
@@ -205,7 +226,7 @@ type CliParsedArgsOld<T extends CliSchema> = {
         ? number | undefined
         : T[K] extends CliList
           ? Array<string>
-          : T[K] extends CliMeg<infer U>
+          : T[K] extends CliNested<infer U>
             ? {
                 [NestedK in keyof U]: U[NestedK] extends CliBooleanAlways
                   ? boolean
@@ -313,6 +334,8 @@ function cli_add_argument({
     case "meg":
       // argparse forbids nesting a mutually exclusive group inside another
       throw new Error("Cannot nest a mutually exclusive group inside another")
+    case "group":
+      throw new Error("Cannot nest a group inside another")
     default:
       throw new Error("Unknown argument kind")
   }
@@ -346,12 +369,23 @@ function cli_add_meg({key, cli, parser}: {key: string; cli: CliMeg<CliSchema>; p
   }
 }
 
+function cli_add_group({key, cli, parser}: {key: string; cli: CliGroup<CliSchema>; parser: ArgumentParser}): void {
+  const argument_group = parser.add_argument_group({
+    title: cli.title ?? key.replaceAll(UNDERSCORE, SPACE),
+    description: cli.description,
+  })
+
+  for (const [group_key, group_cli] of Object.entries(cli.value)) {
+    cli_add_argument({key: group_key, cli: group_cli, container: argument_group})
+  }
+}
+
 function cli_flatten_entries(cli_schema: CliSchema): Array<[string, CliGeneric<unknown>]> {
   const entries: Array<[string, CliGeneric<unknown>]> = []
 
   for (const [key, cli] of Object.entries(cli_schema)) {
-    if (cli.kind === "meg") {
-      entries.push(...cli_flatten_entries((cli as CliMeg<CliSchema>).value))
+    if (cli.kind === "meg" || cli.kind === "group") {
+      entries.push(...cli_flatten_entries((cli as CliNested<CliSchema>).value))
     } else {
       entries.push([key, cli])
     }
@@ -394,6 +428,8 @@ function cli_add_keys({cli_schema, parser}: {cli_schema: CliSchema; parser: Argu
 
     if (cli.kind === "meg") {
       cli_add_meg({key, cli: cli as CliMeg<CliSchema>, parser})
+    } else if (cli.kind === "group") {
+      cli_add_group({key, cli: cli as CliGroup<CliSchema>, parser})
     } else {
       cli_add_argument({key, cli, container: parser})
     }
@@ -419,7 +455,7 @@ function cli_recursive_parse<U extends CliSchema>({
       continue
     }
 
-    if (cli.kind === "meg") {
+    if (cli.kind === "meg" || cli.kind === "group") {
       const nested_schema = cli.value as CliSchema
       result[key] = cli_recursive_parse({
         schema: nested_schema,

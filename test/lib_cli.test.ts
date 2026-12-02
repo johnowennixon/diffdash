@@ -8,6 +8,7 @@ import {
   cli_boolean_default,
   cli_choice_optional,
   cli_fill_paragraphs,
+  cli_group,
   cli_help_width_choose,
   cli_integer_default,
   cli_list_append_optional,
@@ -157,6 +158,88 @@ describe("cli_meg_optional with params", () => {
       title: "t",
       description: "d",
     })
+  })
+})
+
+describe("cli_group", () => {
+  test("wraps a nested schema as a group with its description", () => {
+    const nested = {flag: cli_boolean_always({help: "h"})}
+    expect(cli_group(nested, {description: "d"})).toEqual({
+      kind: "group",
+      options: {},
+      value: nested,
+      description: "d",
+    })
+  })
+})
+
+describe("cli_make_argument_parser with a group", () => {
+  const cli_schema = {
+    yes: cli_boolean_always({help: "apply changes"}),
+    targets: cli_group(
+      {
+        alpha: cli_boolean_always({help: "target alpha"}),
+        beta: cli_boolean_always({help: "target beta"}),
+        name: cli_string_optional({help: "a name"}),
+      },
+      {description: "Any number of these may be given."},
+    ),
+    output_kind: cli_group({json: cli_boolean_always({help: "write JSON"})}, {title: "output", description: "d"}),
+  }
+
+  function make_parser(): ArgumentParser {
+    const parser = cli_make_argument_parser({cli_schema, description: "Test - parser"})
+    parser.exit_on_error = false
+    return parser
+  }
+
+  function make_help_lines(): Array<string> {
+    return ansi_strip(make_parser().format_help()).split("\n")
+  }
+
+  test("heads the group with its key and shows its description", () => {
+    const lines = make_help_lines()
+    const index = lines.indexOf("targets:")
+    expect(index).toBeGreaterThan(-1)
+    expect(lines[index + 1]).toBe("  Any number of these may be given.")
+    expect(lines.findIndex((line) => line.startsWith("  --alpha"))).toBeGreaterThan(index)
+  })
+
+  test("prefers the title to the key", () => {
+    const lines = make_help_lines()
+    expect(lines).toContain("output:")
+    expect(lines).not.toContain("output kind:")
+  })
+
+  test("lets members of the group be given together", () => {
+    expect(make_parser().parse_args(["--alpha", "--beta", "--name", "n"])).toEqual({
+      yes: false,
+      alpha: true,
+      beta: true,
+      name: "n",
+      json: false,
+    })
+  })
+
+  test("still refuses a member given twice", () => {
+    expect(() => make_parser().parse_args(["--alpha", "--alpha"])).toThrow("argument --alpha: may be given only once")
+  })
+
+  test("refuses a group nested inside a group", () => {
+    const nested_schema = {outer: cli_group({inner: cli_group({}, {description: "d"})}, {description: "d"})}
+    expect(() => cli_make_argument_parser({cli_schema: nested_schema, description: "Test"})).toThrow(
+      "Cannot nest a group inside another",
+    )
+  })
+
+  test("refuses a space-separated list option inside a group alongside a positional argument", () => {
+    const schema = {
+      choice: cli_group({names: cli_list_space_optional({help: "h", metavar: "NAME"})}, {description: "d"}),
+      path: cli_string_positional_required({help: "h", metavar: "PATH"}),
+    }
+    expect(() => cli_make_argument_parser({cli_schema: schema, description: "Test"})).toThrow(
+      "The space-separated list option ‘--names’ would consume the positional arguments ‘path’",
+    )
   })
 })
 

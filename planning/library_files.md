@@ -62,7 +62,7 @@ Registers and runs cleanup tasks when the program exits, on signals, or on uncau
 
 ## src/lib_cli.ts
 
-Builds a system for declaring and parsing command-line arguments with type safety and support for different argument kinds like strings, integers, booleans, choices, and lists. The module provides builder functions to define argument schemas and wraps the argparse library to register those schemas as arguments, including support for mutually exclusive groups of options. It converts parsed command-line output into typed objects that match the structure of the original schema.
+Declaring command line options as one description of their types, defaults and groups, then building a parser and reading back the values. Help text is rewrapped to fit the terminal width, with prose wrapped and indented example lines kept as written. Repeating an option is refused, and a space-separated list option is rejected when positional arguments are present.
 
 ## src/lib_credentials.ts
 
