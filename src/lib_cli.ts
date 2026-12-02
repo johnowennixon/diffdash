@@ -58,7 +58,7 @@ type CliMeg<V extends CliSchema> = {
 }
 
 // A group gathers its options under a heading of their own in the help, and unlike a mutually exclusive
-// group lets any number of them be given together
+// group lets any number of them be given together. A required group needs at least one of them.
 type CliGroup<V extends CliSchema> = {
   kind: "group"
   options: CliOptions
@@ -213,8 +213,12 @@ export function cli_meg_required<T extends CliSchema>(meg_schema: T, params?: Cl
   return {kind: "meg", options: {required: true}, value: meg_schema, ...params}
 }
 
-export function cli_group<T extends CliSchema>(group_schema: T, params: CliParamsGroup): CliGroup<T> {
-  return {kind: "group", options: {}, value: group_schema, ...params}
+export function cli_group_optional<T extends CliSchema>(group_schema: T, params: CliParamsGroup): CliGroup<T> {
+  return {kind: "group", options: {required: false}, value: group_schema, ...params}
+}
+
+export function cli_group_required<T extends CliSchema>(group_schema: T, params: CliParamsGroup): CliGroup<T> {
+  return {kind: "group", options: {required: true}, value: group_schema, ...params}
 }
 
 type CliParsedArgsOld<T extends CliSchema> = {
@@ -369,14 +373,61 @@ function cli_add_meg({key, cli, parser}: {key: string; cli: CliMeg<CliSchema>; p
   }
 }
 
-function cli_add_group({key, cli, parser}: {key: string; cli: CliGroup<CliSchema>; parser: ArgumentParser}): void {
+// A member of a required group, by the destination its value is stored in and the option that sets it
+type CliGroupMember = {dest: string; option: string}
+
+// An option taking one value or none records itself as given, and a list holds something only once given
+function cli_group_member_given({namespace, dest}: {namespace: Namespace; dest: string}): boolean {
+  const value: unknown = namespace[dest]
+
+  return cli_given_dests.get(namespace)?.has(dest) === true || (Array.isArray(value) && value.length > 0)
+}
+
+// argparse checks that a required mutually exclusive group had one of its options given, but has no such check
+// for an argument group, so this parser adds one after argparse’s own, reporting a failure in the same way
+class CliArgumentParser extends ArgumentParser {
+  readonly cli_groups_required: Array<Array<CliGroupMember>> = []
+
+  override parse_known_args<T extends object = Namespace>(args?: Array<string>, namespace?: T): [T, Array<string>] {
+    const [parsed, extras] = super.parse_known_args(args, namespace)
+
+    for (const members of this.cli_groups_required) {
+      if (!members.some(({dest}) => cli_group_member_given({namespace: parsed, dest}))) {
+        const message = `at least one of the arguments ${members.map(({option}) => option).join(SPACE)} is required`
+
+        if (this.exit_on_error) {
+          this.error(message)
+        }
+
+        throw new ArgumentError(undefined, message)
+      }
+    }
+
+    return [parsed, extras]
+  }
+}
+
+function cli_add_group({key, cli, parser}: {key: string; cli: CliGroup<CliSchema>; parser: CliArgumentParser}): void {
   const argument_group = parser.add_argument_group({
     title: cli.title ?? key.replaceAll(UNDERSCORE, SPACE),
     description: cli.description,
   })
 
+  const members: Array<CliGroupMember> = []
+
   for (const [group_key, group_cli] of Object.entries(cli.value)) {
+    // A positional argument is always given a value, so it could never be told apart as given
+    if (cli.options.required === true && group_cli.options.positional === true) {
+      throw new Error(`Cannot put the positional argument ${qss(group_key)} in a required group`)
+    }
+
     cli_add_argument({key: group_key, cli: group_cli, container: argument_group})
+
+    members.push({dest: group_key, option: `--${group_key.replaceAll(UNDERSCORE, DASH)}`})
+  }
+
+  if (cli.options.required === true) {
+    parser.cli_groups_required.push(members)
   }
 }
 
@@ -415,7 +466,7 @@ function cli_check_list_space_positional(cli_schema: CliSchema): void {
   }
 }
 
-function cli_add_keys({cli_schema, parser}: {cli_schema: CliSchema; parser: ArgumentParser}): void {
+function cli_add_keys({cli_schema, parser}: {cli_schema: CliSchema; parser: CliArgumentParser}): void {
   for (const key in cli_schema) {
     if (!Object.hasOwn(cli_schema, key)) {
       continue
@@ -656,7 +707,7 @@ export function cli_make_argument_parser({
 
   cli_check_list_space_positional(cli_schema)
 
-  const parser = new ArgumentParser(argument_parser_options)
+  const parser = new CliArgumentParser(argument_parser_options)
 
   cli_add_keys({cli_schema, parser})
 

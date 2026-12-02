@@ -8,7 +8,8 @@ import {
   cli_boolean_default,
   cli_choice_optional,
   cli_fill_paragraphs,
-  cli_group,
+  cli_group_optional,
+  cli_group_required,
   cli_help_width_choose,
   cli_integer_default,
   cli_list_append_optional,
@@ -161,22 +162,86 @@ describe("cli_meg_optional with params", () => {
   })
 })
 
-describe("cli_group", () => {
-  test("wraps a nested schema as a group with its description", () => {
+// A parser that throws on a refused parse rather than printing the error and exiting
+function make_parser_raising(cli_schema: Parameters<typeof cli_make_argument_parser>[0]["cli_schema"]): ArgumentParser {
+  const parser = cli_make_argument_parser({cli_schema, description: "Test - parser"})
+  parser.exit_on_error = false
+  return parser
+}
+
+describe("cli_group_optional", () => {
+  test("wraps a nested schema as an optional group with its description", () => {
     const nested = {flag: cli_boolean_always({help: "h"})}
-    expect(cli_group(nested, {description: "d"})).toEqual({
+    expect(cli_group_optional(nested, {description: "d"})).toEqual({
       kind: "group",
-      options: {},
+      options: {required: false},
       value: nested,
       description: "d",
     })
   })
 })
 
-describe("cli_make_argument_parser with a group", () => {
+describe("cli_group_required", () => {
+  test("wraps a nested schema as a required group with its description", () => {
+    const nested = {flag: cli_boolean_always({help: "h"})}
+    expect(cli_group_required(nested, {description: "d"})).toEqual({
+      kind: "group",
+      options: {required: true},
+      value: nested,
+      description: "d",
+    })
+  })
+})
+
+describe("cli_make_argument_parser with a required group", () => {
+  const cli_schema = {
+    targets: cli_group_required(
+      {
+        alpha: cli_boolean_always({help: "target alpha"}),
+        name: cli_string_default({help: "a name", metavar: "NAME", default: "anon"}),
+        tags: cli_list_space_optional({help: "tags", metavar: "TAG"}),
+      },
+      {description: "At least one of these must be given."},
+    ),
+    yes: cli_boolean_always({help: "apply changes"}),
+  }
+
+  function make_parser(): ArgumentParser {
+    return make_parser_raising(cli_schema)
+  }
+
+  test("refuses a parse in which no member was given", () => {
+    expect(() => make_parser().parse_args(["--yes"])).toThrow(
+      "at least one of the arguments --alpha --name --tags is required",
+    )
+  })
+
+  test("accepts any one member", () => {
+    expect(make_parser().parse_args(["--alpha"])).toMatchObject({alpha: true})
+    expect(make_parser().parse_args(["--tags", "t"])).toMatchObject({tags: ["t"]})
+  })
+
+  test("counts a member given its default value as given", () => {
+    expect(make_parser().parse_args(["--name", "anon"])).toMatchObject({name: "anon"})
+  })
+
+  test("refuses a positional argument in a required group", () => {
+    const schema = {
+      targets: cli_group_required(
+        {path: cli_string_positional_optional({help: "h", metavar: "PATH"})},
+        {description: "d"},
+      ),
+    }
+    expect(() => cli_make_argument_parser({cli_schema: schema, description: "Test"})).toThrow(
+      "Cannot put the positional argument ‘path’ in a required group",
+    )
+  })
+})
+
+describe("cli_make_argument_parser with an optional group", () => {
   const cli_schema = {
     yes: cli_boolean_always({help: "apply changes"}),
-    targets: cli_group(
+    targets: cli_group_optional(
       {
         alpha: cli_boolean_always({help: "target alpha"}),
         beta: cli_boolean_always({help: "target beta"}),
@@ -184,13 +249,14 @@ describe("cli_make_argument_parser with a group", () => {
       },
       {description: "Any number of these may be given."},
     ),
-    output_kind: cli_group({json: cli_boolean_always({help: "write JSON"})}, {title: "output", description: "d"}),
+    output_kind: cli_group_optional(
+      {json: cli_boolean_always({help: "write JSON"})},
+      {title: "output", description: "d"},
+    ),
   }
 
   function make_parser(): ArgumentParser {
-    const parser = cli_make_argument_parser({cli_schema, description: "Test - parser"})
-    parser.exit_on_error = false
-    return parser
+    return make_parser_raising(cli_schema)
   }
 
   function make_help_lines(): Array<string> {
@@ -221,12 +287,18 @@ describe("cli_make_argument_parser with a group", () => {
     })
   })
 
+  test("accepts a parse in which no member was given", () => {
+    expect(make_parser().parse_args(["--yes"])).toMatchObject({yes: true, alpha: false, beta: false})
+  })
+
   test("still refuses a member given twice", () => {
     expect(() => make_parser().parse_args(["--alpha", "--alpha"])).toThrow("argument --alpha: may be given only once")
   })
 
   test("refuses a group nested inside a group", () => {
-    const nested_schema = {outer: cli_group({inner: cli_group({}, {description: "d"})}, {description: "d"})}
+    const nested_schema = {
+      outer: cli_group_optional({inner: cli_group_required({}, {description: "d"})}, {description: "d"}),
+    }
     expect(() => cli_make_argument_parser({cli_schema: nested_schema, description: "Test"})).toThrow(
       "Cannot nest a group inside another",
     )
@@ -234,7 +306,7 @@ describe("cli_make_argument_parser with a group", () => {
 
   test("refuses a space-separated list option inside a group alongside a positional argument", () => {
     const schema = {
-      choice: cli_group({names: cli_list_space_optional({help: "h", metavar: "NAME"})}, {description: "d"}),
+      choice: cli_group_optional({names: cli_list_space_optional({help: "h", metavar: "NAME"})}, {description: "d"}),
       path: cli_string_positional_required({help: "h", metavar: "PATH"}),
     }
     expect(() => cli_make_argument_parser({cli_schema: schema, description: "Test"})).toThrow(
