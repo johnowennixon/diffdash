@@ -62,17 +62,17 @@ const portion_format = (has_structured_json: boolean): string => {
 
 // Only the summary line is a command. Asking for the imperative throughout, alongside “Be humble”, gave bullets that
 // order the reader to doubt, such as “Suspect that…” and “Hope that…”: DeepSeek wrote 15 across 432 commits in October
-// 2026, and none once the bullets became statements. “Write prose rather than making lists” stays, although the output
-// is a list, because GPT-4.1 mini behaves badly without it: in October 2026 it wrote 57 of 164 bullets as commands
-// without the line, against 30 of 173 with it. “Focus on why things were changed” is gone because it asked for reasons
-// the diff can not show: without it, hedged bullets roughly halved and claims of general benefit fell for every model.
-// “Be humble” stays because dropping it turned the same guesses into statements of fact. The line asking for mistakes in
-// the added lines to be named lifted DeepSeek from 4 to 32 of 33 replays flagging a known mistake, with no false alarm.
-// It asks for a plain statement, and the bullets ask for the third person, because “say so plainly” drew Haiku into
-// writing about itself: it used “I” in 19 of 40 messages, against 3 with both changes. The cost is DeepSeek flagging 49
-// of 66 known mistakes rather than 63. Asking for the additional sentences to begin in varied ways cut the bullets
-// opening with “The” from 72% to 59% for GPT-6 Luna and from 63% to 50% for DeepSeek, and DeepSeek flagged 59 of 66
-// known mistakes against 49 without it
+// 2026, and none once the bullets became statements. The line “Write prose rather than making lists” stays, although
+// the output is a list, because GPT-4.1 mini behaves badly without it: in October 2026 it wrote 57 of 164 bullets as
+// commands without the line, against 30 of 173 with it. The line “Focus on why things were changed” is gone because it
+// asked for reasons the diff can not show: without it, hedged bullets roughly halved and claims of general benefit fell
+// for every model. The line “Be humble” stays because dropping it turned the same guesses into statements of fact. The
+// line asking for mistakes in the added lines to be named lifted DeepSeek from 4 to 32 of 33 replays flagging a known
+// mistake, with no false alarm. It asks for a plain statement, and the bullets ask for the third person, because “say
+// so plainly” drew Haiku into writing about itself: it used “I” in 19 of 40 messages, against 3 with both changes. The
+// cost is DeepSeek flagging 49 of 66 known mistakes rather than 63. Asking for the additional sentences to begin in
+// varied ways cut the bullets opening with “The” from 72% to 59% for GPT-6 Luna and from 63% to 50% for DeepSeek, and
+// DeepSeek flagged 59 of 66 known mistakes against 49 without it
 const portion_instructions =
   `
 Write the summary line in the imperative mood and present tense, and the additional sentences in the present tense as plain statements in the third person.

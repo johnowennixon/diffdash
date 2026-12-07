@@ -376,7 +376,7 @@ export const LLM_MODEL_DETAILS = [
     recommended_temperature: undefined,
   },
   {
-    // ‘deepseek-flash’ is DeepSeek’s id for V4.1 Flash, which has served the 1017 snapshot since
+    // Model ‘deepseek-flash’ is DeepSeek’s id for V4.1 Flash, which has served the 1017 snapshot since
     // 17 October 2026 and offers no dated id for the September release it replaced; the retired
     // ‘deepseek-v4-flash’ name is still accepted but routes here and is billed at this price.
     // DeepSeek bills peak and off-peak (peak 01:00-04:00 and 06:00-10:00 UTC on weekdays, double

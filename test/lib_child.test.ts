@@ -128,7 +128,7 @@ describe("child_run_output_promise", () => {
     expect(result.exit_code).toBe(null)
   })
 
-  // ‘cat’ reads stdin until end-of-file, so it only finishes inside the timeout if stdin is closed
+  // Program ‘cat’ reads stdin until end-of-file, so it only finishes inside the timeout if stdin is closed
   test("gives the child end-of-file on stdin when there is no input", async () => {
     const result = await child_run_output_promise(["cat"], {non_zero: true, timeout: child_timeout_seconds(5)})
 
@@ -174,7 +174,7 @@ describe("child_run_output_promise", () => {
 })
 
 describe("child_run_output_result", () => {
-  // lib_version shows this partial output when a version probe hangs, so it must survive the kill
+  // Library lib_version shows this partial output when a version probe hangs, so it must survive the kill
   test("keeps what the child wrote before a timeout killed it", () => {
     const result = child_run_output_result(["bash", "-c", "echo partial-out; echo partial-err >&2; sleep 30"], {
       errors: true,

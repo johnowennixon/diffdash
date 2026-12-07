@@ -87,9 +87,9 @@ const diffdash_cli_schema = {
 const DIFFDASH_CLI_EPILOGUE = `
 DiffDash commits the changes staged in the current Git repository, with a message written by an LLM from the staged diff, then pushes the commit. It asks before staging, committing and pushing, unless the matching --auto- option is given, and --disable-add, --disable-commit and --disable-push each stop the run before their step.
 
-If nothing is staged, it offers to stage every change in the working tree, including untracked files and deletions, wherever in the repository it is run. --auto-add stages them without asking, and --disable-add stops instead. If anything is already staged, only that is committed, and unstaged changes are left alone.
+If nothing is staged, it offers to stage every change in the working tree, including untracked files and deletions, wherever in the repository it is run. Option --auto-add stages them without asking, and --disable-add stops instead. If anything is already staged, only that is committed, and unstaged changes are left alone.
 
-The staged files are listed, then the diff and its summary of changed files are sent to the LLM. The diff is cut short, with a warning, when it would not fit the model’s input. A reply that breaks the layout rules is repaired where no text would be lost, and generated afresh up to two more times if it still fails. If it fails a third time, or the LLM call fails, the run stops with the changes still staged, unless --fallback gives a message to use instead. Every generated message gets a footer naming DiffDash, its version, the time and the model, but a fallback message does not. --add-issue, --add-prefix and --add-suffix then change the summary line.
+The staged files are listed, then the diff and its summary of changed files are sent to the LLM. The diff is cut short, with a warning, when it would not fit the model’s input. A reply that breaks the layout rules is repaired where no text would be lost, and generated afresh up to two more times if it still fails. If it fails a third time, or the LLM call fails, the run stops with the changes still staged, unless --fallback gives a message to use instead. Every generated message gets a footer naming DiffDash, its version, the time and the model, but a fallback message does not. Options --add-issue, --add-prefix and --add-suffix then change the summary line.
 
 The push is a plain git push with --follow-tags, so where it goes depends on Git’s own push settings, and a branch without an upstream fails to push unless Git is set to create one. A failed push leaves the commit in place, and the run exits with failure.
 
@@ -101,13 +101,13 @@ Without a terminal, or with --non-interactive, any question stops the run instea
 
 The run refuses to start in a bare repository or while a merge has unresolved conflicts.
 
---no-verify skips the Git hooks of both the commit and the push. To skip only those of the push, give --disable-push and then run git push --no-verify.
+Option --no-verify skips the Git hooks of both the commit and the push. To skip only those of the push, give --disable-push and then run git push --no-verify.
 
-Secret-looking strings are redacted from the diff before it is sent, and the run says how many there were. Redacting changes only what the LLM sees, so the secrets are still committed and pushed. --show-redacted lists each one, which prints it to the terminal, and --approve-secrets stops the run when the diff holds a recognised secret.
+Secret-looking strings are redacted from the diff before it is sent, and the run says how many there were. Redacting changes only what the LLM sees, so the secrets are still committed and pushed. Option --show-redacted lists each one, which prints it to the terminal, and --approve-secrets stops the run when the diff holds a recognised secret.
 
---llm-compare sends the staged diff to every model DiffDash offers that some provider key reaches, prints each message, and commits nothing. When nothing is staged, it still stages changes as a normal run does, and leaves them staged. --llm-excludes drops a model when a value names the provider it would be sent to, such as openai, or appears anywhere in the model’s name.
+Option --llm-compare sends the staged diff to every model DiffDash offers that some provider key reaches, prints each message, and commits nothing. When nothing is staged, it still stages changes as a normal run does, and leaves them staged. Option --llm-excludes drops a model when a value names the provider it would be sent to, such as openai, or appears anywhere in the model’s name.
 
---just-output prints only the message, for a script to capture. It needs changes to be staged already, and never stages, commits or pushes.
+Option --just-output prints only the message, for a script to capture. It needs changes to be staged already, and never stages, commits or pushes.
 
 Each provider’s API key is read from its environment variable, such as OPENAI_API_KEY. A model that Anthropic, DeepSeek, Google or OpenAI serves directly is sent there when that provider’s key is set, and otherwise through OpenRouter when OPENROUTER_API_KEY is set. The run stops only if no key reaches the chosen model.
 

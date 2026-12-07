@@ -598,7 +598,7 @@ describe("cli_wrap_command", () => {
   })
 
   test("leaves room for the backslash on every line but the last", () => {
-    // ‘prog --alpha --beta’ is exactly 19 wide, so ‘--beta’ fits only on the last line
+    // The line ‘prog --alpha --beta’ is exactly 19 wide, so ‘--beta’ fits only on the last line
     expect(cli_wrap_command({line: "prog --alpha --beta", width: 18})).toEqual(["prog --alpha \\", "  --beta"])
     expect(cli_wrap_command({line: "prog --alpha --beta --gamma", width: 19})).toEqual([
       "prog --alpha \\",

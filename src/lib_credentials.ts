@@ -93,7 +93,7 @@ function credentials_decrypt(file_path: string): string {
     errors: true,
   })
 
-  // child_run_output_text would return an empty string here, which would hand back an
+  // Function child_run_output_text would return an empty string here, which would hand back an
   // empty credential rather than failing, so the result is checked explicitly.
   if (child_result_failed(result)) {
     abort_with_error(`Unable to decrypt ${tui_quote_smart_single(file_path)}`)
