@@ -7,7 +7,7 @@
     "line-length": false,
     "no-bare-urls": false,
     "ul-style": {
-      "style": "asterisk"
+      "style": "dash"
     }
   },
   "gitignore": true,

@@ -6,16 +6,16 @@ This document outlines the sequence of development tasks to transform the curren
 
 ## Testing
 
-* [ ] Create unit tests for core components
-* [ ] Implement integration tests with mock Git repositories
-* [ ] Test interactive flows with simulated user input
-* [ ] Test with various LLM providers and configurations
+- [ ] Create unit tests for core components
+- [ ] Implement integration tests with mock Git repositories
+- [ ] Test interactive flows with simulated user input
+- [ ] Test with various LLM providers and configurations
 
 ## Documentation
 
-* [x] Create usage examples with screenshots
-* [ ] Create guide for integration with development workflows
+- [x] Create usage examples with screenshots
+- [ ] Create guide for integration with development workflows
 
 ## Performance and Polish
 
-* [x] Create installation and distribution process
+- [x] Create installation and distribution process

@@ -11,18 +11,18 @@ A command-line tool to generate Git commit messages using AI.
 
 ## Features
 
-* Generate Git commit messages in natural language prose
-* Check every generated message, and generate it again if it breaks the format
-* Add a prefix or suffix to the summary line to support tickets from project management tools
-* Add a metadata footer to the generated commit messages
-* Support for over 50 human languages and dialects
-* Select from a choice of LLM models
-* Compare messages generated from all configured models
-* Disable or auto-approve various stages
-* Option to output just the commit message for use in scripts
-* Configuration using standard API provider environment variables, or a config file
-* Uses the Vercel AI SDK (version 7)
-* Substantially written using AI coding (Claude Code, Roo Code, and Amp Code)
+- Generate Git commit messages in natural language prose
+- Check every generated message, and generate it again if it breaks the format
+- Add a prefix or suffix to the summary line to support tickets from project management tools
+- Add a metadata footer to the generated commit messages
+- Support for over 50 human languages and dialects
+- Select from a choice of LLM models
+- Compare messages generated from all configured models
+- Disable or auto-approve various stages
+- Option to output just the commit message for use in scripts
+- Configuration using standard API provider environment variables, or a config file
+- Uses the Vercel AI SDK (version 7)
+- Substantially written using AI coding (Claude Code, Roo Code, and Amp Code)
 
 ## Installation from npmjs.com
 
@@ -202,9 +202,9 @@ For example:
 
 When both files exist they are merged:
 
-* The `env` entries merge per variable name, with the project file overriding the user file. Variables only set in the user file still apply.
-* The `language` and `llm_model` values from the project file override those from the user file.
-* The `extra_prompts` lines are concatenated, user-level lines first, then project-level lines.
+- The `env` entries merge per variable name, with the project file overriding the user file. Variables only set in the user file still apply.
+- The `language` and `llm_model` values from the project file override those from the user file.
+- The `extra_prompts` lines are concatenated, user-level lines first, then project-level lines.
 
 The `env` entries from either file always take precedence over values already present in the real environment.
 
