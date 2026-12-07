@@ -378,7 +378,7 @@
 * **Layered Configuration Files**
   * **Decision:** Read two optional `.diffdash.json5` files, one at user level and one at project level, through the shared lib_tool_config library.
   * **Context:** Some settings, such as API keys and the preferred model, apply to every run, while a repository may want its own model or extra prompt lines.
-  * **Precedence:** The project file wins over the user file for single values and `env` entries, and `extra_prompts` lines are concatenated with the user file’s first. The model comes from `--llm-model`, then `DIFFDASH_LLM_MODEL`, then the configuration files, then the built-in default. The language comes from `--language`, then the configuration files, then plain English. `env` entries override the real environment.
+  * **Precedence:** The project file wins over the user file for single values and `env` entries, and `extra_prompts` lines are concatenated with the user file’s first. The model comes from `--llm-model`, then `DIFFDASH_LLM_MODEL`, then the configuration files, then the built-in default. The language comes from `--language`, then the configuration files, then plain English. The `env` entries override the real environment.
   * **Rationale:** A key kept in the user-level file can never be committed. Sharing lib_tool_config with other tools keeps their configuration behaviour the same.
 
 ## 10. Glossary and Terminology

@@ -202,15 +202,15 @@ For example:
 
 When both files exist they are merged:
 
-* `env` entries merge per variable name, with the project file overriding the user file. Variables only set in the user file still apply.
-* `language` and `llm_model` from the project file override those from the user file.
-* `extra_prompts` lines are concatenated, user-level lines first, then project-level lines.
+* The `env` entries merge per variable name, with the project file overriding the user file. Variables only set in the user file still apply.
+* The `language` and `llm_model` values from the project file override those from the user file.
+* The `extra_prompts` lines are concatenated, user-level lines first, then project-level lines.
 
-`env` entries from either file always take precedence over values already present in the real environment.
+The `env` entries from either file always take precedence over values already present in the real environment.
 
-The model is chosen from `--llm-model` first, then `DIFFDASH_LLM_MODEL` from the environment, then `llm_model` from the configuration files, and finally the built-in default. `DIFFDASH_LLM_MODEL` can be set in the real environment or by an `env` entry in either file. `diffdash --help` names the model a run would use and where that choice comes from.
+The model is chosen from `--llm-model` first, then `DIFFDASH_LLM_MODEL` from the environment, then `llm_model` from the configuration files, and finally the built-in default. Variable `DIFFDASH_LLM_MODEL` can be set in the real environment or by an `env` entry in either file. Command `diffdash --help` names the model a run would use and where that choice comes from.
 
-The language is chosen from `--language` first, then `language` from the configuration files, and finally `en`, which leaves the spelling to the model. Use a regional code such as `en-GB`, `en-US` or `en-AU` to ask for British, American or Australian English, and `diffdash --help` lists the rest. `diffdash --help` names the language a run would use and where that choice comes from.
+The language is chosen from `--language` first, then `language` from the configuration files, and finally `en`, which leaves the spelling to the model. Use a regional code such as `en-GB`, `en-US` or `en-AU` to ask for British, American or Australian English, and `diffdash --help` lists the rest. Command `diffdash --help` names the language a run would use and where that choice comes from.
 
 An API key is best kept in the user-level `~/.diffdash.json5`, where it can never be committed. If you put an API key in a project-level `.diffdash.json5`, add the file to your `.gitignore`.
 
