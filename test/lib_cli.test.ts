@@ -18,6 +18,7 @@ import {
   cli_make_argument_parser,
   cli_meg_optional,
   cli_meg_required,
+  cli_program_name,
   cli_split_command,
   cli_string_default,
   cli_string_optional,
@@ -26,6 +27,23 @@ import {
   cli_string_required,
   cli_wrap_command,
 } from "../src/lib_cli.js"
+
+// A command has no extension, while its program runs as src/<name>.ts through its shim and as dist/src/<name>.js
+// from the tests, so the help and errors would otherwise name a command that does not exist
+describe("cli_program_name", () => {
+  test("drops the extension of a source run through its shim", () => {
+    expect(cli_program_name("/home/someone/jet/src/jn_node_bin.ts")).toBe("jn_node_bin")
+  })
+
+  test("drops the extension of a built program", () => {
+    expect(cli_program_name("/home/someone/jet/dist/src/jn_node_bin.js")).toBe("jn_node_bin")
+  })
+
+  test("keeps a name that has no extension, or another one", () => {
+    expect(cli_program_name("/usr/local/bin/diffdash")).toBe("diffdash")
+    expect(cli_program_name("/home/someone/jep/src/cg_test_weather.py")).toBe("cg_test_weather.py")
+  })
+})
 
 describe("cli_string_optional", () => {
   test("builds an optional string with no required flag", () => {

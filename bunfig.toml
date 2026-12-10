@@ -8,7 +8,6 @@ minimumReleaseAgeExcludes = [
   "@ai-sdk/openai",
   "@candide/tsgolint",
   "@johnowennixon/add-shebangs",
-  "@johnowennixon/chmodx",
   "@openrouter/ai-sdk-provider",
   "@typescript/native-preview",
 ]

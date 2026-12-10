@@ -24,6 +24,7 @@ import {
 } from "./lib_char_punctuation.js"
 import {debug_channels, debug_inspect_when} from "./lib_debug.js"
 import {env_get} from "./lib_env.js"
+import {file_path_basename} from "./lib_file_path.js"
 import {stdio_tty_get_columns_stdout} from "./lib_stdio_tty.js"
 import {SPACES_2} from "./lib_tui_columns.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
@@ -689,6 +690,17 @@ class CliHelpFormatter extends HelpFormatter {
   }
 }
 
+const PROGRAM_EXTENSIONS: ReadonlyArray<string> = [".js", ".ts"]
+
+// A command has no extension, while its program runs as src/<name>.ts through its shim and as dist/src/<name>.js
+// from the tests, so the extension is dropped to make the help and errors name the command as typed.
+export function cli_program_name(path_script: string): string {
+  const name = file_path_basename(path_script)
+  const extension = PROGRAM_EXTENSIONS.find((candidate) => name.endsWith(candidate))
+
+  return extension === undefined ? name : name.slice(0, -extension.length)
+}
+
 export function cli_make_argument_parser({
   cli_schema,
   description,
@@ -698,7 +710,10 @@ export function cli_make_argument_parser({
   description: string
   epilogue?: string
 }): ArgumentParser {
+  const path_script = process.argv[1]
+
   const argument_parser_options = {
+    prog: path_script === undefined ? undefined : cli_program_name(path_script),
     description,
     epilog: epilogue,
     formatter_class: CliHelpFormatter,
