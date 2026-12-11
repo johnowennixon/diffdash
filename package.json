@@ -1,6 +1,6 @@
 {
   "name": "@johnowennixon/diffdash",
-  "version": "1.18.1",
+  "version": "2.0.0",
   "description": "A command-line tool to generate Git commit messages using AI",
   "license": "0BSD",
   "author": "John Owen Nixon",
