@@ -12,6 +12,7 @@ import {language_default_get, language_get_name_from_code} from "./lib_language.
 import type {LlmConfig} from "./lib_llm_config.js"
 import {llm_config_get, llm_config_get_all} from "./lib_llm_config.js"
 import {llm_list_models} from "./lib_llm_list.js"
+import {llm_model_check_known} from "./lib_llm_model.js"
 import {PACKAGE_VERSION} from "./lib_package.js"
 import {tell_plain} from "./lib_tell.js"
 import type {ToolConfigFiles} from "./lib_tool_config.js"
@@ -157,6 +158,12 @@ export function diffdash_config_get(): DiffDashConfig {
   const language_name = language_get_name_from_code(language ?? language_default.value)
 
   const llm_model_name = llm_model ?? llm_model_default.value
+
+  // The parser checks --llm-model, so only a default from the environment or a config file can be unknown
+  if (llm_model === undefined) {
+    const {source} = llm_model_default
+    llm_model_check_known({llm_model_details: diffdash_llm_model_details, llm_model_name, source})
+  }
 
   const llm_config = llm_config_get({llm_model_details: diffdash_llm_model_details, llm_model_name})
   const all_llm_configs = llm_config_get_all({llm_model_details: diffdash_llm_model_details, llm_excludes})

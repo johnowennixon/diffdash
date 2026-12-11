@@ -1,8 +1,10 @@
-import {describe, expect, test} from "#test-harness"
+import {afterAll, beforeAll, describe, expect, spyOn, test} from "#test-harness"
 
+import * as abort from "../src/lib_abort.js"
 import type {LlmModelDetail, LlmModelRoute} from "../src/lib_llm_model.js"
 import {
   LLM_MODEL_DETAILS,
+  llm_model_check_known,
   llm_model_find_detail,
   llm_model_get_choices,
   llm_model_get_details,
@@ -796,5 +798,55 @@ describe("llm_model_get_details", () => {
     for (const detail of details) {
       expect([detail.cents_input, detail.cents_output]).toEqual([400, 2000])
     }
+  })
+})
+
+class LlmModelTestAbort extends Error {}
+
+const CHECK_KNOWN_DETAILS = llm_model_get_details({llm_model_names: ["deepseek-v4.1-flash-1017", "gpt-6-luna-none"]})
+
+// Builds the call for expect to run, so that each test can assert on whether it throws
+function check_known_call({llm_model_name, source}: {llm_model_name: string; source: string | undefined}): () => void {
+  return () => {
+    llm_model_check_known({llm_model_details: CHECK_KNOWN_DETAILS, llm_model_name, source})
+  }
+}
+
+describe("llm_model_check_known", () => {
+  let error: ReturnType<typeof spyOn>
+
+  beforeAll(() => {
+    error = spyOn(abort, "abort_with_error").mockImplementation(() => {
+      throw new LlmModelTestAbort()
+    })
+  })
+
+  afterAll(() => {
+    error.mockRestore()
+  })
+
+  test("accepts a model the tool offers", () => {
+    expect(check_known_call({llm_model_name: "gpt-6-luna-none", source: "/home/user/.tool.json5"})).not.toThrow()
+  })
+
+  test("names the source of an unknown model", () => {
+    expect(check_known_call({llm_model_name: "gpt-4.1-mini", source: "/home/user/.tool.json5"})).toThrow(
+      LlmModelTestAbort,
+    )
+    expect(error).toHaveBeenLastCalledWith("Unknown model ‘gpt-4.1-mini’ from ‘/home/user/.tool.json5’")
+  })
+
+  test("suggests the one offered model whose name extends an unknown one", () => {
+    expect(check_known_call({llm_model_name: "deepseek-v4.1-flash", source: "TOOL_LLM_MODEL"})).toThrow(
+      LlmModelTestAbort,
+    )
+    expect(error).toHaveBeenLastCalledWith(
+      "Unknown model ‘deepseek-v4.1-flash’ from ‘TOOL_LLM_MODEL’ (did you mean ‘deepseek-v4.1-flash-1017’?)",
+    )
+  })
+
+  test("reports an unknown model that has no source", () => {
+    expect(check_known_call({llm_model_name: "unknown", source: undefined})).toThrow(LlmModelTestAbort)
+    expect(error).toHaveBeenLastCalledWith("Unknown model ‘unknown’")
   })
 })

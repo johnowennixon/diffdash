@@ -4,6 +4,8 @@ import type {OpenAIResponsesProviderOptions} from "@ai-sdk/openai"
 import type {OpenRouterChatSettings} from "@openrouter/ai-sdk-provider/internal"
 
 import {abort_with_error} from "./lib_abort.js"
+import {EMPTY} from "./lib_char_empty.js"
+import {DASH} from "./lib_char_punctuation.js"
 import type {LlmApiCode} from "./lib_llm_api.js"
 import {tui_quote_smart_single as qss} from "./lib_tui_quote.js"
 
@@ -1717,4 +1719,28 @@ export function llm_model_find_detail({
   }
 
   abort_with_error(`Unknown model: ${qss(llm_model_name)}`)
+}
+
+// A model name from an environment variable or a config file goes stale when the catalogue moves on, so the error
+// names where it came from, and suggests the one offered model whose name extends it, such as a dated snapshot
+export function llm_model_check_known({
+  llm_model_details,
+  llm_model_name,
+  source,
+}: {
+  llm_model_details: Array<LlmModelDetail>
+  llm_model_name: string
+  source: string | undefined
+}): void {
+  const choices = llm_model_get_choices({llm_model_details})
+  if (choices.includes(llm_model_name)) {
+    return
+  }
+
+  const from = source === undefined ? EMPTY : ` from ${qss(source)}`
+  const successors = choices.filter((choice) => choice.startsWith(llm_model_name + DASH))
+  const [successor] = successors
+  const suggestion = successors.length === 1 && successor !== undefined ? ` (did you mean ${qss(successor)}?)` : EMPTY
+
+  abort_with_error(`Unknown model ${qss(llm_model_name)}${from}${suggestion}`)
 }
