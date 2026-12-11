@@ -1,5 +1,7 @@
 [install]
 minimumReleaseAge = 86400
+# This file is synced byte-identical to every subset, so this list is the superset of the packages any of
+# them needs excluded, and a subset whose copy differs has drifted and is synced from here.
 minimumReleaseAgeExcludes = [
   "ai",
   "@ai-sdk/anthropic",
