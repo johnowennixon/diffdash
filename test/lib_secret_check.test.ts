@@ -85,6 +85,20 @@ describe("secret_check_redact", () => {
     expect(redacted.redactions).toEqual([SLACK_WEBHOOK_PATH])
   })
 
+  test("redacts the whole of a line marked secret, keeping its diff prefix and indentation", () => {
+    const content = 'password = "correct horse battery staple"  # secret'
+    const identified = secret_check_identify(`+    ${content}`)
+    const redacted = secret_check_redact({identified})
+    expect(redacted.text).toBe("+    REDACTED\n")
+    expect(redacted.redactions).toEqual([content])
+  })
+
+  test("redacts a context line marked secret", () => {
+    const identified = secret_check_identify(" api_key=value // secret\n-plain line")
+    const redacted = secret_check_redact({identified})
+    expect(redacted.text).toBe(" REDACTED\n-plain line\n")
+  })
+
   test("leaves clean text unchanged", () => {
     const identified = secret_check_identify("hello world")
     const redacted = secret_check_redact({identified})

@@ -47,6 +47,9 @@ const regexp_identifier_exactly = createRegExp(
 
 const regexp_all_letters_exactly = /^[A-Za-z]+$/
 
+// A diff line’s leading ‘+’, ‘-’ or space, and any indentation after it
+const regexp_line_lead = /^[ \t+-]*/
+
 const REGEXP_SLACK_WEBHOOK_PATH = /(?<=hooks\.slack\.com\/services\/)[A-Za-z0-9/]{20,}/g
 
 const SECRET_TOKEN_REGEXPS: Array<RegExp> = [
@@ -154,6 +157,9 @@ export function secret_check_identify(text: string): SecretCheckIdentifyResult {
   for (const [i, line] of lines.entries()) {
     if (is_explicit_secret_line(line)) {
       explicit_secret_lines.push(line)
+      // The secret on a marked line can take any shape, so everything after the line’s lead is redacted
+      const lead_length = regexp_line_lead.exec(line)?.[0].length ?? 0
+      redactions_per_line.set(i, [[lead_length, line.length - lead_length]])
       continue
     }
 
