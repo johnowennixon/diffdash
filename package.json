@@ -9,7 +9,7 @@
     "url": "git+https://github.com/johnowennixon/diffdash.git"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.22.2"
   },
   "devEngines": {
     "runtime": {
