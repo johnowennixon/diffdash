@@ -30,6 +30,8 @@ A command-line tool to generate Git commit messages using AI.
 npm install -g @johnowennixon/diffdash
 ```
 
+DiffDash needs Node.js 22.22.2 or a later 22 release, 24.15.0 or a later 24 release, or Node.js 26.0.0 or later.
+
 ## LLM Models
 
 The default LLM model is **gpt-6-luna-none** from OpenAI.
@@ -150,17 +152,17 @@ All command-line arguments are optional.
 | `--disable-preview` | disable previewing the generated message |
 | `--disable-commit` | disable committing changes - exit after generating the message |
 | `--disable-push` | disable pushing changes - exit after making the commit |
-| `--expect-clean` | exit silently when there is nothing to commit |
+| `--expect-clean` | exit successfully rather than with a warning when the repository has no changes at all |
 | `--add-issue ISSUE` | add an issue key in square brackets to the start of the commit message summary line |
 | `--add-prefix PREFIX` | add a prefix to the commit message summary line |
 | `--add-suffix SUFFIX` | add a suffix to the commit message summary line |
-| `--fallback MESSAGE` | commit message to use if the LLM fails to generate one |
+| `--fallback MESSAGE` | commit message to use if the LLM fails to generate a valid one |
 | `--language CODE` | choose the language for commit messages (`--help` names the default and where it comes from) |
 | `--llm-list` | display a list of available Large Language Models and exit |
 | `--llm-compare` | compare the generated messages from all models - but do not commit |
 | `--llm-model MODEL` | choose the Large Language Model by name (`--help` names the default and where it comes from) |
-| `--llm-excludes MODEL` | models to exclude from comparison (space separated) |
-| `--approve-secrets` | request approval before committing suspected secrets |
+| `--llm-excludes MODEL` | models to exclude from comparison (space separated), each value matching a provider name such as `openai` or any part of a model name |
+| `--approve-secrets` | stop if the diff holds a secret, and ask before going on if it holds a possible one |
 | `--no-redact-secrets` | bypass redacting suspected secrets in diffs sent to the LLM |
 | `--show-redacted` | list each redacted secret as well as reporting how many there were |
 | `--user-name NAME` | override the Git user name when committing |
@@ -184,6 +186,8 @@ DiffDash reads two optional `.diffdash.json5` files: a user-level file in your h
 | `language` | the language code to use when `--language` is not given, such as `en-GB` for British English |
 | `llm_model` | the LLM model to use when neither `--llm-model` nor `DIFFDASH_LLM_MODEL` is given |
 | `extra_prompts` | extra instruction lines added to the LLM prompts |
+
+Any other key stops the run.
 
 For example:
 
@@ -224,11 +228,11 @@ Files containing secrets should not be in Git. But if they are, you can add an e
 .env  -diff
 ```
 
-DiffDash also scans each diff for secret-looking and binary-looking substrings: long alphanumeric runs that don’t look like identifiers, plus known token shapes such as `ghp_…`, `sk_…`, `glpat-…`, `whsec_…` and `xox[a-z]-…`. These substrings are replaced with `REDACTED` in the text sent to the LLM, and a single line reports how many were stripped. This keeps minified bundles, sourcemaps and other binary-flavoured blobs from wasting LLM context.
+DiffDash also scans each diff for secret-looking and binary-looking substrings: long alphanumeric runs that don’t look like identifiers, plus known token shapes such as `ghp_…`, `glpat-…`, `sk-…`, `sk_…`, `whsec_…` and `xox[a-z]-…`, and the path of a Slack webhook URL. These substrings are replaced with `REDACTED` in the text sent to the LLM, and a single line reports how many were stripped. This keeps minified bundles, sourcemaps and other binary-flavoured blobs from wasting LLM context.
 
 Pass `--show-redacted` to also print a warning line for each redaction (truncated to 50 characters) so you can see exactly what was stripped. On a diff full of minified or generated content that can run to hundreds of lines, which is why the count alone is the default.
 
-If you would rather review each suspected secret interactively before generating a commit message, pass `--approve-secrets`. That makes the tool abort on definite-looking tokens and prompt you about anything else suspicious. Pass `--no-redact-secrets` to skip redaction entirely (not recommended unless you are confident the diff is clean). Lines ending with `# secret` or `// secret` (each preceded by whitespace) will always abort the run when `--approve-secrets` is set; lines ending with `not secret` (also preceded by whitespace), or any line containing an `http://` or `https://` URL, are exempted from redaction and approval.
+If you would rather review each suspected secret interactively before generating a commit message, pass `--approve-secrets`. That makes the tool abort on definite-looking tokens and prompt you about anything else suspicious. Pass `--no-redact-secrets` to skip redaction entirely (not recommended unless you are confident the diff is clean). Lines ending with `# secret` or `// secret`, each preceded by a single space, will always abort the run when `--approve-secrets` is set. Lines ending with `not secret`, also preceded by a single space, are exempted from redaction and approval. A line containing an `http://` or `https://` URL is checked only for the path of a Slack webhook URL, because the paths and slugs in other URLs often look like secrets.
 
 ## Development
 
